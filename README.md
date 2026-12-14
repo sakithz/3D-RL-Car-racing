@@ -6,7 +6,7 @@
 
 ## Goal and scope
 
-In four weeks, one car learns by reinforcement learning to drive fast, clean laps on one polished 3D track.
+In five weeks, one car learns by reinforcement learning to drive fast, clean laps on one polished 3D track.
 
 - **In:** one car, one quality track, value-based sensing, a demo video.
 - **Out:** opponent cars, pit stops, camera-image input.
@@ -14,18 +14,19 @@ In four weeks, one car learns by reinforcement learning to drive fast, clean lap
 
 ## Tools and setup
 
-The build uses Unity with ML-Agents, which includes the PPO training algorithm.
+The project runs on the web, so anyone can open the demo from a link.
 
 | Part | Choice |
 | --- | --- |
-| Engine | Unity 6 or newer |
-| RL package | ML-Agents 4.1.0 (setup guide, in Japanese) |
-| Training side | Python 3.10 virtual environment |
-| Game code | C# |
+| 3D graphics | Three.js |
+| Car physics | Rapier |
+| Training | PPO from Stable-Baselines3 (Python) |
+| Training link | The same simulation run headless in Node, connected to Python |
+| Model in the browser | Exported to ONNX, run with ONNX Runtime Web |
 | Art | Free low-poly car and track assets |
 | Hardware | 6+ core CPU preferred, 16 GB RAM; GPU optional |
 
-Unity was chosen over Godot RL Agents, which is lighter to run, because Unity has more examples and tutorials. A 2D Pygame build was dropped because the project is 3D.
+This was chosen over Unity with ML-Agents, which has ready-made sensors and training but is not the web build the team wants. The team builds the sensors and training link itself.
 
 ## Agent design
 
@@ -65,14 +66,15 @@ Many copies of the car train in parallel with PPO, starting on easy sections.
 
 Track three numbers: average reward, share of laps completed, and best lap time.
 
-## Four-week schedule
+## Five-week schedule
 
 | Week | Build | Done when |
 | --- | --- | --- |
-| 1 | Unity and ML-Agents setup, track, car handling | You can lap it by keyboard |
-| 2 | Ray sensors, checkpoints, rewards, first training run | Reward starts rising |
-| 3 | Full training and tuning | Most laps finish with no wall hits |
-| 4 | Lighting, camera angles, demo video | The video is ready to show |
+| 1 | Track and car handling in Three.js and Rapier | You can lap it by keyboard |
+| 2 | Headless simulation and link to Python | Random actions run from Python |
+| 3 | Ray sensors, checkpoints, rewards, first training run | Reward starts rising |
+| 4 | Full training and tuning | Most laps finish with no wall hits |
+| 5 | Model in the browser, visuals, demo video | The public link works |
 
 ## Risks and demo
 
@@ -80,7 +82,8 @@ Track three numbers: average reward, share of laps completed, and best lap time.
 | --- | --- |
 | Car physics feels unstable | Simplify handling before training |
 | Car does not learn | Shorten the track section and recheck rewards |
-| Training is too slow | Run a built executable with several car copies |
+| Training is too slow | Run several headless copies in parallel |
+| Browser car drives differently from training | Use the same simulation code and time step in both |
 | Art takes too long | Stick to one free asset pack |
 
 The demo video shows an untrained car crashing, the same car part-way through training, then its best lap, with a chart of lap times.
@@ -91,11 +94,11 @@ Each person owns one part and hands it over on a set date.
 
 | Person | Owns | Delivers | By end of |
 | --- | --- | --- | --- |
-| 1 | Lead and integration | Git repo, weekly merges, working builds | Every week |
+| 1 | Lead and integration | Git repo, weekly merges, hosted site | Every week |
 | 2 | Track and environment | 3D track, walls, checkpoints; optional test layout | Week 1 |
 | 3 | Car and physics | Drivable car, controls, camera follow | Week 1 |
-| 4 | Agent design | Ray sensors, actions, rewards | Week 2 |
-| 5 | Training and results | PPO runs, tuning log, lap-time charts | Week 3 |
-| 6 | Visuals and demo | Lighting, camera angles, on-screen stats, video, report | Week 4 |
+| 4 | Training link | Headless simulation connected to Python; ONNX export | Week 2 |
+| 5 | Agent design and training | Sensors, rewards, PPO runs, tuning log, charts | Week 4 |
+| 6 | Visuals and demo | Lighting, camera angles, on-screen stats, video, report | Week 5 |
 
-In week 1, persons 4 to 6 set up ML-Agents, test it on an example scene and draft the report outline.
+In week 1, person 4 builds the link against a simple stand-in car, while persons 5 and 6 test PPO on a sample environment and draft the report outline.
