@@ -97,7 +97,8 @@ const corners = { FL: [], FR: [], RL: [], RR: [] };
 for (const piece of pieces) {
   const [cx, , cz] = piece.centre;
   const end = Math.sign(cx) === frontSign ? "F" : "R";
-  const side = Math.sign(cz) > 0 ? "L" : "R";
+  // After the 90 degree turn below, source +z lands on the car's right (-x), so +z is the right side.
+  const side = Math.sign(cz) > 0 ? "R" : "L";
   corners[end + side].push(piece);
 }
 const cornerCentre = (corner) => {
