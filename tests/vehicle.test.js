@@ -267,6 +267,7 @@ for (const id of ['porsche', 'g63']) {
     assert.ok(session.impact.point.z > 2);
     assert.ok(session.impact.outward.z > 0.95);
     view.bodyDamage.dent(session.impact);
+    while (view.bodyDamage.flush());
     assert.equal(tyre.geometry, tyreGeometry);
     assert.ok(panels.size > 0);
     let maxCrush = 0;
