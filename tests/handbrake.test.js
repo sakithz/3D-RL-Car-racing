@@ -12,7 +12,7 @@ function peakYawRate(handbrake) {
   const world = new R.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS.timeStepSeconds;
   try {
-    const car = createVehicle(world, 'r34', addPlane(world), {});
+    const car = createVehicle(world, 'porsche', addPlane(world), {});
     for (let i = 0; i < 90; i++) { car.update({}); world.step(); }
     car.body.setLinvel({ x: 0, y: 0, z: 20 }, true);
     let peak = 0;
