@@ -19,7 +19,7 @@ export const OUTCOME = Object.freeze({
  * @param {{ x: number, y: number, z: number, direction: number[] }[]} joins from selectJoins
  * @param {{ ccd: boolean }} options turn continuous collision detection on or off
  */
-export function runFastObjectTest(R, world, surface, joins, { ccd }) {
+export function runFastObjectTest(R, world, surface, joins, { ccd, speed = FAST_TEST.speed }) {
   const total = FAST_TEST.runUp + FAST_TEST.runOut;
   const trials = joins.map((join) => {
     const startX = join.x - join.direction[0] * FAST_TEST.runUp;
@@ -28,15 +28,15 @@ export function runFastObjectTest(R, world, surface, joins, { ccd }) {
     const body = world.createRigidBody(
       R.RigidBodyDesc.dynamic()
         .setTranslation(startX, ground + FAST_TEST.boxHalfExtent + 0.01, startZ)
-        .setLinvel(join.direction[0] * FAST_TEST.speed, 0, join.direction[1] * FAST_TEST.speed)
+        .setLinvel(join.direction[0] * speed, 0, join.direction[1] * speed)
         .setCcdEnabled(ccd),
     );
     const half = FAST_TEST.boxHalfExtent;
     world.createCollider(R.ColliderDesc.cuboid(half, half, half).setFriction(0).setRestitution(0), body);
-    return { join, body, startX, startZ, outcome: null, lowestClearance: Infinity, stepsOverNothing: 0, slowestSpeed: FAST_TEST.speed };
+    return { join, body, startX, startZ, outcome: null, lowestClearance: Infinity, stepsOverNothing: 0, slowestSpeed: speed };
   });
 
-  const maxSteps = Math.ceil((total / FAST_TEST.speed) * 3 / world.timestep);
+  const maxSteps = Math.ceil((total / speed) * 3 / world.timestep);
   for (let step = 0; step < maxSteps && trials.some((trial) => trial.outcome === null); step++) {
     world.step();
     for (const trial of trials) {
@@ -50,7 +50,7 @@ export function runFastObjectTest(R, world, surface, joins, { ccd }) {
       else trial.stepsOverNothing++;
 
       if (road && y - road.height < -FAST_TEST.penetrationTolerance) trial.outcome = OUTCOME.TUNNELLED;
-      else if (trial.slowestSpeed < FAST_TEST.struckSpeedFraction * FAST_TEST.speed) trial.outcome = OUTCOME.STRUCK_STEP;
+      else if (trial.slowestSpeed < FAST_TEST.struckSpeedFraction * speed) trial.outcome = OUTCOME.STRUCK_STEP;
       else if (travelled >= total) trial.outcome = OUTCOME.PASSED;
     }
   }
