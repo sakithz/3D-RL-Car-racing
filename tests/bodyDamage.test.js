@@ -17,7 +17,9 @@ const hit = { point: new Vector3(1.9, 0, 0), outward: new Vector3(1, 0, 0), amou
 test('a dent moves vertices near the impact and leaves the far side alone', () => {
   const { model, panel } = makeCar();
   const before = panel.geometry.attributes.position.array.slice();
-  createBodyDamage(model, new Map()).dent(hit);
+  const damage = createBodyDamage(model, new Map());
+  damage.dent(hit);
+  while (damage.flush());
   const after = panel.geometry.attributes.position.array;
   assert.ok(after.some((v, i) => v !== before[i]), 'something moved');
   // Vertices on the far side of the box (x < -0.5) are out of the dent's reach.
@@ -29,7 +31,7 @@ test('repeated hits cannot push a vertex further than the displacement cap', () 
   const damage = createBodyDamage(model, new Map());
   const rest = panel.geometry.attributes.position.array.slice();
   for (let i = 0; i < 50; i++) damage.dent({ ...hit, amount: 90 });
-  damage.flush();
+  while (damage.flush());
   const now = panel.geometry.attributes.position.array;
   for (let i = 0; i < now.length; i += 3) {
     const d = Math.hypot(now[i] - rest[i], now[i + 1] - rest[i + 1], now[i + 2] - rest[i + 2]);
