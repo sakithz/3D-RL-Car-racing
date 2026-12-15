@@ -7,7 +7,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import R from '@dimforge/rapier3d-compat';
 import { ASSET_PATHS, PHYSICS, SAFETY } from '../src/config.js';
-import { createVehicle } from '../src/physics/vehicle.js';
+import { createVehicle, tuning } from '../src/physics/vehicle.js';
 import { bindCarModel } from '../src/car/model.js';
 import { addPlane, addSpa } from '../src/physics/carSurfaces.js';
 
@@ -137,7 +137,7 @@ for (const id of ['r34', 'g63']) {
     car.update({ steering: 1, brake: 1 });
     assert.ok(Math.abs(controller.wheelSteering(1)) > Math.abs(controller.wheelSteering(0)));
     assert.equal(controller.wheelSteering(2), 0);
-    assert.ok(controller.wheelBrake(0) > controller.wheelBrake(2));
+    assert.equal(controller.wheelBrake(0), 0, 'airborne tyre has no braking traction');
     // Isolate air resistance from suspension, damping and tyre contact.
     world.step();
     function speedLoss(speed) {
@@ -148,6 +148,18 @@ for (const id of ['r34', 'g63']) {
     const low = speedLoss(10);
     assert.ok(low > 0);
     assert.ok(Math.abs(speedLoss(20) / low - 4) < 0.01);
+    addPlane(world);
+    car.reset();
+    drive(world, car, 120, {});
+    car.update({ brake: 1 });
+    assert.ok(controller.wheelBrake(0) > controller.wheelBrake(2));
+    body.setLinvel({ x: 0, y: 0, z: 50 }, true);
+    drive(world, car, 16, { throttle: 1 });
+    body.setLinvel({ x: 0, y: 0, z: 50 }, true);
+    car.update({ throttle: 1 });
+    const force = [0, 1, 2, 3].reduce((sum, i) => sum + controller.wheelEngineForce(i), 0);
+    assert.ok(force > 0);
+    assert.ok(force * 50 <= tuning[id].wheelPowerW + 1);
   });
 }
 
@@ -298,3 +310,40 @@ for (const id of ['r34', 'g63']) {
     }
   });
 }
+
+for (const id of ['r34', 'g63']) {
+  test(id + ' training coasts, accepts full steering at speed and stops on rollover', t => {
+    const world = makeWorld(t);
+    const sim = createDrivingPhysics(world, id, addPlane(world), { training: true });
+    const { body, controller } = sim.car;
+    body.setLinvel({ x: 0, y: 0, z: 30 }, true);
+    for (let i = 0; i < 60; i++) assert.equal(sim.step({}), 'advanced');
+    assert.equal(controller.wheelBrake(0), 0);
+    assert.ok(body.linvel().z > 29 && body.linvel().z < 30);
+    for (let i = 0; i < 15; i++) sim.step({ steering: 1 });
+    assert.ok(Math.abs(controller.wheelSteering(1)) > 0.25);
+    body.setTranslation({ x: 0, y: 4, z: 40 }, true);
+    body.setRotation({ x: 0, y: 0, z: 1, w: 0 }, true);
+    assert.equal(sim.step({}), 'terminated');
+    assert.equal(sim.termination, 'rollover');
+    const final = body.translation();
+    assert.ok(final.z > 39);
+    assert.equal(sim.step({ throttle: 1 }), 'terminated');
+    assert.deepEqual(body.translation(), final);
+    sim.reset();
+    assert.equal(sim.termination, null);
+    assert.equal(sim.step({}), 'advanced');
+  });
+}
+
+test('training on Spa ends off-map without teleporting to a checkpoint', async t => {
+  const world = makeWorld(t);
+  const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
+  const sim = createDrivingPhysics(world, 'r34', spawn, { training: true });
+  for (let i = 0; i < 100; i++) assert.equal(sim.step({ throttle: 1 }), 'advanced');
+  assert.ok(sim.car.body.translation().z > spawn.z + 4);
+  sim.car.body.setTranslation({ x: spawn.x, y: spawn.floorY - 10, z: spawn.z }, true);
+  assert.equal(sim.step({}), 'terminated');
+  assert.equal(sim.termination, 'off-map');
+  assert.ok(sim.car.body.translation().y < spawn.floorY);
+});

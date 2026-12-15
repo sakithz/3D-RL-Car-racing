@@ -1,6 +1,11 @@
-// Game tuning: only the velocity into the surface contributes, so a scrape
-// at speed is much less costly than a direct impact.
+// Estimated severity factors for fixed obstacles. These require calibration.
 const severity = { wall: 1, guardrail: 0.75, tyres: 0.4, trees: 0.85, landing: 0.55 };
+
+// Translational energy lost along the contact normal, in joules.
+// Excludes tangential motion, wheel spin and rotation of the chassis.
+export function normalEnergyLoss(mass, incoming, outgoing) {
+  return 0.5 * mass * Math.max(0, Math.max(0, incoming) ** 2 - outgoing ** 2);
+}
 
 export function impactDamage(type, speed) {
   const excess = Math.max(0, speed - (type === 'landing' ? 6 : 2));
@@ -24,7 +29,10 @@ export function detectImpact(world, car, spawn, velocity) {
       const outgoing = (flipped ? -1 : 1) * (after.x * normal.x + after.y * normal.y + after.z * normal.z);
       if (speed - outgoing < 1) return;
       const type = wall ?? 'landing';
-      const amount = impactDamage(type, speed);
+      const mass = car.body.mass();
+      const energyLostJ = normalEnergyLoss(mass, speed, outgoing);
+      // Normalize by mass so equal energy loss per kg scores equally.
+      const amount = impactDamage(type, Math.sqrt(2 * energyLostJ / mass));
       if (amount > (worst?.amount ?? 0)) {
         const outward = flipped ? manifold.localNormal2() : manifold.localNormal1();
         const centre = car.collider.translationWrtParent();
@@ -41,7 +49,7 @@ export function detectImpact(world, car, spawn, velocity) {
             if (Math.abs(outward[axis]) > 0.18) point[axis] += Math.sign(outward[axis]) * half[axis];
           }
         }
-        worst = { type, speed, amount, point, outward };
+        worst = { type, speed, energyLostJ, amount, point, outward };
       }
     });
   });
