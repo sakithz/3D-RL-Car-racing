@@ -1,8 +1,14 @@
+import manifest from '../../tools/config/collisionManifest.json' with { type: 'json' };
 import { BufferAttribute } from 'three';
 import R from '@dimforge/rapier3d-compat';
 import { SAFETY, TRACK } from '../config.js';
 import { ASPHALT, COLLISION_GROUP, surfaceOf } from '../track/collisionGroups.js';
 import { catchAllTop, createRoadDistance } from '../track/respawnRule.js';
+
+const barriers = new Map(manifest.meshes.filter(entry => entry.group === 'wall').map(({ node, material }) => {
+  const type = /twall/.test(material) ? 'tyres' : /grdrl/.test(material) ? 'guardrail' : /pinewall/.test(material) ? 'trees' : 'wall';
+  return [node, type];
+}));
 
 export function addPlane(world) {
   const plane = world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0));
@@ -31,6 +37,7 @@ export function addSpa(world, track) {
   const scale = TRACK.metresPerSourceUnit;
   track.updateMatrixWorld(true);
   const groundSurfaces = new Map();
+  const walls = new Map();
   const roadTriangles = [];
   const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, minZ: Infinity, maxZ: -Infinity };
   track.traverse((mesh) => {
@@ -62,7 +69,8 @@ export function addSpa(world, track) {
     const collider = world.createCollider(
       R.ColliderDesc.trimesh(positions.array, indices, R.TriMeshFlags.FIX_INTERNAL_EDGES),
     );
-    if (surface !== COLLISION_GROUP.WALL) groundSurfaces.set(collider.handle, surface);
+    if (surface === COLLISION_GROUP.WALL) walls.set(collider.handle, barriers.get(name.split('/')[1]) ?? 'wall');
+    else groundSurfaces.set(collider.handle, surface);
     if (surface === ASPHALT) {
       for (let i = 0; i < indices.length; i += 3) {
         roadTriangles.push([0, 1, 2].map((corner) => {
@@ -88,6 +96,7 @@ export function addSpa(world, track) {
     z,
     yaw: Math.atan2(-0.322, 1),
     groundSurfaces,
+    walls,
     /** Plan metres from a point to the nearest road or pit lane; Infinity beyond the respawn limit. */
     roadDistance: createRoadDistance(roadTriangles),
     /** Top of the invisible catch-all. A car below it is lost. */

@@ -215,3 +215,20 @@ test('steering eases into turns and limits lock at speed', t => {
   drive(world, car, 15, { steering: 1 });
   assert.ok(Math.abs(car.controller.wheelSteering(1)) < low / 5);
 });
+
+test('Spa grass transition and guardrail impact register with the real collision mesh', async t => {
+  const world = makeWorld(t);
+  const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
+  const session = createDrivingPhysics(world, 'g63', spawn);
+  let mixed = false;
+  let impact;
+  for (let i = 0; i < 260 && !impact; i++) {
+    session.step({ throttle: 1, steering: i > 120 ? 1 : 0 });
+    const { surfaces } = session.car;
+    if (surfaces.includes('grass') && surfaces.includes('asphalt')) mixed = true;
+    impact = session.impact;
+  }
+  assert.ok(mixed);
+  assert.equal(impact?.type, 'guardrail');
+  assert.ok(session.damage > 5);
+});
