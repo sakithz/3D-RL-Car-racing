@@ -81,9 +81,15 @@ export function createLocalPlayer(root, tracks) {
     });
   }
 
-  toggleButton.addEventListener('click', () => {
+  function toggle() {
     if (audio.paused) play();
     else audio.pause();
+  }
+  toggleButton.addEventListener('click', toggle);
+  // P stops and starts the music from anywhere on the driving page.
+  window.addEventListener('keydown', (event) => {
+    if (event.code !== 'KeyP' || event.ctrlKey || event.metaKey || event.altKey) return;
+    toggle();
   });
   root.querySelector('[data-action="prev"]').addEventListener('click', () => {
     select(nextIndex(index, tracks.length, -1), !audio.paused);
