@@ -10,6 +10,7 @@ import { createHud } from '../ui/hud.js';
 import { engineRpm, revRpm } from './gearbox.js';
 import { createTyreTracks } from './tyreTracks.js';
 import { createExhaustSmoke } from './exhaustSmoke.js';
+import { createExhaustFlames } from './exhaustFlames.js';
 import { loadCarScene, bindCarModel } from './model.js';
 import { LAP_WAYPOINTS } from '../../tools/lib/lapWaypoints.js';
 
@@ -89,6 +90,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   carView.sync();
   viewer.scene.add(carView.root);
   const smoke = createExhaustSmoke(viewer);
+  const flames = createExhaustFlames(viewer);
   const tracks = createTyreTracks();
   viewer.scene.add(tracks.mesh);
 
@@ -115,6 +117,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         carView = bindView(car);
         carView.sync();
         smoke.clear();
+        flames.clear();
         tracks.disconnect();
         viewer.scene.add(carView.root);
         const url = new URL(location.href);
@@ -165,6 +168,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     carView.capture();
     carView.sync();
     smoke.clear();
+    flames.clear();
     tracks.disconnect();
     tracker?.resetToLastCheckpoint();
     wrongWay = false;
@@ -234,7 +238,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     const forward = forwardSpeed(car);
     const speedKmh = Math.abs(forward) * 3.6;
     const rpm = isRevving(controls, car) ? revRpm(controls.throttle) : engineRpm(speedKmh, controls.throttle);
-    smoke.update(dt, {
+    const exhaustState = {
       id: car.id,
       position: carView.root.position,
       quaternion: carView.root.quaternion,
@@ -242,7 +246,9 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
       speedKmh,
       throttle: controls.throttle,
       rpm,
-    });
+    };
+    smoke.update(dt, exhaustState);
+    flames.update(dt, exhaustState);
     carView.lights.update(
       {
         brake: controls.brake > 0,
