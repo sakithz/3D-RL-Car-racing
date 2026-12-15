@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { collisionGroupOf, collisionMeshName, drivableTriangles } from '../../track/collisionGroups.js';
+import { DRIVABLE_GROUPS, collisionGroupOf, collisionMeshName, surfaceOf } from '../../track/collisionGroups.js';
 
 /** Side of a square cell in the lookup grid, in metres. */
 const CELL_SIZE = 8;
@@ -29,6 +29,7 @@ export function collectTriangles(scene) {
         b: corner(i + 1),
         c: corner(i + 2),
         group: collisionGroupOf(mesh),
+        surface: surfaceOf(collisionMeshName(mesh)),
         node: collisionMeshName(mesh),
       });
     }
@@ -55,12 +56,14 @@ export function triangleNormal({ a, b, c }) {
 }
 
 /**
- * Independent record of where the road surface is, used to judge the physics.
+ * Independent record of where the ground is, used to judge the physics.
  * It reads the triangles directly and does not use Rapier.
+ * @param {object[]} allTriangles from collectTriangles
+ * @param {Set<string>} [groups] groups that count as ground; walls never do. Defaults to road and pit lane.
  */
-export function createSurfaceIndex(allTriangles) {
-  // Walls are not road: the ground height only comes from drivable surfaces.
-  const triangles = drivableTriangles(allTriangles);
+export function createSurfaceIndex(allTriangles, groups = DRIVABLE_GROUPS) {
+  // Walls are not ground: the height only comes from the groups given.
+  const triangles = allTriangles.filter((triangle) => groups.has(triangle.group));
   const cells = new Map();
   const cellKey = (column, row) => `${column},${row}`;
   triangles.forEach((triangle, id) => {
