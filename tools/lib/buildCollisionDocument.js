@@ -47,7 +47,8 @@ export function buildCollisionDocument(trackMeshes, manifest, metresPerSourceUni
   const buffer = document.createBuffer();
   const scene = document.createScene('track-collision');
 
-  for (const { node, groups, triangles } of pieces) {
+  for (const { node, entry, groups, triangles } of pieces) {
+    const surfaceSegment = entry.surface ? `${entry.surface}/` : '';
     const meshByGroup = new Map();
     triangles.forEach((triangle, index) => {
       const group = groups[index];
@@ -62,10 +63,11 @@ export function buildCollisionDocument(trackMeshes, manifest, metresPerSourceUni
         .createPrimitive()
         .setAttribute('POSITION', document.createAccessor().setType('VEC3').setArray(positions).setBuffer(buffer))
         .setIndices(document.createAccessor().setType('SCALAR').setArray(indices).setBuffer(buffer));
-      const name = `${group}/${node.getName()}`;
+      const name = `${group}/${surfaceSegment}${node.getName()}`;
       const mesh = document.createMesh(name).addPrimitive(primitive);
       scene.addChild(document.createNode(name).setMesh(mesh));
-      report.triangles[group] = (report.triangles[group] ?? 0) + indexedMesh.triangleCount;
+      const label = entry.surface ? `${group}/${entry.surface}` : group;
+      report.triangles[label] = (report.triangles[label] ?? 0) + indexedMesh.triangleCount;
     }
   }
   return { document, report };
