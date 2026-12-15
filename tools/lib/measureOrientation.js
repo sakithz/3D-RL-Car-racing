@@ -14,7 +14,8 @@ function meanNormal(triangles) {
   return sum.map((component) => component / length);
 }
 
-function extentsOf(triangles) {
+/** Smallest box around the triangles. */
+export function extentsOf(triangles) {
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
   for (const triangle of triangles) {
