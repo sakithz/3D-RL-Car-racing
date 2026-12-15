@@ -14,7 +14,7 @@ import { createExhaustSmoke } from './exhaustSmoke.js';
 import { burnoutLevel } from './burnout.js';
 import { tyreSmokeProfileFor } from './tyreSmokeProfile.js';
 import { createExhaustFlames } from './exhaustFlames.js';
-import { loadCarScene, bindCarModel } from './model.js';
+import { loadCarScene, bindCarModel, disposeCarScene } from './model.js';
 import { LAP_WAYPOINTS } from '../../tools/lib/lapWaypoints.js';
 
 const CHECKPOINT_COUNT = 16;
@@ -132,6 +132,12 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         weather.clearSpray();
         tracks.disconnect();
         viewer.scene.add(carView.root);
+        // Only the car on screen keeps its scene in memory; another car reloads when picked again.
+        for (const [key, scene] of models) {
+          if (key === id) continue;
+          disposeCarScene(scene);
+          models.delete(key);
+        }
         const url = new URL(location.href);
         url.searchParams.set('car', id);
         history.replaceState(null, '', url);
