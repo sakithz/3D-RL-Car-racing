@@ -43,7 +43,12 @@ for (const id of ['r34', 'g63']) {
     const world = makeWorld(t);
     const car = createVehicle(world, id, addPlane(world));
     const view = bindCarModel(await geometryOnly('assets/cars/' + id + '.glb'), car);
-    const size = new Box3().setFromObject(view.root, true).getSize(new Vector3());
+    // The headlight cones are light, not body, so they are left out of the measured size.
+    const body = new Box3();
+    view.root.traverse((node) => {
+      if (node.isMesh && node.name !== 'headlight-cone') body.union(new Box3().setFromObject(node, true));
+    });
+    const size = body.getSize(new Vector3());
     const { width, height, length } = car.spec;
     assert.ok(size.distanceTo(new Vector3(width, height, length)) < 0.001, JSON.stringify(size));
     drive(world, car, 60, {});
