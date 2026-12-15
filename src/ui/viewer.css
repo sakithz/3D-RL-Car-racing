@@ -190,3 +190,174 @@ body {
   #views { white-space: normal; width: 90vw; text-align: center; line-height: 2; }
   #controls-hint { bottom: 110px; }
 }
+
+#hud-dials {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+#hud-dials .dial {
+  width: 128px;
+  height: 128px;
+  display: block;
+}
+
+.dial-face {
+  fill: #0d1420;
+  stroke: rgba(255, 255, 255, 0.2);
+}
+
+.dial-scale {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1.5;
+}
+
+.dial-redline {
+  fill: none;
+  stroke: #e53935;
+  stroke-width: 4;
+}
+
+.dial-tick {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1;
+}
+
+.dial-tick.major {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.dial-number,
+.dial-label {
+  fill: #fff;
+  font-size: 7px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.dial-label {
+  font-size: 6px;
+  opacity: 0.7;
+}
+
+.dial-hand {
+  stroke: #ff7043;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.dial-hub {
+  fill: #ff7043;
+}
+
+#hud-gear-box {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dial cluster sits inside the lap box, under the lap timing. */
+#hud-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  pointer-events: none;
+}
+
+#hud-cluster #hud-speed {
+  order: 0;
+}
+
+#hud-cluster #hud-gear-box {
+  order: 1;
+}
+
+#hud-cluster #hud-dials {
+  order: 2;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 0;
+}
+
+body.cockpit #hud-tacho .dial,
+body.cockpit #hud-speedo .dial {
+  width: 110px;
+  height: 110px;
+}
+
+body.cockpit #hud-cluster #hud-speed {
+  margin: 0;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 4px;
+  padding: 2px 10px;
+}
+
+body.cockpit #hud-cluster #hud-gear-box {
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 4px;
+  padding: 2px 10px;
+}
+
+/* Cockpit: blend the meters into the dash. Dark faces, orange trim, no boxes behind the readouts. */
+body.cockpit .dial-face {
+  fill: #0a0a0a;
+  stroke: #7a2e14;
+  stroke-width: 2.5;
+}
+
+body.cockpit .dial-scale {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+
+body.cockpit .dial-tick {
+  stroke: rgba(255, 255, 255, 0.35);
+}
+
+body.cockpit .dial-tick.major {
+  stroke: rgba(255, 255, 255, 0.85);
+}
+
+body.cockpit .dial-hand,
+body.cockpit .dial-hub {
+  stroke: none;
+  fill: #e0622e;
+}
+
+body.cockpit .dial-hand {
+  stroke: #e0622e;
+}
+
+body.cockpit #hud-cluster #hud-speed,
+body.cockpit #hud-cluster #hud-gear-box {
+  background: none;
+  padding: 0;
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+}
+
+body.cockpit #hud-cluster #hud-speed-value {
+  color: #fff;
+}
+
+body.cockpit #hud-cluster #hud-gear-box {
+  color: #f5f5f5;
+}
+
+body.cockpit #hud-cluster {
+  transition: opacity 0.2s ease;
+}
+
+body.cockpit.cockpit-away #hud-cluster {
+  opacity: 0;
+}
