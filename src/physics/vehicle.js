@@ -21,7 +21,13 @@ const burnoutDrive = {
 // slowly. Each value scales the baseline above (1 = unchanged).
 // Weight transfer: softer suspension lets the car pitch more under braking and power, so load
 // moves between the axles. The handbrake locks the rear wheels with a brake grip does not limit.
-const HARDCORE = Object.freeze({ grip: 0.9, steering: 0.85, transfer: 0.8, handbrakeN: 6000 });
+// Steering weight: the wheel turns slower as speed rises, and heavier cars lose more of it.
+// weightLoss is the share of turning rate lost at speed for a car of referenceMassKg; weightSpeedMs
+// is the speed at which half of that loss applies.
+const HARDCORE = Object.freeze({
+  grip: 0.9, steering: 0.85, transfer: 0.8, handbrakeN: 6000,
+  weightLoss: 0.35, weightSpeedMs: 15, referenceMassKg: 1550, minSteeringRate: 0.3,
+});
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
 const peakFriction = 1.25 * HARDCORE.grip;
 // Drive efficiency and rolling deceleration (m/s²).
@@ -122,7 +128,11 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const { forward, lateral } = longitudinal(body);
     const speed = Math.abs(forward);
     const lateralLimit = tuning[id].lateralLimit * HARDCORE.steering;
-    const steeringRate = tuning[id].steeringRate * HARDCORE.steering;
+    // speedShare is 0 when parked and approaches 1 at speed. Heavier cars lose more turning rate.
+    const speedShare = speed / (speed + HARDCORE.weightSpeedMs);
+    const heaviness = mass / HARDCORE.referenceMassKg;
+    const weight = Math.max(HARDCORE.minSteeringRate, 1 - HARDCORE.weightLoss * heaviness * speedShare);
+    const steeringRate = tuning[id].steeringRate * HARDCORE.steering * weight;
     // The bicycle angle assumes no tyre slip. Allow extra lock for slip and
     // countersteering, keeping the full mechanical range for training.
     const geometric = Math.atan2(lateralLimit * spec.wheelbase, speed * speed);
