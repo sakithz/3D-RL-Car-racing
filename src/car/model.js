@@ -24,7 +24,7 @@ export async function loadCarModel(vehicle) {
 
 // Use the exported rest geometry for rigid parts. The R34 has a skeletal rig
 // whose bone transforms would otherwise override the wheel pivots.
-export function bindCarModel(scene, { id, spec, com, body, controller, loadedLength }, panels = new Map()) {
+export function bindCarModel(scene, { id, spec, com, body, controller, loadedLength, burnoutAngle = () => 0 }, panels = new Map()) {
   const glass = [];
   const root = new Group();
   const model = new Group();
@@ -79,7 +79,7 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
     previousPosition.copy(body.translation());
     previousRotation.copy(body.rotation());
     previousWheels.forEach((state, i) => {
-      state.set(controller.wheelRotation(i), controller.wheelSteering(i), controller.wheelSuspensionLength(i));
+      state.set(controller.wheelRotation(i) + burnoutAngle(i), controller.wheelSteering(i), controller.wheelSuspensionLength(i));
     });
   }
   capture();
@@ -91,7 +91,7 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
       const length = previous.z + alpha * (controller.wheelSuspensionLength(i) - previous.z);
       wheel.position.y = spec.wheels[i].radius - com + loadedLength - length;
       wheel.rotation.set(
-        previous.x + alpha * (controller.wheelRotation(i) - previous.x),
+        previous.x + alpha * (controller.wheelRotation(i) + burnoutAngle(i) - previous.x),
         previous.y + alpha * (controller.wheelSteering(i) - previous.y), 0, 'YXZ',
       );
     });
