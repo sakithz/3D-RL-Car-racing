@@ -86,10 +86,15 @@ export function createLocalPlayer(root, tracks) {
     else audio.pause();
   }
   toggleButton.addEventListener('click', toggle);
-  // P stops and starts the music from anywhere on the driving page.
+  // P stops and starts the music. Tab moves to the next track, Shift+Tab to the previous one.
+  // Tab normally moves focus, so its default is stopped while the driving page is open.
   window.addEventListener('keydown', (event) => {
-    if (event.code !== 'KeyP' || event.ctrlKey || event.metaKey || event.altKey) return;
-    toggle();
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === 'KeyP') toggle();
+    else if (event.code === 'Tab') {
+      event.preventDefault();
+      select(nextIndex(index, tracks.length, event.shiftKey ? -1 : 1), !audio.paused);
+    }
   });
   root.querySelector('[data-action="prev"]').addEventListener('click', () => {
     select(nextIndex(index, tracks.length, -1), !audio.paused);
