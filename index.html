@@ -3,19 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>3D RL Car Racing: track viewer</title>
+    <title>3D RL Car Racing</title>
     <link rel="stylesheet" href="/src/ui/viewer.css" />
   </head>
   <body>
     <div id="viewer"></div>
     <div id="status">Loading track...</div>
-    <label id="debug-panel">
-      <input id="debug-toggle" type="checkbox" />
-      Colour surfaces (D)
-    </label>
+    <div id="hud" hidden>
+      <div id="hud-speed"><span id="hud-speed-value">0</span><span class="hud-unit">km/h</span></div>
+      <dl id="hud-timing">
+        <div><dt>Lap</dt><dd id="hud-lap-value">1</dd></div>
+        <div><dt>Lap time</dt><dd id="hud-lap-time-value">0:00.000</dd></div>
+        <div><dt>Last</dt><dd id="hud-last-lap-value">-</dd></div>
+        <div><dt>Best</dt><dd id="hud-best-lap-value">-</dd></div>
+      </dl>
+      <div id="hud-wrong-way" hidden>WRONG WAY</div>
+    </div>
+    <div id="debug-panel">
+      <label><input id="debug-toggle" type="checkbox" /> Colour surfaces (V)</label>
+      <label><input id="collider-toggle" type="checkbox" /> Colliders (C)</label>
+    </div>
+    <div id="controls-hint">
+      W / S or Up / Down: throttle and brake &middot; A / D or Left / Right: steer &middot; Space: handbrake &middot; R: reset &middot; Gamepad supported
+    </div>
     <nav id="views" hidden aria-label="Preview">
       <a href="?car=r34">Skyline R34</a>
       <a href="?car=g63">Brabus G63</a>
+      <a href="?plane">Flat plane</a>
       <a href="?overview">Full track</a>
     </nav>
     <script type="module" src="/src/main.js"></script>
