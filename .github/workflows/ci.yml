@@ -27,5 +27,8 @@ jobs:
             node --check "$file"
           done
 
+      - name: Test
+        run: npm test
+
       - name: Build
         run: npm run build
