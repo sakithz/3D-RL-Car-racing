@@ -21,7 +21,7 @@ async function start() {
   const overview = raw || params.has('overview') || params.has('debug');
   if (params.has('collisiontest')) return startCollisionTestPage();
   createLocalPlayer(document.getElementById('player'), PLAYLIST);
-  const id = params.get('car') === 'g63' ? 'g63' : 'r34';
+  const id = params.get('car') === 'g63' ? 'g63' : 'porsche';
 
   const viewer = createTrackViewer(document.getElementById('viewer'), { orbit: overview });
   const status = document.getElementById('status');
