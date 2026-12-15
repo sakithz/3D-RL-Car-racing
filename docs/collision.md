@@ -23,6 +23,10 @@ Every barrier mesh is collision, with no near-road cutoff:
 
 Region exclusions still remove wall triangles inside cut regions. The old 10 m guardrail rule and visual-only walls were removed so the car cannot pass through a visible barrier or drive out of the map. Polygon `group` regions (the pit lane) only regroup road meshes; they must not turn wall triangles into drivable surface.
 
+### Lamp posts
+
+The 179 lamp posts along Spa are not part of the GLB collision file. `addSpa` and `addPlane` add a fixed cuboid collider for each visible post shaft from `assets/processed/road-lamps.json` (via `src/track/roadLamps.js`), matching its position, yaw and cross-section. The elevated arms and bulbs remain visual only. Wheel ground rays only sample the surface map, so the chassis hits a post while the suspension rays cannot climb it. Posts count as walls for impact detection and damage.
+
 ## What is excluded, and why
 
 Regions are applied to the triangle centre, in source units. Removed counts are from the last build.

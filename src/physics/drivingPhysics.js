@@ -73,8 +73,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     world.removeVehicleController(previous.controller);
     world.removeRigidBody(previous.body);
     // Initialise tyre contacts without adding an extra frame of suspension impulses.
-    car.controller.updateVehicle(world.timestep);
-    car.sampleSurfaces();
+    car.updateContacts();
     car.body.setLinvel(linear, true);
     car.body.setAngvel(angular, true);
     sensors.reset(car, damage());

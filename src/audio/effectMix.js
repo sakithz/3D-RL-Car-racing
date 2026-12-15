@@ -30,6 +30,6 @@ export function windLevel(speedKmh, startKmh, fullKmh) {
 
 /** Which impact voice plays: a scrape for slow contact with walls or barriers, a thump otherwise. */
 export function impactVoice(type, speedKmh, scrapeMaxKmh) {
-  const sideswipe = type === 'wall' || type === 'guardrail' || type === 'tyres';
+  const sideswipe = type === 'lamp' || type === 'wall' || type === 'guardrail' || type === 'tyres';
   return sideswipe && speedKmh <= scrapeMaxKmh ? 'scrape' : 'thump';
 }

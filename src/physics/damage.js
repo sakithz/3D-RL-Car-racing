@@ -1,5 +1,5 @@
 // Estimated severity factors for fixed obstacles. These require calibration.
-const severity = { wall: 1, guardrail: 0.75, tyres: 0.4, trees: 0.85, landing: 0.55 };
+const severity = { lamp: 1, wall: 1, guardrail: 0.75, tyres: 0.4, trees: 0.85, landing: 0.55 };
 
 // Translational energy lost along the contact normal, in joules.
 // Excludes tangential motion, wheel spin and rotation of the chassis.

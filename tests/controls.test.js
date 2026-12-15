@@ -200,3 +200,13 @@ test('released orbit follows the car through a bend until F restores chase', asy
   update(1 / 60);
   assert.ok(root.worldToLocal(camera.position.clone()).distanceTo(chaseOffset) < 1e-6);
 });
+
+test('partial gamepad deflection cannot override a full keyboard steering input', () => {
+  const target = fakeTarget();
+  const input = createDrivingInput({ target, getGamepads: () => [{ axes: [-0.2, 0] }] });
+  target.dispatch('keydown', { code: 'KeyD' });
+  assert.equal(input.poll().steer, 1);
+  target.dispatch('keyup', { code: 'KeyD' });
+  assert.ok(input.poll().steer < 0);
+  input.dispose();
+});

@@ -129,7 +129,8 @@ export function createDrivingInput({
       if (pad) {
         const padState = readGamepad(pad);
         if (padState) {
-          if (Math.abs(padState.steer) > 0) steer = padState.steer;
+          // A resting stick just outside its dead zone must not cancel a held steering key.
+          if (Math.abs(padState.steer) >= Math.abs(steer)) steer = padState.steer;
           throttle = Math.max(throttle, padState.throttle);
           brake = Math.max(brake, padState.brake);
           handbrake ||= padState.handbrake;

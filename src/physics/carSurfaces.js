@@ -1,3 +1,4 @@
+import { lampPost, planeLamps, spaLamps } from '../track/roadLamps.js';
 import manifest from '../../tools/config/collisionManifest.json' with { type: 'json' };
 import { BufferAttribute } from 'three';
 import R from '@dimforge/rapier3d-compat';
@@ -23,7 +24,22 @@ function trianglesOf(indices, positions) {
   return triangles;
 }
 
+function addLampPosts(world, places, walls) {
+  const [width, height, depth] = lampPost.size;
+  for (const [x, y, z, yaw] of places) {
+    const post = world.createCollider(
+      R.ColliderDesc.cuboid(width / 2, height / 2, depth / 2)
+        .setTranslation(x, y + lampPost.centreY, z)
+        .setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) })
+        .setFriction(0.35),
+    );
+    walls.set(post.handle, 'lamp');
+  }
+}
+
 export function addPlane(world) {
+  const walls = new Map();
+  addLampPosts(world, planeLamps, walls);
   const plane = world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0));
   // Same shape as addSpa's spawn: one asphalt surface, no catch-all, no distance limit.
   return {
@@ -31,6 +47,7 @@ export function addPlane(world) {
     y: 0,
     z: 0,
     yaw: 0,
+    walls,
     groundSurfaces: new Map([[plane.handle, ASPHALT]]),
     roadDistance: () => 0,
     floorY: -Infinity,
@@ -90,12 +107,14 @@ export function addSpa(world, track) {
     if (surface === ASPHALT) for (const triangle of corners) roadTriangles.push(triangle);
   });
   const floorY = catchAllTop(bounds.minY);
+  addLampPosts(world, spaLamps, walls);
   addCatchAllGround(world, bounds);
   world.step();
   // Invisible barriers where the ground ends, so a car stops at the edge instead of falling to the catch-all.
   const hasGroundAt = (x, z) => {
     const hit = world.castRay(new R.Ray({ x, y: 2000, z }, { x: 0, y: -1, z: 0 }), 4000, true);
-    return hit !== null && (groundSurfaces.has(hit.collider.handle) || walls.has(hit.collider.handle));
+    return hit !== null && (groundSurfaces.has(hit.collider.handle)
+      || (walls.has(hit.collider.handle) && walls.get(hit.collider.handle) !== 'lamp'));
   };
   addVoidBarriers(R, world, edgesNeedingBarrier(boundaryEdges(groundTriangles), hasGroundAt));
   const x = 4024 * scale,

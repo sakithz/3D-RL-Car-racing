@@ -7,8 +7,8 @@ import { GRIP, PHYSICS } from '../config.js';
 
 // Simulation tuning. Body origin is at the mass centre above the axle midpoint.
 export const tuning = {
-  r34: { mass: 1550, torqueScale: 0.9625, com: 0.42, acceleration: 7, wheelPowerW: 183340, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 1.25, lateralLimit: 11.8, steeringRate: 1.7 },
-  g63: { mass: 2550, torqueScale: 0.9414, com: 0.64, acceleration: 7.4, wheelPowerW: 453200, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64, lateralLimit: 8.7, steeringRate: 1.6 },
+  r34: { mass: 1550, torqueScale: 0.9625, com: 0.42, acceleration: 7, wheelPowerW: 183340, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 1.25, frictionSlip: 1.54, lateralLimit: 11.8, steeringRate: 1.7 },
+  g63: { mass: 2550, torqueScale: 0.9414, com: 0.64, acceleration: 7.4, wheelPowerW: 453200, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64, frictionSlip: 1.42, lateralLimit: 8.7, steeringRate: 1.6 },
 };
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
 const peakFriction = 1.25;
@@ -28,7 +28,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
   const { torqueScale, gripScale } = conditions({ torqueScale: tuning[id].torqueScale, ...options });
   const weather = options.weather ?? conditions(options);
   const spec = dimensions[id];
-  const { mass, com, acceleration, wheelPowerW, rest, dragArea, frontBrakeShare, brakeStrength = 1 } = tuning[id];
+  const { mass, com, acceleration, wheelPowerW, rest, dragArea, frontBrakeShare, frictionSlip, brakeStrength = 1 } = tuning[id];
   const gearbox = powertrain(id, spec.wheels[0].radius);
   const tyres = options.tyres ?? newTyres(weather.ambientC);
   const body = world.createRigidBody(
@@ -74,9 +74,15 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     controller.setWheelSuspensionRelaxation(i, 6);
     controller.setWheelMaxSuspensionTravel(i, rest * 0.7);
     controller.setWheelMaxSuspensionForce(i, mass * 10);
-    controller.setWheelFrictionSlip(i, 1.6);
+    controller.setWheelFrictionSlip(i, frictionSlip);
   });
   const surfaces = Array(4).fill(null);
+  // Wheel rays must not climb posts or guardrails. The chassis still hits them.
+  const groundOnly = spawn.groundSurfaces ? collider => spawn.groundSurfaces.has(collider.handle) : undefined;
+  function updateContacts() {
+    controller.updateVehicle(dt, undefined, undefined, groundOnly);
+    sampleSurfaces();
+  }
   function sampleSurfaces() {
     for (let i = 0; i < 4; i++) {
       const ground = controller.wheelIsInContact(i) && controller.wheelGroundObject(i);
@@ -96,14 +102,20 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
   // Call once before each world.step(). Positive steering turns right.
   function update({ steering = 0, throttle = 0, brake = 0 } = {}) {
     const { ambientC, wetness } = weather;
-    const speed = Math.abs(controller.currentVehicleSpeed());
-    // Bicycle model: lateral acceleration = speed² * tan(angle) / wheelbase.
-    // Ramp keyboard inputs and allow finer gamepad adjustments near centre.
+    const { forward, lateral } = longitudinal(body);
+    const speed = Math.abs(forward);
     const { lateralLimit, steeringRate } = tuning[id];
-    const maxAngle = training ? 0.54 : Math.min(0.54, Math.atan2(lateralLimit * spec.wheelbase, speed * speed));
+    // The bicycle angle assumes no tyre slip. Allow extra lock for slip and
+    // countersteering, keeping the full mechanical range for training.
+    const geometric = Math.atan2(lateralLimit * spec.wheelbase, speed * speed);
+    const slipAllowance = 0.035 * speed / (speed + 15);
+    // A bent tie rod can pull harder than the high-speed steering limit.
+    // Preserve enough travel to let the driver counter that pull manually.
+    const alignment = Math.abs(tyres[0].toeRad + tyres[1].toeRad) / 2;
+    const maxAngle = training ? 0.54 : Math.min(0.54, geometric + slipAllowance + alignment);
     const input = clamp(steering, -1, 1);
     const target = -input * (training ? 1 : 0.72 + 0.28 * input * input) * maxAngle;
-    const rate = target === 0 ? 9 : 6;
+    const rate = training ? (target === 0 ? 9 : 6) : (target * angle < 0 ? 16 : 10);
     const change = (target - angle) * (1 - Math.exp(-rate * dt));
     angle += clamp(change, -steeringRate * dt, steeringRate * dt);
     // Ackermann geometry: both front wheels turn around a common point on the rear axle.
@@ -113,7 +125,6 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const planarSpeed = Math.hypot(velocity.x, velocity.z);
     // Limit wheel force by launch torque and available power (P = F v).
     const forceLimit = Math.min(mass * acceleration, wheelPowerW / Math.max(1, planarSpeed));
-    const { forward, lateral } = longitudinal(body);
     const yawRate = body.angvel().y;
     const requested = gearbox.update(forward, brake > 0 ? 0 : clamp(throttle, -1, 1), dt);
     const driveForce = clamp(requested, -forceLimit, forceLimit) * torqueScale;
@@ -124,7 +135,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
       controller.setWheelSuspensionStiffness(i, stiffness * (1 - 0.55 * tyre.suspensionDamage));
       const surface = terrain[surfaces[i]] ?? terrain.asphalt;
       if (surfaces[i]) rolling += (surface.resistance + 1.2 * tyre.wheelDamage + wetness * 0.08) / 4;
-      controller.setWheelFrictionSlip(i, 1.6 * grip);
+      controller.setWheelFrictionSlip(i, frictionSlip * grip);
       controller.setWheelSideFrictionStiffness(i, grip);
       const [lateralOffset, , axle] = spec.wheels[i].centre;
       const wheelAngle = Math.atan2(spec.wheelbase * curvature, 1 - lateralOffset * curvature);
@@ -133,9 +144,15 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
       // Use the last suspension sample. An unloaded wheel cannot transmit force.
       const load = surfaces[i] ? Math.max(0, controller.wheelSuspensionForce(i)) : 0;
       const traction = peakFriction * grip * load;
-      controller.setWheelEngineForce(i, clamp(driveForce * surface.drive / 4, -traction, traction));
+      // Reserve grip for cornering based on the last tyre impulse. Rapier
+      // resolves the new side impulse after we submit drive and brake forces.
+      const sideForce = controller.wheelSideImpulse(i) / dt;
+      const remaining = Math.sqrt(Math.max(0, traction ** 2 - sideForce ** 2));
+      controller.setWheelEngineForce(i, clamp(driveForce * surface.drive / 4, -remaining, remaining));
       const axleShare = i < 2 ? frontBrakeShare : 1 - frontBrakeShare;
       const braking = brakeImpulse * axleShare / 2;
+      // Allow braking to take priority over lateral force when the tyre is
+      // saturated. Rapier resolves their combined impulse in the current step.
       controller.setWheelBrake(i, Math.min(braking, traction * dt));
       const vx = lateral + yawRate * axle;
       const vz = forward - yawRate * lateralOffset;
@@ -147,8 +164,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const rollingDrag = mass * rolling / Math.max(1, planarSpeed);
     const drag = -(0.5 * 1.225 * (288.15 / (273.15 + ambientC)) * dragArea * planarSpeed + rollingDrag) * dt;
     body.applyImpulse({ x: drag * velocity.x, y: 0, z: drag * velocity.z }, true);
-    controller.updateVehicle(dt);
-    sampleSurfaces();
+    updateContacts();
   }
-  return { id, tyres, powertrain: gearbox, body, controller, collider, update, reset, surfaces, sampleSurfaces, spec, com, loadedLength };
+  return { id, tyres, powertrain: gearbox, body, controller, collider, update, reset, surfaces, sampleSurfaces, updateContacts, spec, com, loadedLength };
 }

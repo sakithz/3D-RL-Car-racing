@@ -214,7 +214,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
       }
       if (physics.impact) {
         const { type, speed } = physics.impact;
-        const label = { tyres: 'Tyre barrier', trees: 'Tree line', wall: 'Wall', guardrail: 'Guardrail', landing: 'Hard landing' };
+        const label = { lamp: 'Lamp post', tyres: 'Tyre barrier', trees: 'Tree line', wall: 'Wall', guardrail: 'Guardrail', landing: 'Hard landing' };
         notify(label[type] + ' · ' + Math.round(speed * 3.6) + ' km/h impact · Shift+R to repair');
       }
       tracks.update(car);

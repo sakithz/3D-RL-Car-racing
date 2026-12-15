@@ -6,7 +6,7 @@ import {
   LineBasicMaterial, LineSegments, MeshBasicMaterial, MeshStandardMaterial,
   Object3D, PointLight, Vector3,
 } from 'three';
-import stations from '../../assets/processed/road-lamps.json' with { type: 'json' };
+import { lampPost, planeLamps, spaLamps } from '../track/roadLamps.js';
 
 export const climates = {
   clear: { wetness: 0, ambientC: 20, fog: 0.0008, rain: 0, light: 1, sky: 0x9fc4e8 },
@@ -17,7 +17,7 @@ export const climates = {
 };
 
 function roadLights(scene, track) {
-  const places = track ? stations : Array.from({ length: 31 }, (_, i) => [7, 0, (i - 15) * 32, Math.PI]);
+  const places = track ? spaLamps : planeLamps;
   const steel = new MeshStandardMaterial({ color: 0x687481 });
   const lens = new MeshBasicMaterial({ color: 0xffedbd });
   const transform = new Object3D();
@@ -33,7 +33,7 @@ function roadLights(scene, track) {
     });
     scene.add(mesh);
   }
-  fixtures([0.14, 10, 0.14], [0, 3], steel);
+  fixtures(lampPost.size, [0, lampPost.centreY], steel);
   fixtures([3.1, 0.14, 0.18], [1.5, 8], steel);
   fixtures([1.45, 0.15, 0.55], [3, 7.9], lens);
   const bulbs = places.map(([x,y,z,a]) => new Vector3(x + 3 * Math.cos(a), y + 7.7, z - 3 * Math.sin(a)));
