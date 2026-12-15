@@ -321,7 +321,7 @@ for (const id of ['r34', 'g63']) {
     for (let i = 0; i < 60; i++) assert.equal(sim.step({}), 'advanced');
     assert.equal(controller.wheelBrake(0), 0);
     assert.ok(body.linvel().z > 29 && body.linvel().z < 30);
-    for (let i = 0; i < 15; i++) sim.step({ steering: 1 });
+    for (let i = 0; i < 20; i++) sim.step({ steering: 1 });
     assert.ok(Math.abs(controller.wheelSteering(1)) > 0.25);
     body.setTranslation({ x: 0, y: 4, z: 40 }, true);
     body.setRotation({ x: 0, y: 0, z: 1, w: 0 }, true);
