@@ -38,7 +38,7 @@ test('every visible lamp shaft has a matching breakable obstacle outside the dri
   }
 });
 
-for (const id of ['r34', 'g63']) {
+for (const id of ['porsche', 'g63']) {
   for (const spa of [true, false]) {
     test(id + (spa ? ' breaks the first Spa post' : ' breaks a post at 180 km/h'), t => {
       const world = makeWorld(t);
