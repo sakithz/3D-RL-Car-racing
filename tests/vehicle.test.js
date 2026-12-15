@@ -105,3 +105,25 @@ test('Spa hill hold, moving car switch and off-road recovery', async (t) => {
   assert.equal(session.step(idle), 'parked');
   assert.equal(session.car.body.linvel().z, 0);
 });
+
+for (const id of ['r34', 'g63']) {
+  test(id + ' uses a tighter inside turn, front brake bias and speed-dependent drag', (t) => {
+    const world = makeWorld(t);
+    const car = createVehicle(world, id);
+    const { controller, body } = car;
+    car.update({ steering: 1, brake: 1 });
+    assert.ok(Math.abs(controller.wheelSteering(1)) > Math.abs(controller.wheelSteering(0)));
+    assert.equal(controller.wheelSteering(2), 0);
+    assert.ok(controller.wheelBrake(0) > controller.wheelBrake(2));
+    // Isolate air resistance from suspension, damping and tyre contact.
+    world.step();
+    function speedLoss(speed) {
+      body.setLinvel({ x: 0, y: 0, z: speed }, true);
+      car.update();
+      return speed - body.linvel().z;
+    }
+    const low = speedLoss(10);
+    assert.ok(low > 0);
+    assert.ok(Math.abs(speedLoss(20) / low - 4) < 0.01);
+  });
+}

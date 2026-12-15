@@ -4,8 +4,8 @@ import { PHYSICS } from '../config.js';
 
 // Simulation tuning. Body origin is at the mass centre above the axle midpoint.
 export const tuning = {
-  r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24 },
-  g63: { mass: 2550, com: 0.64, acceleration: 5, rest: 0.32 },
+  r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60 },
+  g63: { mass: 2550, com: 0.64, acceleration: 5, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64 },
 };
 const dt = PHYSICS.timeStepSeconds;
 const stiffness = 42;
@@ -13,7 +13,7 @@ const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
 export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }) {
   const spec = dimensions[id];
-  const { mass, com, acceleration, rest } = tuning[id];
+  const { mass, com, acceleration, rest, dragArea, frontBrakeShare } = tuning[id];
   const body = world.createRigidBody(
     R.RigidBodyDesc.dynamic()
       .setCanSleep(false)
@@ -71,11 +71,21 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }) {
     const speed = Math.abs(controller.currentVehicleSpeed());
     const target = (-clamp(steering, -1, 1) * 0.54) / (1 + 0.006 * speed * speed);
     angle += clamp(target - angle, -2 * dt, 2 * dt);
+    // Ackermann geometry: both front wheels turn around a common point on the rear axle.
+    const curvature = Math.tan(angle) / spec.wheelbase;
+    const brakeImpulse = clamp(brake, 0, 1) * mass * 10 * dt;
     for (let i = 0; i < 4; i++) {
-      controller.setWheelSteering(i, i < 2 ? angle : 0);
+      const lateralOffset = spec.wheels[i].centre[0];
+      const wheelAngle = Math.atan2(spec.wheelbase * curvature, 1 - lateralOffset * curvature);
+      controller.setWheelSteering(i, i < 2 ? wheelAngle : 0);
       controller.setWheelEngineForce(i, brake > 0 ? 0 : (clamp(throttle, -1, 1) * mass * acceleration) / 4);
-      controller.setWheelBrake(i, (clamp(brake, 0, 1) * mass * 10 * dt) / 4);
+      const axleShare = i < 2 ? frontBrakeShare : 1 - frontBrakeShare;
+      controller.setWheelBrake(i, brakeImpulse * axleShare / 2);
     }
+    // Quadratic air resistance, applied at the centre of mass. No persistent forces on reset.
+    const velocity = body.linvel();
+    const drag = -0.5 * 1.225 * dragArea * Math.hypot(velocity.x, velocity.z) * dt;
+    body.applyImpulse({ x: drag * velocity.x, y: 0, z: drag * velocity.z }, true);
     controller.updateVehicle(dt);
   }
   return { id, body, controller, collider, update, reset, spec, com, loadedLength };
