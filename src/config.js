@@ -16,6 +16,12 @@ export const WORLD = Object.freeze({
  */
 export const TRACK = Object.freeze({
   metresPerSourceUnit: 0.174,
+  /**
+   * Start line, in source-file X/Z units. UNCONFIRMED: the model has no start-line marking.
+   * This is a guess beside the pit-box meshes. Owned by the checkpoints work: confirm or
+   * replace it there before anything depends on it. Only the test drop point uses it now.
+   */
+  startLineSource: Object.freeze([3796, -4030]),
 });
 
 /** Fixed physics step. Training and the browser demo must both use it. */
