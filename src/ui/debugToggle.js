@@ -1,15 +1,18 @@
 const TOGGLE_KEY = 'd';
 
-/** Wires the surface-colour checkbox and the D key to a callback. A "?debug" link starts with colours on. */
-export function bindDebugToggle(checkbox, onChange) {
+/**
+ * Wires a checkbox and a keyboard shortcut to a callback.
+ * A query flag (default "?debug") starts with the checkbox on.
+ */
+export function bindDebugToggle(checkbox, onChange, { key = TOGGLE_KEY, queryParam = 'debug' } = {}) {
   const apply = () => onChange(checkbox.checked);
-  if (new URLSearchParams(window.location.search).has('debug')) {
+  if (new URLSearchParams(window.location.search).has(queryParam)) {
     checkbox.checked = true;
     apply();
   }
   checkbox.addEventListener('change', apply);
   window.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() !== TOGGLE_KEY || event.ctrlKey || event.metaKey) return;
+    if (event.key.toLowerCase() !== key.toLowerCase() || event.ctrlKey || event.metaKey || event.altKey) return;
     checkbox.checked = !checkbox.checked;
     apply();
   });
