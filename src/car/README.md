@@ -1,6 +1,6 @@
 # Part 4 · Car physics
 
-Use one car at a time. The shared viewer remains unchanged. Run `npm run car:measure` from the repository root to rebuild [car-measurements.json](../../assets/processed/car-measurements.json). Run `npm test` for the flat-plane tests and the Spa straight. The two Spa tests skip when the ignored raw track is absent.
+Use one car at a time. Run `npm run dev` and open the local URL for the parked R34. Use `?car=g63` for the G63, `?overview` for the original viewer or `?plane` for the flat surface. The preview runs two seconds of braked physics before displaying the resting pose. Run `npm run car:measure` from the repository root to rebuild [car-measurements.json](../../assets/processed/car-measurements.json). Run `npm test` for the flat-plane tests and the Spa straight. The two Spa tests skip when the ignored raw track is absent.
 
 ## Dimensions in metres
 

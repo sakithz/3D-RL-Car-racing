@@ -32,3 +32,23 @@ body {
   cursor: pointer;
   user-select: none;
 }
+
+#views {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #101822e6;
+  border-radius: 8px;
+  padding: 10px 4px;
+}
+
+#views a {
+  color: white;
+  padding: 10px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+#views a:hover { color: #8ae9ff; }

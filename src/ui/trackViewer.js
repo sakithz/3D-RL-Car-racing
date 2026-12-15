@@ -43,6 +43,15 @@ export function createTrackViewer(container) {
 
   return {
     scene,
+    focusCar(car) {
+      camera.near = 0.05;
+      camera.far = 5000;
+      camera.position.set(-5, 2.2, 6).applyQuaternion(car.quaternion).add(car.position);
+      camera.updateProjectionMatrix();
+      controls.target.copy(car.position);
+      controls.target.y += 0.35;
+      controls.update();
+    },
     /** Points the camera at an object from above so all of it is in view. */
     frame(object) {
       const bounds = new Box3().setFromObject(object);
