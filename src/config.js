@@ -32,6 +32,31 @@ export const PHYSICS = Object.freeze({
 });
 
 /**
+ * Grip of each surface, as a ratio of asphalt grip (asphalt is 1).
+ * PLACEHOLDER VALUES for the car owner. The car code only reads this table. Surface names match
+ * the surfaces in src/track/collisionGroups.js.
+ */
+export const GRIP = Object.freeze({
+  asphalt: 1,
+  kerb: 0.9,
+  grass: 0.5,
+  gravel: 0.35,
+});
+
+/**
+ * Off-road safety net. The catch-all ground sits this far (metres) below the lowest terrain.
+ * A car below the catch-all's top, or further than maxRoadDistanceMetres from the road,
+ * is reset to the last checkpoint. maxRoadDistanceMetres must equal the offroad
+ * nearRoadMetres in tools/config/collisionManifest.json (a test checks this).
+ */
+export const SAFETY = Object.freeze({
+  catchAllDepthMetres: 5,
+  /** The catch-all reaches this far (metres) beyond the track's bounding box. */
+  catchAllMarginMetres: 50,
+  maxRoadDistanceMetres: 15,
+});
+
+/**
  * Asset paths relative to the project root.
  * The browser prefixes them with "/", Node tools resolve them from the root.
  */
