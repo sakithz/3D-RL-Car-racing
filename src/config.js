@@ -22,4 +22,5 @@ export const ASSET_PATHS = Object.freeze({
   rawTrack: 'assets/raw/circuit_de_spa-francorchamps_1992_layout.glb',
   processedTrack: 'assets/processed/track.glb',
   processedCollision: 'assets/processed/track-collision.glb',
+  measurements: 'assets/processed/track-measurements.json',
 });
