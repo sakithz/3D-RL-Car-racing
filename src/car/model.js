@@ -6,7 +6,6 @@ import { createCarLights } from './lights.js';
 // Interior steering-wheel meshes per car. The wheel spins in its own plane, whose normal is the car's
 // Z axis. A positive turn of the front wheels (steering left) turns the rim the same way.
 const STEERING_WHEEL = {
-  r34: ['Object_122', 'Object_123'],
   g63: ['Object_455'],
 };
 const STEERING_RATIO = 1;
