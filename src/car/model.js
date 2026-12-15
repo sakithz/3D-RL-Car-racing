@@ -89,8 +89,9 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
     root.add(steeringWheel);
     for (const part of steeringParts) steeringWheel.attach(part);
   } else if (BUILT_STEERING_WHEEL[id]) {
+    // Inside the model group, so it shares the body's offset and sits at the same height as the seat.
     steeringWheel = createSteeringWheel(BUILT_STEERING_WHEEL[id]);
-    root.add(steeringWheel);
+    model.add(steeringWheel);
   }
   // Interpolate from the last fixed step, never from the previous rendered frame.
   const previousPosition = new Vector3();
