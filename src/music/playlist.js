@@ -8,9 +8,4 @@ export const PLAYLIST = [
     artist: 'Romesh Sugathapala',
     src: '/music/Digu_Dasa_Dutuwama_Romesh_Sugathapala_Sarigama_lk.mp3',
   },
-  {
-    title: 'Kawadi Baila',
-    artist: 'Nihal Nelson',
-    src: '/music/Kawadi_Baila_Nihal_Nelson_Sarigama_lk.mp3',
-  },
 ];
