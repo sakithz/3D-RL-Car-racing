@@ -39,12 +39,13 @@ test('the respawn distance equals the off-road limit in the collision manifest',
   for (const entry of offroad) assert.equal(entry.nearRoadMetres, SAFETY.maxRoadDistanceMetres, entry.material);
 });
 
-test('the respawn rule: lost below the catch-all, with no ground, or far from the road', () => {
+test('the respawn rule: lost below the catch-all, on the catch-all, or far from the road; airborne is not lost', () => {
   const floorY = catchAllTop(10);
-  const fine = { y: 12, floorY, groundSurface: ASPHALT, roadDistance: 0 };
+  const fine = { y: 12, floorY, onCatchAll: false, roadDistance: 0 };
   assert.equal(isLost(fine), false);
+  assert.equal(isLost({ ...fine, y: 40 }), false, 'in the air above the road');
   assert.equal(isLost({ ...fine, y: floorY - 0.1 }), true, 'below the catch-all');
-  assert.equal(isLost({ ...fine, groundSurface: null }), true, 'no ground under the car');
+  assert.equal(isLost({ ...fine, onCatchAll: true }), true, 'resting on the catch-all');
   assert.equal(isLost({ ...fine, roadDistance: SAFETY.maxRoadDistanceMetres + 0.1 }), true, 'too far from the road');
   assert.equal(isLost({ ...fine, roadDistance: SAFETY.maxRoadDistanceMetres }), false, 'at the limit is still fine');
 });
@@ -53,10 +54,10 @@ test('respawnIfLost uses the tracker reset and returns its pose only when lost',
   const pose = { position: [1, 2], heading: [0, 1] };
   let resets = 0;
   const tracker = { resetToLastCheckpoint: () => ((resets += 1), pose) };
-  const fine = { y: 12, floorY: catchAllTop(10), groundSurface: ASPHALT, roadDistance: 0 };
+  const fine = { y: 12, floorY: catchAllTop(10), onCatchAll: false, roadDistance: 0 };
   assert.equal(respawnIfLost(tracker, fine), null);
   assert.equal(resets, 0);
-  assert.equal(respawnIfLost(tracker, { ...fine, groundSurface: null }), pose);
+  assert.equal(respawnIfLost(tracker, { ...fine, onCatchAll: true }), pose);
   assert.equal(resets, 1);
 });
 
