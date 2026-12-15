@@ -8,6 +8,7 @@ import { createCentreline, createCheckpoints, createLapTracker } from '../track/
 import { createDrivingCamera } from '../ui/drivingCamera.js';
 import { createHud } from '../ui/hud.js';
 import { engineRpm } from './gearbox.js';
+import { createTyreTracks } from './tyreTracks.js';
 import { createExhaustSmoke } from './exhaustSmoke.js';
 import { loadCarScene, bindCarModel } from './model.js';
 import { LAP_WAYPOINTS } from '../../tools/lib/lapWaypoints.js';
@@ -78,6 +79,8 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   carView.sync();
   viewer.scene.add(carView.root);
   const smoke = createExhaustSmoke(viewer);
+  const tracks = createTyreTracks();
+  viewer.scene.add(tracks.mesh);
 
   const links = document.querySelectorAll('#views a[href^="?car="]');
   function markSelected() {
@@ -102,6 +105,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         carView = bindCarModel(models.get(id), car);
         carView.sync();
         smoke.clear();
+        tracks.disconnect();
         viewer.scene.add(carView.root);
         const url = new URL(location.href);
         url.searchParams.set('car', id);
@@ -151,6 +155,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     carView.capture();
     carView.sync();
     smoke.clear();
+    tracks.disconnect();
     tracker?.resetToLastCheckpoint();
     wrongWay = false;
     accumulator = 0;
@@ -181,6 +186,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         accumulator = 0;
         break;
       }
+      tracks.update(car);
       simTime += stepSeconds;
       const pose = carPose(car);
       if (tracker) {
