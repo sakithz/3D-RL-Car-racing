@@ -11,10 +11,8 @@ const DENT_STRENGTH_AMOUNT = 45;
 // later frames, so a crash never stalls the frame.
 const FLUSH_BUDGET_MS = 3;
 
-// Each part gets its working copy when the view is built, so a crash never clones geometry. A part
-// only swaps to its copy (and gets its own material clone) on the first hit, and repair swaps it
-// back. A fresh view after a car swap reuses the panels already in `panels`, while the imported
-// GLB stays pristine for repairs.
+// Memory stays proportional to the damage: a part costs nothing until it is first hit, and repair
+// frees its copy. A view rebuilt after a car swap reuses the panels already in `panels`.
 export function createBodyDamage(model, panels) {
   const point = new Vector3();
   const offset = new Vector3();
@@ -29,60 +27,62 @@ export function createBodyDamage(model, panels) {
     if (panel.material) part.material = panel.material;
   }
 
-  // The lights controller owns the live material groups on lamp lenses, so a part with a material
-  // array keeps its material and only its geometry changes.
+  // Creates a part's working copy on its first hit.
   function activatePanel(entry) {
     const { part, source } = entry;
-    const material = Array.isArray(part.material) ? null : part.material.clone();
-    if (material) material.vertexColors = true;
-    entry.panel = { source, paint: part.material, geometry: entry.geometry, material };
-    panels.set(part.name, entry.panel);
-    attach(part, entry.panel);
-  }
-
-  // Builds one part's entry. Rest positions come from the GLB geometry, current ones from the
-  // working copy, both in chassis space so adjacent parts fold along the same crease.
-  function makeEntry(part, existing) {
-    part.updateMatrix();
-    const transform = new Matrix4().multiplyMatrices(model.matrix, part.matrix);
-    const inverse = transform.clone().invert();
-    const source = existing ? existing.source : part.geometry;
-    const geometry = existing ? existing.geometry : source.clone();
+    const geometry = source.clone();
     if (!geometry.attributes.color) {
       geometry.setAttribute(
         'color',
         new Float32BufferAttribute(new Float32Array(source.attributes.position.count * 3).fill(1), 3),
       );
     }
-    const sourcePositions = source.attributes.position;
-    const copyPositions = geometry.attributes.position;
-    const count = sourcePositions.count;
-    const rest = new Float32Array(count * 3);
-    const current = new Float32Array(count * 3);
-    const box = new Box3();
+    // The lights controller owns the live material groups on lamp lenses, so a part with a material
+    // array keeps its material and only its geometry changes.
+    const material = Array.isArray(part.material) ? null : part.material.clone();
+    if (material) material.vertexColors = true;
+    entry.panel = { source, paint: part.material, geometry, material };
+    entry.geometry = geometry;
+    panels.set(part.name, entry.panel);
+    attach(part, entry.panel);
+  }
+
+  // Chassis-space rest and current positions, built on a part's first hit and freed on repair.
+  function ensureArrays(entry) {
+    if (entry.rest) return;
+    const sourcePositions = entry.source.attributes.position;
+    const copyPositions = entry.geometry.attributes.position;
+    const count = entry.count;
+    entry.rest = new Float32Array(count * 3);
+    entry.current = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      vertex.fromBufferAttribute(sourcePositions, i).applyMatrix4(transform);
-      rest.set([vertex.x, vertex.y, vertex.z], i * 3);
-      box.expandByPoint(vertex);
-      vertex.fromBufferAttribute(copyPositions, i).applyMatrix4(transform);
-      current.set([vertex.x, vertex.y, vertex.z], i * 3);
+      vertex.fromBufferAttribute(sourcePositions, i).applyMatrix4(entry.transform);
+      entry.rest.set([vertex.x, vertex.y, vertex.z], i * 3);
+      vertex.fromBufferAttribute(copyPositions, i).applyMatrix4(entry.transform);
+      entry.current.set([vertex.x, vertex.y, vertex.z], i * 3);
     }
+  }
+
+  // Cheap per-part data: the transform to chassis space and an approximate bounds box.
+  function makeEntry(part, existing) {
+    part.updateMatrix();
+    const transform = new Matrix4().multiplyMatrices(model.matrix, part.matrix);
+    const source = existing ? existing.source : part.geometry;
+    if (!source.boundingBox) source.computeBoundingBox();
     return {
       part,
       source,
-      geometry,
-      panel: existing ?? null,
-      restColour: source.attributes.color ? source.attributes.color.array.slice() : null,
       transform,
-      inverse,
-      rest,
-      current,
-      box,
-      count,
+      inverse: transform.clone().invert(),
+      box: new Box3().copy(source.boundingBox).applyMatrix4(transform),
+      count: source.attributes.position.count,
+      panel: existing ?? null,
+      geometry: existing ? existing.geometry : null,
+      rest: null,
+      current: null,
     };
   }
 
-  // A part that already has a panel (a view rebuilt after a crash) keeps its dented copy.
   model.updateMatrix();
   for (const part of model.children) {
     if (!part.geometry?.attributes?.position) continue;
@@ -109,6 +109,8 @@ export function createBodyDamage(model, panels) {
 
     for (const entry of entries) {
       if (entry.box.distanceToPoint(point) > radius) continue;
+      if (!entry.panel) activatePanel(entry);
+      ensureArrays(entry);
       const { current, rest, count } = entry;
       let changed = false;
       for (let i = 0; i < count; i++) {
@@ -116,7 +118,6 @@ export function createBodyDamage(model, panels) {
         offset.set(current[o] - point.x, current[o + 1] - point.y, current[o + 2] - point.z);
         const distance = offset.lengthSq() / radiusSq;
         if (distance >= 1) continue;
-        if (!entry.panel) activatePanel(entry);
         const weight = (1 - distance) ** 2;
         const fold = Math.sin(24 * offset.y + 7 * offset.x + 11 * offset.z);
         const crush = depth * weight;
@@ -154,23 +155,18 @@ export function createBodyDamage(model, panels) {
     }
   }
 
-  // Puts every part back to its GLB geometry and paint, and clears the panel map.
+  // Puts every damaged part back to its GLB geometry and paint, frees its copy, and clears the panel map.
   function repair() {
     for (const entry of entries) {
-      if (entry.panel) {
-        entry.part.geometry = entry.source;
-        if (entry.panel.material) entry.part.material = entry.panel.paint;
-        entry.panel.material?.dispose();
-        panels.delete(entry.part.name);
-        entry.panel = null;
-        entry.current.set(entry.rest);
-        for (let i = 0; i < entry.count; i++) writeVertex(entry, i);
-        if (entry.restColour) entry.geometry.attributes.color.array.set(entry.restColour);
-        else entry.geometry.attributes.color.array.fill(1);
-        dirty.add(entry);
-      }
+      if (!entry.panel) continue;
+      entry.part.geometry = entry.source;
+      if (entry.panel.material) entry.part.material = entry.panel.paint;
+      entry.geometry.dispose();
+      entry.panel.material?.dispose();
+      panels.delete(entry.part.name);
+      dirty.delete(entry);
+      Object.assign(entry, { panel: null, geometry: null, rest: null, current: null });
     }
-    flush();
   }
 
   return { dent, flush, repair };
