@@ -1,0 +1,26 @@
+{
+  "note": "Measured from the raw model. Scale is NOT decided yet: the three estimates disagree.",
+  "upAxis": "+Y",
+  "meanRoadNormal": [
+    0.008247604763824742,
+    0.9998970304614873,
+    0.011743316821034492
+  ],
+  "sourceUnits": {
+    "roadWidth": {
+      "p10": 53.66563034057617,
+      "median": 56,
+      "p90": 111.42710876464844
+    },
+    "lapLength": 40459.93145386164,
+    "heightRange": 567.2395935058604
+  },
+  "metresPerSourceUnit": {
+    "fromRoadWidth": {
+      "min": 0.21428571428571427,
+      "max": 0.25
+    },
+    "fromLapLength": 0.1731095369745495,
+    "fromHeightRange": 0.17629234832135685
+  }
+}
