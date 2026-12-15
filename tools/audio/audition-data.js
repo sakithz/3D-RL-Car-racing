@@ -5,24 +5,23 @@ window.AUDITION_DATA = {
       "clip": "r34/engine_idle",
       "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_idle_take2.mp3.",
       "selected": {
-        "file": "assets/audio/raw/r34/engine_idle_take2.mp3",
-        "take": 2,
+        "file": "assets/audio/raw/g63/engine_idle_take4.mp3",
+        "take": 4,
         "passesChecks": false,
         "failures": [
           "pitch drift (cents)",
-          "pitch step (cents)",
-          "loudness range (dB)"
+          "pitch step (cents)"
         ],
         "durationSec": 8,
-        "rangeDb": 15.396958581551864,
-        "rampDb": 0.3636639756637585,
-        "referenceHz": 126.18065313572828,
-        "driftCents": 2801.8090365104845,
-        "seamScore": 6.692336773417211,
+        "rangeDb": 2.502013242203251,
+        "rampDb": 0.48036320967392854,
+        "referenceHz": 29.67184009423863,
+        "driftCents": 1235.1404474136305,
+        "seamScore": 8.000439623448418,
         "onsetSec": null,
         "tailDb": null,
-        "centroidHz": 1531.0591894305646,
-        "peakDb": -3.1805103441722924
+        "centroidHz": 897.891662988607,
+        "peakDb": -13.880603910126727
       },
       "runnerUp": {
         "file": "assets/audio/raw/r34/engine_idle_take1.mp3",
@@ -48,25 +47,23 @@ window.AUDITION_DATA = {
       "clip": "r34/engine_low",
       "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_low_take2.mp3.",
       "selected": {
-        "file": "assets/audio/raw/r34/engine_low_take2.mp3",
-        "take": 2,
+        "file": "assets/audio/raw/g63/engine_low_take3.mp3",
+        "take": 3,
         "passesChecks": false,
         "failures": [
-          "pitch drift (cents)",
-          "pitch step (cents)",
           "loudness range (dB)",
           "clipping"
         ],
         "durationSec": 8,
-        "rangeDb": 21.847439275488647,
-        "rampDb": 0.2642289016887176,
-        "referenceHz": 37.9799431416501,
-        "driftCents": 2380.6004580459603,
-        "seamScore": 4.748170945281319,
+        "rangeDb": 16.10258851103772,
+        "rampDb": 0.13648984294814426,
+        "referenceHz": 32.615320712756755,
+        "driftCents": 51.01679584305067,
+        "seamScore": 7.014310165025197,
         "onsetSec": null,
         "tailDb": null,
-        "centroidHz": 1892.9853710134548,
-        "peakDb": 0.6551512245298509
+        "centroidHz": 1089.4878443057462,
+        "peakDb": 0.7317989102385007
       },
       "runnerUp": {
         "file": "assets/audio/raw/r34/engine_low_take4.mp3",
@@ -92,20 +89,24 @@ window.AUDITION_DATA = {
       "clip": "r34/engine_mid",
       "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_mid_take3.mp3.",
       "selected": {
-        "file": "assets/audio/raw/r34/engine_mid_take3.mp3",
-        "take": 3,
-        "passesChecks": true,
-        "failures": [],
+        "file": "assets/audio/raw/g63/engine_mid_take2.mp3",
+        "take": 2,
+        "passesChecks": false,
+        "failures": [
+          "pitch drift (cents)",
+          "pitch step (cents)",
+          "loudness range (dB)"
+        ],
         "durationSec": 8,
-        "rangeDb": 1.360190483325784,
-        "rampDb": 0.48293054032576066,
-        "referenceHz": 67.18602884883566,
-        "driftCents": 43.41742403076863,
-        "seamScore": 9.721390145659633,
+        "rangeDb": 17.658093005793596,
+        "rampDb": 0.1789214624084039,
+        "referenceHz": 42.41331148663459,
+        "driftCents": 1414.919228630111,
+        "seamScore": 6.039564517504546,
         "onsetSec": null,
         "tailDb": null,
-        "centroidHz": 3557.5308109386538,
-        "peakDb": -4.903335736186274
+        "centroidHz": 1101.6414667695603,
+        "peakDb": -0.8783137198287392
       },
       "runnerUp": {
         "file": "assets/audio/raw/r34/engine_mid_take4.mp3",
@@ -131,23 +132,20 @@ window.AUDITION_DATA = {
       "clip": "r34/engine_high",
       "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_high_take1.mp3.",
       "selected": {
-        "file": "assets/audio/raw/r34/engine_high_take1.mp3",
+        "file": "assets/audio/raw/g63/engine_high_take1.mp3",
         "take": 1,
-        "passesChecks": false,
-        "failures": [
-          "pitch drift (cents)",
-          "pitch step (cents)"
-        ],
+        "passesChecks": true,
+        "failures": [],
         "durationSec": 8,
-        "rangeDb": 5.065728233858458,
-        "rampDb": 0.20179176978105673,
-        "referenceHz": 41.85434303232856,
-        "driftCents": 656.9070531833729,
-        "seamScore": 3.0808432980701297,
+        "rangeDb": 1.2661875983233948,
+        "rampDb": 0.03959772998938327,
+        "referenceHz": 131.1045422435451,
+        "driftCents": 25.4069588328238,
+        "seamScore": 4.1226197388890355,
         "onsetSec": null,
         "tailDb": null,
-        "centroidHz": 2082.87497014457,
-        "peakDb": -21.01642830156574
+        "centroidHz": 1474.16653188518,
+        "peakDb": -1.9449674168457645
       },
       "runnerUp": null
     },
