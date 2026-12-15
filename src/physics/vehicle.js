@@ -7,8 +7,14 @@ export const tuning = {
   r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 1.25, lateralLimit: 11.8, steeringRate: 1.7 },
   g63: { mass: 2550, com: 0.64, acceleration: 5, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64, lateralLimit: 8.7, steeringRate: 1.6 },
 };
-// Additional rolling deceleration in m/s² on loose or uneven ground.
-const resistance = { asphalt: 0, kerb: 0.25, grass: 1.2, gravel: 1.9 };
+// Rapier already limits tyre traction. Keep drive force separate from lateral
+// grip so rolling resistance (m/s²) cannot cancel acceleration on gravel.
+const terrain = {
+  asphalt: { drive: 1, resistance: 0 },
+  kerb: { drive: 0.9, resistance: 0.25 },
+  grass: { drive: 0.88, resistance: 0.38 },
+  gravel: { drive: 0.82, resistance: 0.65 },
+};
 const dt = PHYSICS.timeStepSeconds;
 const stiffness = 42;
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -96,13 +102,14 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }) {
     let rolling = 0;
     for (let i = 0; i < 4; i++) {
       const grip = GRIP[surfaces[i]] ?? 1;
-      rolling += (resistance[surfaces[i]] ?? 0) / 4;
+      const surface = terrain[surfaces[i]] ?? terrain.asphalt;
+      rolling += surface.resistance / 4;
       controller.setWheelFrictionSlip(i, 1.6 * grip);
       controller.setWheelSideFrictionStiffness(i, grip);
       const lateralOffset = spec.wheels[i].centre[0];
       const wheelAngle = Math.atan2(spec.wheelbase * curvature, 1 - lateralOffset * curvature);
       controller.setWheelSteering(i, i < 2 ? wheelAngle : 0);
-      controller.setWheelEngineForce(i, brake > 0 ? 0 : (clamp(throttle, -1, 1) * mass * acceleration * grip) / 4);
+      controller.setWheelEngineForce(i, brake > 0 ? 0 : (clamp(throttle, -1, 1) * mass * acceleration * surface.drive) / 4);
       const axleShare = i < 2 ? frontBrakeShare : 1 - frontBrakeShare;
       controller.setWheelBrake(i, brakeImpulse * axleShare * grip / 2);
     }

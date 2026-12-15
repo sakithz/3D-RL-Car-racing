@@ -276,3 +276,25 @@ for (const id of ['r34', 'g63']) {
     assert.equal(panels.size, 0);
   });
 }
+
+for (const id of ['r34', 'g63']) {
+  test(id + ' can launch and keep accelerating at 100 km/h on loose ground', t => {
+    for (const surface of ['grass', 'gravel']) {
+      const world = makeWorld(t);
+      const spawn = addPlane(world);
+      const car = createVehicle(world, id, spawn);
+      drive(world, car, 60, {});
+      for (const handle of spawn.groundSurfaces.keys()) spawn.groundSurfaces.set(handle, surface);
+      drive(world, car, 300, { throttle: 1 });
+      assert.ok(car.body.linvel().z * 3.6 > 40, surface + ' launch');
+      for (const handle of spawn.groundSurfaces.keys()) spawn.groundSurfaces.set(handle, 'asphalt');
+      car.body.setLinvel({ x: 0, y: 0, z: 100 / 3.6 }, true);
+      drive(world, car, 1, { throttle: 1 });
+      const entrySpeed = car.body.linvel().z;
+      for (const handle of spawn.groundSurfaces.keys()) spawn.groundSurfaces.set(handle, surface);
+      drive(world, car, 180, { throttle: 1 });
+      assert.deepEqual(car.surfaces, Array(4).fill(surface));
+      assert.ok(car.body.linvel().z > entrySpeed, surface + ' transition');
+    }
+  });
+}
