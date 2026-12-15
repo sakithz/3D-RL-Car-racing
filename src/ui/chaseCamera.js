@@ -11,6 +11,9 @@ const CAMERA = Object.freeze({
   near: 0.1,
 });
 
+/** Low, close view over the rear bumper: the car fills more of the frame and the road rushes past. */
+export const BUMPER_CAMERA = Object.freeze({ ...CAMERA, distance: 5.2, height: 0.85, lookAhead: 6, lookHeight: 0.55 });
+
 const damping = (rate, dt) => 1 - Math.exp(-rate * dt);
 
 /**
@@ -18,29 +21,29 @@ const damping = (rate, dt) => 1 - Math.exp(-rate * dt);
  * The heading follows the car with frame-rate independent smoothing, so the car
  * stays framed from behind and the turn never jumps.
  */
-export function createChaseCamera(camera) {
+export function createChaseCamera(camera, settings = CAMERA) {
   const target = new Vector3();
   let heading;
-  camera.fov = CAMERA.fieldOfView;
-  camera.near = CAMERA.near;
+  camera.fov = settings.fieldOfView;
+  camera.near = settings.near;
   camera.updateProjectionMatrix();
 
   // dt <= 0 means a snap: jump straight to the car's heading (used when switching views).
   function follow({ position, yaw }, dt) {
     if (heading == null || dt <= 0) heading = yaw;
     const difference = Math.atan2(Math.sin(yaw - heading), Math.cos(yaw - heading));
-    heading += difference * damping(CAMERA.headingSmoothing, dt);
+    heading += difference * damping(settings.headingSmoothing, dt);
     const x = Math.sin(heading);
     const z = Math.cos(heading);
     camera.position.set(
-      position.x - x * CAMERA.distance,
-      position.y + CAMERA.height,
-      position.z - z * CAMERA.distance,
+      position.x - x * settings.distance,
+      position.y + settings.height,
+      position.z - z * settings.distance,
     );
     target.set(
-      position.x + x * CAMERA.lookAhead,
-      position.y + CAMERA.lookHeight,
-      position.z + z * CAMERA.lookAhead,
+      position.x + x * settings.lookAhead,
+      position.y + settings.lookHeight,
+      position.z + z * settings.lookAhead,
     );
     camera.lookAt(target);
   }
