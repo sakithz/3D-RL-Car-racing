@@ -18,8 +18,8 @@ function drive(simulation, frames, state) {
 }
 
 test('each vehicle has its own backfire flame profile on its exhaust ports', () => {
-  assert.ok(FLAME_PROFILES.r34 && FLAME_PROFILES.g63);
-  for (const id of ['r34', 'g63']) {
+  assert.ok(FLAME_PROFILES.porsche && FLAME_PROFILES.g63);
+  for (const id of ['porsche', 'g63']) {
     const profile = FLAME_PROFILES[id];
     assert.equal(profile.ports, EXHAUST_PORTS[id]);
     for (const key of ['color', 'coreColor', 'endColor']) {
@@ -28,15 +28,15 @@ test('each vehicle has its own backfire flame profile on its exhaust ports', () 
     assert.ok(profile.lifeSeconds[0] > 0 && profile.lifeSeconds[0] < profile.lifeSeconds[1]);
     assert.ok(profile.burst[0] > 0 && profile.burst[0] <= profile.burst[1]);
   }
-  const { r34, g63 } = FLAME_PROFILES;
-  assert.ok(g63.endSize > r34.endSize, 'G63 throws a larger flame');
-  assert.ok(g63.startSize > r34.startSize);
-  assert.ok(g63.lifeSeconds[1] > r34.lifeSeconds[1]);
-  assert.equal(flameProfileFor('unknown'), r34);
+  const { porsche, g63 } = FLAME_PROFILES;
+  assert.ok(g63.endSize > porsche.endSize, 'G63 throws a larger flame');
+  assert.ok(g63.startSize > porsche.startSize);
+  assert.ok(g63.lifeSeconds[1] > porsche.lifeSeconds[1]);
+  assert.equal(flameProfileFor('unknown'), porsche);
 });
 
 test('backfire fires on high-rev lift-off and upshift, not on gentle driving', () => {
-  const profile = FLAME_PROFILES.r34;
+  const profile = FLAME_PROFILES.porsche;
   const highRev = { throttle: 1, rpm: 6800, speedKmh: 110 };
   assert.equal(backfireKind(highRev, { throttle: 0, rpm: 6500, speedKmh: 110 }, profile), 'lift');
   assert.equal(backfireKind(highRev, { throttle: 0.05, rpm: 6500, speedKmh: 110 }, profile), 'lift');
@@ -59,15 +59,15 @@ test('backfire fires on high-rev lift-off and upshift, not on gentle driving', (
 
 test('lift-off at speed spews flame particles from the exhaust tips', () => {
   const simulation = createFlameSimulation({ random: () => 0.5 });
-  const cruising = { id: 'r34', ...POSE, speedKmh: 110, throttle: 1, rpm: 6800 };
+  const cruising = { id: 'porsche', ...POSE, speedKmh: 110, throttle: 1, rpm: 6800 };
   drive(simulation, 10, cruising);
   assert.equal(simulation.particles.length, 0, 'no flames while simply holding throttle');
   assert.equal(simulation.pendingCount, 0);
 
-  const lifting = { id: 'r34', ...POSE, speedKmh: 110, throttle: 0, rpm: 6500 };
+  const lifting = { id: 'porsche', ...POSE, speedKmh: 110, throttle: 0, rpm: 6500 };
   simulation.update(DT, lifting);
   assert.equal(simulation.lastKind, 'lift');
-  assert.ok(simulation.lastBurstSize >= FLAME_PROFILES.r34.burst[0]);
+  assert.ok(simulation.lastBurstSize >= FLAME_PROFILES.porsche.burst[0]);
   assert.equal(simulation.pendingCount, simulation.lastBurstSize);
 
   drive(simulation, 14, lifting);
@@ -77,7 +77,7 @@ test('lift-off at speed spews flame particles from the exhaust tips', () => {
     assert.ok(particle.alpha > 0);
     assert.ok(particle.size >= particle.startSize - 1e-9);
     const nearest = Math.min(
-      ...EXHAUST_PORTS.r34.map((port) =>
+      ...EXHAUST_PORTS.porsche.map((port) =>
         new Vector3(...port.position).add(POSE.position).distanceTo(particle.position),
       ),
     );
@@ -117,7 +117,7 @@ test('upshift under full throttle triggers a burst and respects the cooldown', (
 
 test('flames expire, clear cancels pending pops, and switching cars resets state', () => {
   const simulation = createFlameSimulation({ random: () => 0.5 });
-  const cruising = { id: 'r34', ...POSE, speedKmh: 110, throttle: 1, rpm: 6800 };
+  const cruising = { id: 'porsche', ...POSE, speedKmh: 110, throttle: 1, rpm: 6800 };
   drive(simulation, 2, cruising);
   simulation.update(DT, { ...cruising, throttle: 0, rpm: 6500 });
   assert.ok(simulation.pendingCount > 0);
@@ -130,7 +130,7 @@ test('flames expire, clear cancels pending pops, and switching cars resets state
   simulation.update(DT, { ...cruising, throttle: 0, rpm: 6500 });
   drive(simulation, 14, { ...cruising, throttle: 0, rpm: 6500 });
   assert.ok(simulation.particles.some((particle) => particle.age > 0));
-  simulation.update(1, { id: 'r34', ...POSE, speedKmh: 0, throttle: 0, rpm: ENGINE.idleRpm });
+  simulation.update(1, { id: 'porsche', ...POSE, speedKmh: 0, throttle: 0, rpm: ENGINE.idleRpm });
   assert.equal(simulation.particles.length, 0);
   assert.equal(simulation.pendingCount, 0);
 
