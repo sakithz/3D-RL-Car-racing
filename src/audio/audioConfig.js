@@ -29,17 +29,17 @@ const dashboardGearing = Object.freeze({
 });
 
 export const CAR_GEARS = Object.freeze({
-  r34: dashboardGearing,
+  porsche: dashboardGearing,
   g63: dashboardGearing,
 });
 
 /** Engine loops per car. referenceRpm is the RPM the loop is recorded at, from the analysis. */
 export const ENGINE_LOOPS = Object.freeze({
-  r34: Object.freeze({
-    idle: Object.freeze({ clip: 'r34/engine_idle', referenceRpm: 445 }),
-    low: Object.freeze({ clip: 'r34/engine_low', referenceRpm: 489 }),
-    mid: Object.freeze({ clip: 'r34/engine_mid', referenceRpm: 636 }),
-    high: Object.freeze({ clip: 'r34/engine_high', referenceRpm: 1967 }),
+  porsche: Object.freeze({
+    idle: Object.freeze({ clip: 'g63/engine_idle', referenceRpm: 445 }),
+    low: Object.freeze({ clip: 'g63/engine_low', referenceRpm: 489 }),
+    mid: Object.freeze({ clip: 'g63/engine_mid', referenceRpm: 636 }),
+    high: Object.freeze({ clip: 'g63/engine_high', referenceRpm: 1967 }),
   }),
   g63: Object.freeze({
     idle: Object.freeze({ clip: 'g63/engine_idle', referenceRpm: 445 }),
@@ -50,9 +50,7 @@ export const ENGINE_LOOPS = Object.freeze({
 });
 
 /** Turbo blow-off one-shot per car. Only cars with a blow-off take appear here. */
-export const BLOWOFF_CLIPS = Object.freeze({
-  r34: 'r34/turbo_blowoff',
-});
+export const BLOWOFF_CLIPS = Object.freeze({});
 
 export const ENGINE_MIX = Object.freeze({
   /** Loop playback speed is RPM / referenceRpm, clamped to this range. */
