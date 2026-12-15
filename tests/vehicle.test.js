@@ -1,3 +1,4 @@
+import { createDrivingPhysics } from '../src/physics/drivingPhysics.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Box3, Vector3 } from 'three';
@@ -69,3 +70,38 @@ for (const id of ['r34', 'g63']) {
     assert.ok(car.body.translation().y - spawn.y > 2);
   });
 }
+
+test('Spa hill hold, moving car switch and off-road recovery', async (t) => {
+  const world = makeWorld(t);
+  const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
+  const session = createDrivingPhysics(world, 'r34', spawn);
+  const idle = { throttle: 0 };
+  const go = { throttle: 1 };
+  const start = session.car.body.translation();
+  for (let i = 0; i < 600; i++) session.step(idle);
+  assert.deepEqual(session.car.body.translation(), start);
+  for (let i = 0; i < 100; i++) assert.equal(session.step(go), 'advanced');
+  const velocity = session.car.body.linvel();
+  assert.ok(velocity.z > 5);
+  const before = session.car.body.translation();
+  session.checkpoint();
+  session.changeCar('g63');
+  assert.equal(world.bodies.len(), 1);
+  assert.equal(session.car.body.translation().x, before.x);
+  assert.ok(Math.abs(session.car.body.linvel().z - velocity.z) < 0.1);
+  for (let i = 0; i < 30; i++) assert.equal(session.step(go), 'advanced');
+  let result;
+  for (let i = 0; i < 180 && result !== 'recovered'; i++) result = session.step({ ...go, steering: 1 });
+  assert.equal(result, 'recovered');
+  const restored = session.car.body.translation();
+  assert.ok(Math.abs(restored.z - before.z) < 0.5);
+  assert.equal(session.step(go), 'parked');
+  assert.deepEqual(session.car.body.translation(), restored);
+  session.step(idle);
+  assert.equal(session.step(go), 'advanced');
+  assert.ok(session.car.body.linvel().z > 0);
+  for (let i = 0; i < 60; i++) session.step(go);
+  for (let i = 0; i < 180; i++) session.step(idle);
+  assert.equal(session.step(idle), 'parked');
+  assert.equal(session.car.body.linvel().z, 0);
+});

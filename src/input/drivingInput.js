@@ -62,7 +62,9 @@ function readGamepad(pad) {
   if (Number.isNaN(steer)) steer = 0;
 
   let throttle = buttonValue(buttons[PAD.throttleTrigger]);
+  if (throttle < 0.05) throttle = 0;
   let brake = buttonValue(buttons[PAD.brakeTrigger]);
+  if (brake < 0.05) brake = 0;
 
   // Fallback for pads without analog triggers: left stick up/down drives.
   if (throttle === 0 && brake === 0) {

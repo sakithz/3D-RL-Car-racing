@@ -88,3 +88,10 @@ test('lap times format as m:ss.mmm', () => {
   assert.equal(formatLapTime(65.4321), '1:05.432');
   assert.equal(formatLapTime(null), '-');
 });
+
+test('tiny gamepad trigger noise does not start a parked car', () => {
+  const buttons = Array(8).fill(0.02);
+  const input = createDrivingInput({getGamepads: () => [{buttons}]});
+  assert.equal(input.poll().throttle, 0);
+  assert.equal(input.poll().brake, 0);
+});
