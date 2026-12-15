@@ -1,8 +1,8 @@
 import { BufferAttribute } from 'three';
 import R from '@dimforge/rapier3d-compat';
-import { COLLISION_SURFACES, SURFACE } from '../src/track/surfaceTypes.js';
-import { classifySurface } from '../src/track/surfaceClassifier.js';
-import measurements from '../assets/processed/track-measurements.json' with { type: 'json' };
+import { COLLISION_SURFACES, SURFACE } from '../track/surfaceTypes.js';
+import { classifySurface } from '../track/surfaceClassifier.js';
+import measurements from '../../assets/processed/track-measurements.json' with { type: 'json' };
 
 export function addPlane(world) {
   world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0));

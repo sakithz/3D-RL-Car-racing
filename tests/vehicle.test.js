@@ -9,7 +9,7 @@ import R from '@dimforge/rapier3d-compat';
 import { ASSET_PATHS, PHYSICS } from '../src/config.js';
 import { createVehicle } from '../src/physics/vehicle.js';
 import { bindCarModel } from '../src/car/model.js';
-import { addPlane, addSpa } from './carSurfaces.js';
+import { addPlane, addSpa } from '../src/physics/carSurfaces.js';
 
 await R.init();
 async function geometryOnly(path) {
