@@ -78,7 +78,7 @@ for (const id of ['r34', 'g63']) {
 
 /** A point near `from` that is further than the respawn limit from the road. */
 function findPointBeyondRoadLimit(spawn, from) {
-  for (let radius = 20; radius <= 120; radius += 5) {
+  for (let radius = 20; radius <= 300; radius += 10) {
     for (let angle = 0; angle < 360; angle += 30) {
       const x = from.x + radius * Math.cos((angle * Math.PI) / 180);
       const z = from.z + radius * Math.sin((angle * Math.PI) / 180);
