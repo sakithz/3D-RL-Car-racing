@@ -21,7 +21,7 @@ test('a real Rapier wall impact damages once and follows the vehicle until repai
   const spawn = addPlane(world);
   const wall = world.createCollider(R.ColliderDesc.cuboid(12, 2, 0.5).setTranslation(0, 2, 18));
   spawn.walls = new Map([[wall.handle, 'guardrail']]);
-  const session = createDrivingPhysics(world, 'r34', spawn);
+  const session = createDrivingPhysics(world, 'porsche', spawn);
   const impacts = [];
   for (let i = 0; i < 170; i++) {
     session.step({throttle: 1});
@@ -35,7 +35,7 @@ test('a real Rapier wall impact damages once and follows the vehicle until repai
   assert.equal(session.damage, damage);
   session.changeCar('g63');
   assert.equal(session.damage, 0);
-  session.changeCar('r34');
+  session.changeCar('porsche');
   assert.equal(session.damage, damage);
   session.repair();
   assert.equal(session.damage, 0);
@@ -55,7 +55,7 @@ test('a severe collision ends training and reset starts an undamaged episode', t
   const spawn = addPlane(world);
   const wall = world.createCollider(R.ColliderDesc.cuboid(12, 2, 0.5).setTranslation(0, 2, 18));
   spawn.walls = new Map([[wall.handle, 'wall']]);
-  const sim = createDrivingPhysics(world, 'r34', spawn, { training: true });
+  const sim = createDrivingPhysics(world, 'porsche', spawn, { training: true });
   sim.car.body.setLinvel({ x: 0, y: 0, z: 35 }, true);
   for (let i = 0; i < 60 && !sim.termination; i++) sim.step({});
   assert.equal(sim.termination, 'damage');
