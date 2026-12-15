@@ -5,12 +5,12 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 /**
  * Exhaust outlets in each car's root-local coordinates (metres, origin at the
  * centre of mass, +Z forward). Positions come from the exhaust geometry in the
- * GLB models; R34 has two rear tips and G63 has twin side exits each side.
+ * GLB models; the Porsche has two rear tips and the G63 has twin side exits each side.
  */
 export const EXHAUST_PORTS = Object.freeze({
-  r34: Object.freeze([
-    Object.freeze({ position: Object.freeze([0.485, -0.114, -2.33]), direction: Object.freeze([0, 0, -1]) }),
-    Object.freeze({ position: Object.freeze([-0.485, -0.114, -2.33]), direction: Object.freeze([0, 0, -1]) }),
+  porsche: Object.freeze([
+    Object.freeze({ position: Object.freeze([0.3, -0.1, -2.2]), direction: Object.freeze([0, 0, -1]) }),
+    Object.freeze({ position: Object.freeze([-0.3, -0.1, -2.2]), direction: Object.freeze([0, 0, -1]) }),
   ]),
   g63: Object.freeze([
     Object.freeze({ position: Object.freeze([1.005, -0.247, -0.805]), direction: Object.freeze([1, 0, -0.15]) }),
@@ -22,11 +22,11 @@ export const EXHAUST_PORTS = Object.freeze({
 
 /**
  * Per-vehicle exhaust smoke. `level` names the relative amount of smoke:
- * the R34 is a light petrol haze, while the G63 is a much heavier diesel cloud.
+ * the Porsche is a light petrol haze, while the G63 is a much heavier diesel cloud.
  * All sizes are diameters in metres.
  */
 export const SMOKE_PROFILES = Object.freeze({
-  r34: Object.freeze({
+  porsche: Object.freeze({
     level: 1,
     ratePerSecond: 36,
     opacity: 0.46,
@@ -39,7 +39,7 @@ export const SMOKE_PROFILES = Object.freeze({
     inherit: 0.62,
     drag: 1.8,
     rise: 3.4,
-    ports: EXHAUST_PORTS.r34,
+    ports: EXHAUST_PORTS.porsche,
   }),
   g63: Object.freeze({
     level: 2,
@@ -59,7 +59,7 @@ export const SMOKE_PROFILES = Object.freeze({
 });
 
 export function smokeProfileFor(id) {
-  return SMOKE_PROFILES[id] ?? SMOKE_PROFILES.r34;
+  return SMOKE_PROFILES[id] ?? SMOKE_PROFILES.porsche;
 }
 
 /**
