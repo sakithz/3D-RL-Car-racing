@@ -45,20 +45,38 @@ The road is made of separately modelled pieces that meet along seams. Where two 
 - the two sides are within **6 cm** of each other in height (a ramp);
 - the other side is a different piece, and the strip is filled once, from the lower-index piece.
 
+Pieces are keyed by source mesh **and** surface group, so the road and pit-lane parts of one mesh are bridged to each other too. (Before this fix, a seam between them was skipped.)
+
+**Wedges on the racing line.** A seam end with no partner in range is closed when it is within 3 m of the lap path (`tools/lib/lapPath.js`): the bridge joins it to the nearest opposing edge of another piece, if that edge is within 3 m at both ends and within 6 cm in height.
+
 Strips outside those limits are not filled. Wider than 0.5 m is treated as the real edge of the road. A height step of more than 6 cm is reported as a step (see below).
 
-**Result:** 100 seams filled, 936.7 m of seam edge, 200 skirt triangles.
+**Result:** 102 seams filled (955.9 m of seam edge), 2 wedges closed on the racing line, 4 height steps not filled, 91 seam ends unresolved.
+
+## Racing-line check
+
+Checked for every remaining gap run and height step within 3 m of the lap path (the 43 `LAP_WAYPOINTS`, closed, densified to 0.25 m).
+
+- **Height steps over 6 cm:** none within 3 m. The four are 4.8 m to 23 m from the lap path.
+- **Gap holes (uncovered stretch with road on both sides, 1 cm to 0.5 m):** two remain within 3 m.
+  - (669.2, 62.7, -902.4): 45 cm, pit area. It is the seam between the pit-lane and road groups of one mesh. No opposing boundary edge is within 3 m, so it cannot be closed by a wedge. Needs a geometry decision (pit area, out of scope).
+  - (851.0, 35.0, -411.5): 15.5 cm, on the main circuit. It is a kerb-height step of 18 cm. The nearest opposing edge is 3.7 m away, beyond the 3 m reach. Filling it would be a ramp, which we decided not to do for kerbs.
+- **Unresolved seam ends within 3 m:** 11. Their holes were measured: nine have no uncovered stretch between road (the end is an outer road edge), and the two above are the only holes.
+- **Gap runs (table below) within 3 m:** the seam-run tool still reports runs at (771.6, 348.6) and (666.1, -820.7). Direct probes show road across both, so they are not holes.
+
+**Expected answer was zero.** It is not zero: two small holes remain within 3 m (one in the pit area, one a kerb step). Both are listed as known issues.
 
 ## Known issues
 
 These are not fixed. They need a decision.
 
-1. **58 gap runs, 398 m, still wider than 2 cm.** Most are 10 to 50 cm wide, and most are in the pit area (x 650 to 850 m, z -600 to -950 m). They are where the pit boxes meet the pit lane, plus two isolated spots at (500, 950) and (750, 350). The cause is one of two things: a height step of more than 6 cm across the strip, or a seam end with nothing to meet (90 such ends, `unresolved` in the build report). Options: (a) bridge them as steep ramps, which closes the holes but makes a 22 cm kerb a 24° slope; (b) fill them with a short flat strip at the lower level, which keeps kerbs as steps; (c) model the pit boxes properly. Needs a decision.
+1. **Gap runs: 49 unique, 354.5 m, 3 to 50 cm wide.** Full list below. **43 runs (322 m) are in the pit area** (x 640 to 860 m, z -580 to -960 m), which is **out of scope**: pit stops are not part of this work. A ramp was rejected as a fix because it would distort the kerbs. Options for later: (a) short flat strips at the lower level, which keep kerbs as steps; (b) model the pit boxes properly. **6 runs (32 m) are on the main circuit** (around (494, 958), (772, 349), and (840, -380 to -410)). They are not pit area and are not yet assessed. Within 3 m of the lap path: two, at (772, 349), a road edge and not a hole, and at (666, -821), in the pit area. The 2 holes in the racing-line check above are part of this list too.
 2. **Height steps.** Four seams step by more than 6 cm, at about (678, -638), (677, -629), (772, -766) and (767, -775) in metres. The largest is about 12 cm. Pit-lane kerbs elsewhere are about 22 cm. They are not filled; a car sees them as small bumps.
 3. **Pit box separators.** The thin dark lines across the pit-box area on the plan are gaps between box pieces, about 15 to 30 cm wide. They are beside the driving lane, not on it.
 4. **The overlay pieces (`rold`, `road3x`) do not stack on the base road.** This was checked by triangle centre: no triangle sits on another at the same height. They sit beside it, so the seam between them is one of the gaps above.
 5. **Start line is unconfirmed.** The position in `src/config.js` (`TRACK.startLineSource`) is a guess beside the pit-box meshes. Owned by the checkpoints work.
-6. **Hairpin.** The apex, at waypoint 33, is now the north-most road point in that area. The former spur drop point lands there too, so there are 46 drop points, not 47.
+6. **Hairpin.** The apex, at waypoint 33, is now the north-most road point in that area. The former spur drop point lands there too.
+7. **Drop points: 47.** One is on the pit-lane driving line, at (670.1, 59.4, -817.6), beside the pit-lane seams around x 666 m, so a gap there shows up in the results.
 
 ## How to re-run
 
@@ -72,3 +90,60 @@ These are not fixed. They need a decision.
 - `addSpa` (in `src/physics/carSurfaces.js`) now creates colliders for `wall` as well as `road` and `pit-lane`. Walls are not added to the road set, so the ground ray ignores them.
 - Road trimeshes use `FIX_INTERNAL_EDGES`. Before it, the 80 m/s box caught on 3 of 12 seams. After it, 0 of 12.
 - The fast-box runs are chosen to stay at least 1.5 m clear of every guardrail. Two runs first failed against guardrails, not seams (the box hit a guardrail, which is correct). Those joins are skipped. The check on the surface itself is unchanged.
+
+## Remaining gap list
+
+Unique runs from the final build, merged across both directions. The 6 rows outside the pit box are marked with a `*`. Everything else is pit area, out of scope.
+
+| # | x (m) | z (m) | height (m) | width (cm) | length (m) | joins |
+|---|---|---|---|---|---|---|
+| 1 | 656.8 | -941.7 | 63.41 | 48 | 2.8 | road/Object_23 / road/Object_33 |
+| 2 | 656.8 | -938.9 | 63.39 | 50 | 0.8 | road/Object_23 / road/Object_33 |
+| 3 | 653.2 | -908.1 | 62.74 | 25 | 0.5 | road/Object_32 / road/Object_33 |
+| 4 | 691.6 | -878.0 | 61.69 | 22 | 12.0 | pit-lane/Object_32 / pit-lane/Object_33 |
+| 5 | 676.1 | -877.9 | 61.69 | 6 | 3.5 | pit-lane/Object_32 / pit-lane/Object_34 |
+| 6 | 679.4 | -877.8 | 61.69 | 6 | 3.5 | pit-lane/Object_32 / pit-lane/Object_34 |
+| 7 | 679.6 | -877.8 | 61.69 | 22 | 12.0 | pit-lane/Object_32 / pit-lane/Object_33 |
+| 8 | 676.1 | -877.6 | 61.68 | 49 | 6.0 | pit-lane/Object_25 / pit-lane/Object_34 |
+| 9 | 675.6 | -871.8 | 61.43 | 49 | 6.2 | pit-lane/Object_25 / pit-lane/Object_34 |
+| 10 | 666.1 | -820.7 | 59.45 | 14 | 9.8 | road/Object_32 / road/Object_33 |
+| 11 | 762.4 | -782.5 | 54.62 | 15 | 2.2 | road/Object_25 / road/Object_32 |
+| 12 | 763.6 | -780.9 | 54.49 | 15 | 2.5 | road/Object_25 / road/Object_32 |
+| 13 | 770.9 | -768.5 | 53.58 | 15 | 2.5 | road/Object_25 / road/Object_32 |
+| 14 | 776.7 | -758.0 | 52.90 | 15 | 9.8 | road/Object_25 / road/Object_32 |
+| 15 | 784.8 | -740.8 | 51.76 | 12 | 9.5 | road/Object_25 / road/Object_32 |
+| 16 | 788.4 | -732.3 | 51.19 | 3 | 9.5 | road/Object_25 / road/Object_32 |
+| 17 | 792.3 | -723.3 | 50.62 | 6 | 10.0 | road/Object_25 / road/Object_32 |
+| 18 | 665.0 | -722.6 | 56.64 | 15 | 8.5 | road/Object_32 / road/Object_33 |
+| 19 | 674.9 | -718.4 | 56.48 | 48 | 4.8 | pit-lane/Object_25 / pit-lane/Object_34 |
+| 20 | 795.8 | -714.5 | 50.08 | 8 | 9.5 | road/Object_25 / road/Object_32 |
+| 21 | 664.8 | -714.1 | 56.18 | 15 | 8.8 | road/Object_32 / road/Object_33 |
+| 22 | 675.4 | -713.8 | 56.32 | 48 | 4.8 | pit-lane/Object_25 / pit-lane/Object_34 |
+| 23 | 799.3 | -705.5 | 49.57 | 10 | 9.8 | road/Object_25 / road/Object_32 |
+| 24 | 679.8 | -696.6 | 55.93 | 27 | 14.5 | pit-lane/Object_24 / pit-lane/Object_33 |
+| 25 | 694.3 | -696.6 | 55.93 | 26 | 14.5 | pit-lane/Object_24 / pit-lane/Object_33 |
+| 26 | 802.1 | -696.4 | 49.10 | 5 | 9.5 | road/Object_25 / road/Object_32 |
+| 27 | 804.9 | -687.2 | 48.64 | 9 | 9.8 | road/Object_25 / road/Object_32 |
+| 28 | 807.4 | -678.1 | 48.17 | 5 | 9.5 | road/Object_25 / road/Object_32 |
+| 29 | 809.7 | -668.8 | 47.66 | 11 | 9.8 | road/Object_25 / road/Object_32 |
+| 30 | 811.7 | -659.6 | 47.11 | 8 | 9.5 | road/Object_25 / road/Object_32 |
+| 31 | 813.4 | -650.1 | 46.57 | 6 | 9.8 | road/Object_25 / road/Object_32 |
+| 32 | 679.0 | -647.6 | 53.95 | 15 | 9.2 | pit-lane/Object_24 / pit-lane/Object_33 |
+| 33 | 814.8 | -640.7 | 46.06 | 11 | 9.8 | road/Object_25 / road/Object_32 |
+| 34 | 678.3 | -638.5 | 53.58 | 15 | 2.5 | pit-lane/Object_24 / pit-lane/Object_33 |
+| 35 | 678.1 | -636.2 | 53.45 | 15 | 2.2 | pit-lane/Object_24 / pit-lane/Object_33 |
+| 36 | 816.2 | -631.3 | 45.60 | 12 | 9.8 | road/Object_25 / road/Object_32 |
+| 37 | 663.7 | -628.9 | 53.14 | 14 | 10.0 | pit-lane/Object_25 / road/Object_32 |
+| 38 | 817.3 | -621.9 | 45.20 | 3 | 9.5 | road/Object_25 / road/Object_32 |
+| 39 | 676.0 | -621.2 | 52.79 | 30 | 2.5 | pit-lane/Object_24 / pit-lane/Object_33 |
+| 40 | 676.1 | -619.2 | 52.70 | 30 | 2.2 | pit-lane/Object_24 / pit-lane/Object_33 |
+| 41 | 663.8 | -619.1 | 52.69 | 14 | 10.0 | pit-lane/Object_25 / road/Object_32 |
+| 42 | 647.4 | -618.3 | 52.70 | 16 | 9.5 | road/Object_25 / road/Object_32 |
+| 43 | 647.3 | -609.3 | 52.30 | 16 | 9.2 | road/Object_25 / road/Object_32 |
+| 44* | 839.8 | -410.3 | 35.03 | 12 | 9.8 | road/Object_25 / road/Object_32 |
+| 45* | 840.4 | -403.4 | 34.68 | 3 | 7.0 | road/Object_25 / road/Object_32 |
+| 46* | 842.1 | -389.6 | 34.02 | 6 | 7.0 | road/Object_25 / road/Object_32 |
+| 47* | 843.1 | -382.7 | 33.69 | 8 | 7.0 | road/Object_25 / road/Object_32 |
+| 48* | 771.6 | 348.6 | 75.46 | 30 | 0.5 | road/Object_22 / road/Object_32 |
+| 49* | 494.3 | 957.9 | 106.30 | 46 | 1.0 | road/Object_25 / road/Object_32 |
+
