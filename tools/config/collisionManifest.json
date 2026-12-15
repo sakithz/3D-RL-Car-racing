@@ -23,8 +23,10 @@
     {
       "node": "Object_7",
       "material": "Meshesgrdrlfbxgrdrla20011Mtl",
-      "role": "visual",
-      "reason": "Guardrail beside the road edge (92% within 17 m). Visual in v0, collision candidate for v1."
+      "role": "collision",
+      "reason": "Guardrail. Collision only within 10 m of the road (centroid distance, measured on the built road). Further-out guardrail stays visual.",
+      "group": "wall",
+      "nearRoadMetres": 10
     },
     {
       "node": "Object_8",
@@ -115,7 +117,7 @@
       "material": "Meshesroadroad3x0091Mtl",
       "role": "collision",
       "group": "road",
-      "reason": "Extra road lane beside the base road; part of the driving surface."
+      "reason": "Extra road lane beside the base road; part of the driving surface. Abuts the base road; the seam is bridged by the build."
     },
     {
       "node": "Object_23",
@@ -179,14 +181,14 @@
       "material": "Meshesroadroadrold20051Mtl",
       "role": "collision",
       "group": "road",
-      "reason": "Road overlay layer on top of the base road; kept as is in v0, overlap resolved in v1."
+      "reason": "Road overlay beside the base road (not stacked on it: checked, no double layer). Seams to neighbours are bridged by the build."
     },
     {
       "node": "Object_33",
       "material": "Meshesroadroadrold0021Mtl",
       "role": "collision",
       "group": "road",
-      "reason": "Road overlay layer (pit boxes and paddock); kept in v0, paddock piece excluded, overlap resolved in v1."
+      "reason": "Road overlay beside the base road (pit boxes and paddock); not stacked (checked). Paddock piece excluded. Seams are bridged by the build."
     },
     {
       "node": "Object_34",
@@ -430,6 +432,30 @@
         [
           3300,
           -5700
+        ]
+      ]
+    },
+    {
+      "id": "north-spur",
+      "action": "exclude",
+      "type": "polygon",
+      "reason": "Dead-end spur north of the lap apex (waypoint 33, source z -5500), including the overlay tip. Cut at z -5510 so the apex road stays.",
+      "polygon": [
+        [
+          3660,
+          -6000
+        ],
+        [
+          3985,
+          -6000
+        ],
+        [
+          3985,
+          -5510
+        ],
+        [
+          3660,
+          -5510
         ]
       ]
     },
