@@ -203,6 +203,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     updateCamera(dt);
     hud.update({
       speedKmh: Math.abs(forwardSpeed(car)) * 3.6,
+      throttle: controls.throttle,
       lap: tracker ? tracker.laps.length + 1 : 1,
       currentLapTime: tracker ? simTime - lapStartTime : simTime,
       lastLapTime,
