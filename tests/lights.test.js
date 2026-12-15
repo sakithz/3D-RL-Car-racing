@@ -107,3 +107,16 @@ test('porsche lights its rear glass strip for brakes and indicators', () => {
   assert.equal(emissive(left), 0x240000);
   assert.equal(emissive(right), 0xff8a00);
 });
+
+test('headlight spotlights sit in the model with the body and aim at the road ahead', () => {
+  const { root, model } = buildModel('porsche');
+  createCarLights('porsche', specs.porsche, coms.porsche, root, model);
+  const beams = [];
+  model.traverse((child) => { if (child.isSpotLight) beams.push(child); });
+  assert.equal(beams.length, 2);
+  for (const beam of beams) {
+    assert.equal(beam.position.y, 0.55);
+    assert.equal(beam.target.position.y, 0, 'the target is on the road');
+    assert.ok(beam.target.position.z > beam.position.z + 15, 'the beam points forward');
+  }
+});
