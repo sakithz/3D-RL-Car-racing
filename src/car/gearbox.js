@@ -16,6 +16,16 @@ export const GEAR_TOP_KMH = Object.freeze([60, 105, 150, 195, 240, 300]);
 /** Dial scale limits used by the HUD. */
 export const DIAL = Object.freeze({ maxSpeedKmh: 300, maxRpm: 8000 });
 
+/**
+ * Engine speed while revving in place: accelerator and brake held together with the car stopped.
+ * The car stays put, but the engine climbs towards the redline with the throttle.
+ * @param {number} throttle 0 to 1
+ */
+export function revRpm(throttle) {
+  const pedal = Math.min(1, Math.max(0, throttle));
+  return ENGINE.idleRpm + pedal * 0.95 * (ENGINE.redlineRpm - ENGINE.idleRpm);
+}
+
 export function gearFor(speedKmh) {
   const speed = Math.abs(speedKmh);
   const index = GEAR_TOP_KMH.findIndex((top) => speed < top);
