@@ -4,7 +4,7 @@
   "note": "Edit only the \"override\" fields by hand. Everything else is rewritten on each run.",
   "clips": {
     "r34/engine_idle": {
-      "selected": "assets/audio/raw/r34/engine_idle_take2.mp3",
+      "selected": "assets/audio/raw/g63/engine_idle_take4.mp3",
       "runnerUp": "assets/audio/raw/r34/engine_idle_take1.mp3",
       "referenceHz": 126.18,
       "referenceRpm": 2524,
@@ -16,12 +16,12 @@
         "loudness range (dB) 15.4 (limit 8)"
       ],
       "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_idle_take2.mp3.",
-      "override": "assets/audio/raw/r34/engine_idle_take2.mp3",
+      "override": "assets/audio/raw/g63/engine_idle_take4.mp3",
       "source": "override",
       "automatic": "assets/audio/raw/r34/engine_idle_take2.mp3"
     },
     "r34/engine_low": {
-      "selected": "assets/audio/raw/r34/engine_low_take2.mp3",
+      "selected": "assets/audio/raw/g63/engine_low_take3.mp3",
       "runnerUp": "assets/audio/raw/r34/engine_low_take4.mp3",
       "referenceHz": 37.98,
       "referenceRpm": 760,
@@ -34,12 +34,12 @@
         "clipping 13 (limit 0)"
       ],
       "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_low_take2.mp3.",
-      "override": "assets/audio/raw/r34/engine_low_take2.mp3",
+      "override": "assets/audio/raw/g63/engine_low_take3.mp3",
       "source": "override",
       "automatic": "assets/audio/raw/r34/engine_low_take2.mp3"
     },
     "r34/engine_mid": {
-      "selected": "assets/audio/raw/r34/engine_mid_take3.mp3",
+      "selected": "assets/audio/raw/g63/engine_mid_take2.mp3",
       "runnerUp": "assets/audio/raw/r34/engine_mid_take4.mp3",
       "referenceHz": 67.19,
       "referenceRpm": 1344,
@@ -48,12 +48,12 @@
         "pitch steps do not climb with enough spacing in the best combination"
       ],
       "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_mid_take3.mp3.",
-      "override": "assets/audio/raw/r34/engine_mid_take3.mp3",
+      "override": "assets/audio/raw/g63/engine_mid_take2.mp3",
       "source": "override",
       "automatic": "assets/audio/raw/r34/engine_mid_take3.mp3"
     },
     "r34/engine_high": {
-      "selected": "assets/audio/raw/r34/engine_high_take1.mp3",
+      "selected": "assets/audio/raw/g63/engine_high_take1.mp3",
       "runnerUp": null,
       "referenceHz": 41.85,
       "referenceRpm": 837,
@@ -64,7 +64,7 @@
         "pitch step (cents) 645.94 (limit 60)"
       ],
       "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_high_take1.mp3.",
-      "override": "assets/audio/raw/r34/engine_high_take1.mp3",
+      "override": "assets/audio/raw/g63/engine_high_take1.mp3",
       "source": "override",
       "automatic": "assets/audio/raw/r34/engine_high_take1.mp3"
     },
