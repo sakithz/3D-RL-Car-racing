@@ -63,4 +63,54 @@ export const PLAYLIST = [
     artist: 'Young Nudy',
     src: '/music/Young_Nudy_-_Don_Da_Da_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
   },
+  {
+    title: 'Sweet Like Candy',
+    artist: 'Camila Cabello',
+    src: '/music/Camila Cabello - Sweet Like Candy (From Grand Theft Auto VI The Album) - Atlantic Records (192k).mp3',
+  },
+  {
+    title: 'Go Easy',
+    artist: 'Dua Lipa',
+    src: '/music/Dua Lipa - Go Easy (From Grand Theft Auto VI The Album) - Atlantic Records (192k).mp3',
+  },
+  {
+    title: 'Flower In A Hurricane',
+    artist: 'Justice feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard',
+    src: '/music/Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI... - Justice (192k).mp3',
+  },
+  {
+    title: 'Suzuki',
+    artist: 'Fuerza Regida',
+    src: '/music/Fuerza Regida - Suzuki (From Grand Theft Auto VI The Album) - Atlantic Records (192k).mp3',
+  },
+  {
+    title: 'Count Up',
+    artist: 'Gunna',
+    src: '/music/Gunna - Count Up (From Grand Theft Auto VI The Album) - Atlantic Records (192k).mp3',
+  },
+  {
+    title: 'Starting From Zero',
+    artist: 'Justice feat. Michael McDonald',
+    src: '/music/Justice - Starting From Zero (feat. Michael McDonald) [From GTAVI] - Justice (192k).mp3',
+  },
+  {
+    title: 'Lets Rock',
+    artist: 'Kodak Black and Don Toliver',
+    src: '/music/Kodak Black and Don Toliver - Lets Rock (From Grand Theft Auto VI The Album) - Atlantic Records (192k).mp3',
+  },
+  {
+    title: 'Crazy For You',
+    artist: 'Lana Del Rey',
+    src: '/music/Lana Del Rey - Crazy For You (From Grand Theft Auto VI The Album) - Atlantic Records (192k).mp3',
+  },
+  {
+    title: 'Last Thing You Need',
+    artist: 'Morgan Wallen',
+    src: '/music/Morgan Wallen – Last Thing You Need (From Grand Theft Auto VI The Album) - Atlantic Records (192k).mp3',
+  },
+  {
+    title: 'RHYNO',
+    artist: 'Travis Scott',
+    src: '/music/Travis Scott – RHYNO (prod. by Guy-Manuel de Homem-Christo) (From Grand Theft Auto VI The Album) - Atlantic Records (192k).mp3',
+  },
 ];
