@@ -1,0 +1,7 @@
+# Audio take analysis (tools/audio). No npm or pip packages are needed.
+#
+# Node.js 20 or newer (built-in modules only: node:child_process, node:fs, node:path, node:url).
+# ffmpeg on PATH (used to decode the MP3 takes to mono PCM). Check with: ffmpeg -version
+#
+# Run the analysis:   node tools/audio/analyse.js
+# Run its tests:      node --test tests/audioAnalysis.test.js
