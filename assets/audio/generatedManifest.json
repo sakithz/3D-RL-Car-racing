@@ -1,0 +1,143 @@
+{
+  "flowId": "830bpI5Ic6U9EluVwmvj",
+  "clips": [
+    {
+      "name": "shared/tyre_squeal_loop",
+      "file": "assets/audio/raw/shared/tyre_squeal_loop_take1.mp3",
+      "take": 1,
+      "generation_id": "BUdQx7dWpvkCzCg3mdc1",
+      "prompt": "Car tyres squealing on asphalt during hard cornering, steady continuous screech, dry, outdoor racetrack",
+      "loop": true,
+      "length": 6,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated"
+    },
+    {
+      "name": "shared/tyre_squeal_loop",
+      "file": "assets/audio/raw/shared/tyre_squeal_loop_take2.mp3",
+      "take": 2,
+      "generation_id": "e8q7632EzD2k1U0pQgNt",
+      "prompt": "Car tyres squealing on asphalt during hard cornering, steady continuous screech, dry, outdoor racetrack",
+      "loop": true,
+      "length": 6,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated"
+    },
+    {
+      "name": "shared/skid_gravel_loop",
+      "file": "assets/audio/raw/shared/skid_gravel_loop_take1.mp3",
+      "take": 1,
+      "generation_id": "K46kLuap8086dkTWGId3",
+      "prompt": "Car sliding on loose gravel, continuous crunching and spraying stones, outdoor",
+      "loop": true,
+      "length": 6,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated"
+    },
+    {
+      "name": "shared/skid_grass_loop",
+      "file": "assets/audio/raw/shared/skid_grass_loop_take1.mp3",
+      "take": 1,
+      "generation_id": "Zs57RPlkkp33Y8UjFTQ4",
+      "prompt": "Car tyres sliding over wet grass, soft continuous swishing and dull thudding, outdoor",
+      "loop": true,
+      "length": 6,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated"
+    },
+    {
+      "name": "shared/kerb_rumble_loop",
+      "file": "assets/audio/raw/shared/kerb_rumble_loop_take1.mp3",
+      "take": 1,
+      "generation_id": "quo0RwTmZSNWC6CtH6cr",
+      "prompt": "Car wheels driving over racetrack rumble strips, rapid low vibrating drumming, steady",
+      "loop": true,
+      "length": 4,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated"
+    },
+    {
+      "name": "shared/wind_loop",
+      "file": "assets/audio/raw/shared/wind_loop_take1.mp3",
+      "take": 1,
+      "generation_id": "mDkhnZMEp02VVJSzXWqV",
+      "prompt": "Steady wind rushing past a fast moving car, broadband air noise, no voices, outdoor",
+      "loop": true,
+      "length": 10,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated"
+    },
+    {
+      "name": "shared/impact_thump",
+      "file": "assets/audio/raw/shared/impact_thump_take1.mp3",
+      "take": 1,
+      "generation_id": "wrHceALqxU4VI65mXttu",
+      "prompt": "Heavy car body hitting a metal guardrail, single dull metallic crash with rattle, outdoors",
+      "loop": false,
+      "length": 1.48,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated"
+    },
+    {
+      "name": "shared/impact_thump",
+      "file": "assets/audio/raw/shared/impact_thump_take2.mp3",
+      "take": 2,
+      "generation_id": "hmKAjSf0RtfPfOnP8I5Z",
+      "prompt": "Heavy car body hitting a metal guardrail, single dull metallic crash with rattle, outdoors",
+      "loop": false,
+      "length": 1.48,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated"
+    },
+    {
+      "name": "shared/wall_scrape",
+      "file": "assets/audio/raw/shared/wall_scrape_take1.mp3",
+      "take": 1,
+      "generation_id": "pgaAdqvTamnRZ1f5mRtK",
+      "prompt": "Metal car side scraping along a guardrail, harsh scraping screech",
+      "loop": false,
+      "length": 2,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated"
+    },
+    {
+      "name": "r34/engine_idle",
+      "file": "assets/audio/raw/r34/engine_idle_take1.mp3",
+      "take": 1,
+      "generation_id": "jbhiSAsB3aO5yT305mq6",
+      "prompt": "Idle of a twin-turbo inline six-cylinder sports car engine, steady constant low rumble, no revving, no gear changes, close microphone, loopable",
+      "loop": true,
+      "length": 8,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated",
+      "approxRpm": 900,
+      "approxRpmStatus": "estimated, tune by ear"
+    },
+    {
+      "name": "r34/engine_idle",
+      "file": "assets/audio/raw/r34/engine_idle_take2.mp3",
+      "take": 2,
+      "generation_id": "ipgeMnTIGmuJqoOYe5Yc",
+      "prompt": "Idle of a twin-turbo inline six-cylinder sports car engine, steady constant low rumble, no revving, no gear changes, close microphone, loopable",
+      "loop": true,
+      "length": 8,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated",
+      "approxRpm": 900,
+      "approxRpmStatus": "estimated, tune by ear"
+    },
+    {
+      "name": "r34/engine_high",
+      "file": "assets/audio/raw/r34/engine_high_take1.mp3",
+      "take": 1,
+      "generation_id": "gYZmXfyVxE7MTUZW1ySM",
+      "prompt": "Twin-turbo inline six-cylinder sports car engine at high revs under full throttle, steady constant pitch, no gear changes, close microphone, loopable",
+      "loop": true,
+      "length": 8,
+      "date": "2026-12-15",
+      "source": "ElevenLabs text-to-sound, generated",
+      "approxRpm": 6500,
+      "approxRpmStatus": "estimated, tune by ear"
+    }
+  ]
+}
