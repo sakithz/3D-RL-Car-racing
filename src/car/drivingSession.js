@@ -71,7 +71,7 @@ function toVehicleControls(controls, car) {
  * Interactive driving session: Rapier vehicle, keyboard/gamepad input,
  * chase camera, HUD and lap timing.
  */
-export async function startDrivingSession(viewer, { collision = null, carId = 'r34', audio = null } = {}) {
+export async function startDrivingSession(viewer, { collision = null, carId = 'porsche', audio = null } = {}) {
   await R.init();
   const world = new R.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS.timeStepSeconds;
