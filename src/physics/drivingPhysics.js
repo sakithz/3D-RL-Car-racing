@@ -103,6 +103,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
       if (impact) {
         damageByCar.set(car.id, Math.min(100, damage() + impact.amount));
         damageCorners(car, impact);
+        if (impact.type === 'lamp') spawn.lamps?.hit(impact, car.body, velocity);
         cooldown = 0.35;
       }
     }
@@ -141,6 +142,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     get termination() { return termination; },
     get damage() { return damage(); },
     get impact() { return impact; },
+    get lamps() { return spawn.lamps ?? null; },
     setWeather({ ambientC, wetness }) {
       Object.assign(weather, conditions({ ...weather, ambientC, wetness }));
     },

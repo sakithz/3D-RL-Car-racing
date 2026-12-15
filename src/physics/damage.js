@@ -49,7 +49,7 @@ export function detectImpact(world, car, spawn, velocity) {
             if (Math.abs(outward[axis]) > 0.18) point[axis] += Math.sign(outward[axis]) * half[axis];
           }
         }
-        worst = { type, speed, energyLostJ, amount, point, outward };
+        worst = { type, speed, energyLostJ, amount, point, outward, target: other.handle };
       }
     });
   });

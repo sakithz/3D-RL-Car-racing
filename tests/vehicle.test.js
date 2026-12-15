@@ -101,9 +101,10 @@ test('Spa hill hold, moving car switch and off-road recovery', async (t) => {
   const velocity = session.car.body.linvel();
   assert.ok(velocity.z > 5);
   const before = session.car.body.translation();
+  const bodyCount = world.bodies.len();
   session.checkpoint();
   session.changeCar('g63');
-  assert.equal(world.bodies.len(), 1);
+  assert.equal(world.bodies.len(), bodyCount);
   assert.equal(session.car.body.translation().x, before.x);
   assert.ok(Math.abs(session.car.body.linvel().z - velocity.z) < 0.1);
   for (let i = 0; i < 30; i++) assert.equal(session.step(go), 'advanced');

@@ -2,9 +2,9 @@ import { createWaterTracks } from './waterTracks.js';
 import { roadWater } from './roadWater.js';
 import { createTyreSpray } from './tyreSpray.js';
 import {
-  BoxGeometry, BufferGeometry, Float32BufferAttribute, FogExp2, InstancedMesh,
-  LineBasicMaterial, LineSegments, MeshBasicMaterial, MeshStandardMaterial,
-  Object3D, PointLight, Vector3,
+  BoxGeometry, BufferGeometry, DynamicDrawUsage, Float32BufferAttribute, FogExp2, InstancedMesh,
+  LineBasicMaterial, LineSegments, Matrix4, MeshBasicMaterial, MeshStandardMaterial,
+  PointLight, Quaternion, Vector3,
 } from 'three';
 import { lampPost, planeLamps, spaLamps } from '../track/roadLamps.js';
 
@@ -16,36 +16,80 @@ export const climates = {
   storm: { wetness: 1, ambientC: 8, fog: 0.012, rain: 1900, light: 0.25, sky: 0x596d83 },
 };
 
-function roadLights(scene, track) {
+function roadLights(scene, track, lampSystem = null) {
   const places = track ? spaLamps : planeLamps;
   const steel = new MeshStandardMaterial({ color: 0x687481 });
   const lens = new MeshBasicMaterial({ color: 0xffedbd });
-  const transform = new Object3D();
-  function fixtures(size, offset, material) {
+  const parts = [
+    { size: lampPost.size, offset: [0, lampPost.centreY, 0], material: steel },
+    { size: [3.1, 0.14, 0.18], offset: [1.5, 8, 0], material: steel },
+    { size: [1.45, 0.15, 0.55], offset: [3, 7.9, 0], material: lens },
+  ];
+  const meshes = parts.map(({ size, material }) => {
     const mesh = new InstancedMesh(new BoxGeometry(...size), material, places.length);
-    places.forEach(([x, y, z, angle], i) => {
-      transform.position.set(x, y, z);
-      transform.rotation.y = angle;
-      transform.translateX(offset[0]);
-      transform.translateY(offset[1]);
-      transform.updateMatrix();
-      mesh.setMatrixAt(i, transform.matrix);
-    });
+    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     scene.add(mesh);
+    return mesh;
+  });
+  const position = new Vector3();
+  const partPosition = new Vector3();
+  const quaternion = new Quaternion();
+  const scale = new Vector3(1, 1, 1);
+  const matrix = new Matrix4();
+  function writeLamp(i, x, y, z, qx, qy, qz, qw) {
+    position.set(x, y, z);
+    quaternion.set(qx, qy, qz, qw);
+    parts.forEach((part, p) => {
+      partPosition.set(...part.offset).applyQuaternion(quaternion).add(position);
+      matrix.compose(partPosition, quaternion, scale);
+      meshes[p].setMatrixAt(i, matrix);
+    });
   }
-  fixtures(lampPost.size, [0, lampPost.centreY], steel);
-  fixtures([3.1, 0.14, 0.18], [1.5, 8], steel);
-  fixtures([1.45, 0.15, 0.55], [3, 7.9], lens);
-  const bulbs = places.map(([x,y,z,a]) => new Vector3(x + 3 * Math.cos(a), y + 7.7, z - 3 * Math.sin(a)));
+  places.forEach(([x, y, z, angle], i) => {
+    writeLamp(i, x, y, z, 0, Math.sin(angle / 2), 0, Math.cos(angle / 2));
+  });
+  for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
+  const bulbs = places.map(([x, y, z, a]) => new Vector3(x + 3 * Math.cos(a), y + 7.7, z - 3 * Math.sin(a)));
+  const bulbPosition = new Vector3();
+  const header = new Vector3();
   // Reuse lights near the vehicle to keep the shader cost independent of lap length.
   const pool = Array.from({ length: 4 }, () => new PointLight(0xffdba6, 0, 30, 2));
   scene.add(...pool);
-  return (position, lit) => {
+  const live = [];
+  function syncDamaged() {
+    if (!lampSystem) return false;
+    let changed = false;
+    for (let i = 0; i < places.length; i++) {
+      const state = lampSystem.lamps[i];
+      if (!state.broken && state.health === 100) continue;
+      const pose = lampSystem.pose(i);
+      writeLamp(i, pose.x, pose.y, pose.z, pose.qx, pose.qy, pose.qz, pose.qw);
+      quaternion.set(pose.qx, pose.qy, pose.qz, pose.qw);
+      bulbPosition.set(pose.x, pose.y, pose.z);
+      header.set(3, 7.7, 0).applyQuaternion(quaternion).add(bulbPosition);
+      bulbs[i].copy(header);
+      changed = true;
+    }
+    if (changed) for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
+    return changed;
+  }
+  return (vehiclePosition, lit) => {
+    syncDamaged();
     lens.color.setHex(lit ? 0xffedbd : 0xa2abb2);
-    if (lit) bulbs.sort((a,b) => a.distanceToSquared(position) - b.distanceToSquared(position));
+    live.length = 0;
+    if (lit) {
+      for (let i = 0; i < bulbs.length; i++) {
+        if (!lampSystem?.lamps[i]?.broken) live.push(bulbs[i]);
+      }
+      live.sort((a, b) => a.distanceToSquared(vehiclePosition) - b.distanceToSquared(vehiclePosition));
+    }
     pool.forEach((lamp, i) => {
-      lamp.position.copy(bulbs[i]);
-      lamp.intensity = lit ? 350 : 0;
+      if (!lit || !live[i]) {
+        lamp.intensity = 0;
+        return;
+      }
+      lamp.position.copy(live[i]);
+      lamp.intensity = 350;
     });
   };
 }
@@ -96,7 +140,7 @@ export function createWeather(viewer, physics, track) {
   const sky = scene.children.find(n => n.isHemisphereLight);
   const sun = scene.children.find(n => n.isDirectionalLight);
   const rain = rainfall(scene);
-  const lamps = roadLights(scene, track);
+  const lamps = roadLights(scene, track, physics.lamps);
   const spray = createTyreSpray(scene);
   const tracks = createWaterTracks();
   const water = roadWater(scene, tracks);

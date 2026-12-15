@@ -25,7 +25,7 @@ Region exclusions still remove wall triangles inside cut regions. The old 10 m g
 
 ### Lamp posts
 
-The 179 lamp posts along Spa are not part of the GLB collision file. `addSpa` and `addPlane` add a fixed cuboid collider for each visible post shaft from `assets/processed/road-lamps.json` (via `src/track/roadLamps.js`), matching its position, yaw and cross-section. The elevated arms and bulbs remain visual only. Wheel ground rays only sample the surface map, so the chassis hits a post while the suspension rays cannot climb it. Posts count as walls for impact detection and damage.
+The 179 lamp posts along Spa are not part of the GLB collision file. `addSpa` and `addPlane` add a rigid body and cuboid collider for each post shaft from `assets/processed/road-lamps.json` (via `src/track/roadLamps.js` and `src/physics/lampSystem.js`), matching its position, yaw and cross-section. The collider covers the exposed 8 m shaft; the visual shaft extends 2 m below the base for slopes. The elevated arms and bulbs remain visual only. Wheel ground rays only sample the surface map, so the chassis hits a post while the suspension rays cannot climb it. Posts count as walls for impact detection and damage. Light impacts lower post health and lean the post; when health reaches zero the body switches to dynamic and falls under gravity. Broken posts stay in the world and their lights go dark.
 
 ## What is excluded, and why
 
