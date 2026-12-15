@@ -42,8 +42,13 @@ export function createDrivingCamera(camera, canvas, getCar) {
     snapNext = true;
   }
   button.addEventListener('click', () => setCockpit(!cockpit));
+  // Orbiting (drag, trackpad or scroll) only holds while the input is held. Without this,
+  // the camera stops following the car's heading and a bend swings it to the side of the car.
   orbit.addEventListener('start', () => {
     inspecting = true;
+  });
+  orbit.addEventListener('end', () => {
+    inspecting = false;
   });
   window.addEventListener('keydown', (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
