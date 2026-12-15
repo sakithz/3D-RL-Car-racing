@@ -300,6 +300,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
       surfaces: car.surfaces,
       speedKmh,
       throttle: controls.throttle,
+      brake: controls.brake,
       rpm,
       lap: tracker ? tracker.laps.length + 1 : 1,
       currentLapTime: tracker ? simTime - lapStartTime : simTime,
