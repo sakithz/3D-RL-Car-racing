@@ -123,7 +123,7 @@ export function createFlameSimulation({ capacity = DEFAULT_CAPACITY, random = Ma
 
   function update(dt, state = {}) {
     if (!(dt > 0)) return particles;
-    const id = state.id ?? previousId ?? 'r34';
+    const id = state.id ?? previousId ?? 'porsche';
     const profile = flameProfileFor(id);
     if (id !== previousId) {
       previous = null;
@@ -308,7 +308,7 @@ export function createExhaustFlames(viewer, { capacity = DEFAULT_CAPACITY } = {}
     core.setRGB(profile.coreColor[0], profile.coreColor[1], profile.coreColor[2], SRGBColorSpace);
     end.setRGB(profile.endColor[0], profile.endColor[1], profile.endColor[2], SRGBColorSpace);
   };
-  applyColors(flameProfileFor('r34'));
+  applyColors(flameProfileFor('porsche'));
   const material = new ShaderMaterial({
     uniforms: {
       uMap: { value: texture },
