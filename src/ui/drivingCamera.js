@@ -9,12 +9,20 @@ const seats = {
 };
 const lookForward = new Quaternion().setFromEuler(new Euler(-0.105, Math.PI, 0, 'YXZ'));
 
-export function setDriverPose(camera, car) {
+const LOOK_PITCH_LIMIT = 1.3;
+const LOOK_SPEED = 0.005;
+
+/**
+ * Places the camera in the driver's seat. `look` turns the head from the car's forward
+ * direction: yaw can go all the way round (360°), pitch is limited so the view cannot flip.
+ */
+export function setDriverPose(camera, car, look = { yaw: 0, pitch: 0 }) {
   camera.quaternion.copy(car.root.quaternion);
   camera.position.copy(seats[car.id]);
   camera.position.y -= car.com;
   camera.position.applyQuaternion(camera.quaternion).add(car.root.position);
   camera.quaternion.multiply(lookForward);
+  camera.quaternion.multiply(new Quaternion().setFromEuler(new Euler(look.pitch, look.yaw, 0, 'YXZ')));
 }
 
 export function createDrivingCamera(camera, canvas, getCar) {
@@ -29,11 +37,32 @@ export function createDrivingCamera(camera, canvas, getCar) {
   let inspecting = false;
   let cockpit = false;
   let snapNext = false;
+  // Head turn inside the cockpit, changed by dragging with the mouse.
+  const look = { yaw: 0, pitch: 0 };
+  let dragFrom = null;
   const button = document.getElementById('camera-toggle');
   button.hidden = false;
+  canvas.addEventListener('pointerdown', (event) => {
+    if (!cockpit) return;
+    dragFrom = { x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (!cockpit || !dragFrom) return;
+    look.yaw -= (event.clientX - dragFrom.x) * LOOK_SPEED;
+    look.pitch = Math.min(LOOK_PITCH_LIMIT, Math.max(-LOOK_PITCH_LIMIT, look.pitch - (event.clientY - dragFrom.y) * LOOK_SPEED));
+    dragFrom = { x: event.clientX, y: event.clientY };
+  });
+  const endDrag = () => {
+    dragFrom = null;
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
   function setCockpit(enabled) {
     cockpit = enabled;
     inspecting = false;
+    look.yaw = 0;
+    look.pitch = 0;
     orbit.enabled = !enabled;
     camera.near = enabled ? 0.025 : 0.1;
     camera.fov = enabled ? 76 : 58;
@@ -58,7 +87,7 @@ export function createDrivingCamera(camera, canvas, getCar) {
   return function update(dt, snap = false) {
     const view = getCar();
     view.setCockpit(cockpit);
-    if (cockpit) return setDriverPose(camera, view);
+    if (cockpit) return setDriverPose(camera, view, look);
     centre.copy(view.root.position);
     const q = view.root.quaternion;
     const yaw = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
