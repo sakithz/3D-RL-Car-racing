@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENGINE, GEAR_TOP_KMH, engineRpm, gearFor } from '../src/car/gearbox.js';
+import { ENGINE, GEAR_TOP_KMH, engineRpm, gearFor, revRpm } from '../src/car/gearbox.js';
 
 test('gears step up at the handover speeds', () => {
   assert.equal(gearFor(0), 1);
@@ -35,4 +35,11 @@ test('a shift drops the engine back below the redline', () => {
 test('throttle revs the engine while stopped and idle stays at idle', () => {
   assert.equal(engineRpm(0, 0), ENGINE.idleRpm);
   assert.ok(engineRpm(0, 1) > engineRpm(0, 0));
+});
+
+test('revving in place climbs from idle towards the redline with the accelerator', () => {
+  assert.equal(revRpm(0), ENGINE.idleRpm);
+  assert.ok(revRpm(1) > engineRpm(0, 1), 'full throttle revs higher than creeping off the line');
+  assert.ok(revRpm(1) < ENGINE.redlineRpm, 'stays under the redline');
+  assert.ok(revRpm(0.5) > revRpm(0.25));
 });
