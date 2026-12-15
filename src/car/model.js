@@ -1,4 +1,5 @@
 import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
+import { createBodyDamage } from './bodyDamage.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createCarLights } from './lights.js';
 
@@ -23,7 +24,7 @@ export async function loadCarModel(vehicle) {
 
 // Use the exported rest geometry for rigid parts. The R34 has a skeletal rig
 // whose bone transforms would otherwise override the wheel pivots.
-export function bindCarModel(scene, { id, spec, com, body, controller, loadedLength }) {
+export function bindCarModel(scene, { id, spec, com, body, controller, loadedLength }, panels = new Map()) {
   const glass = [];
   const root = new Group();
   const model = new Group();
@@ -102,5 +103,6 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
   function setCockpit(enabled) {
     for (const panel of glass) panel.visible = !enabled;
   }
-  return { id, com, root, wheels, steeringWheel, lights, capture, sync, setCockpit };
+  const bodyDamage = createBodyDamage(model, panels);
+  return { id, com, root, wheels, steeringWheel, lights, capture, sync, setCockpit, bodyDamage };
 }

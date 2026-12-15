@@ -89,7 +89,9 @@ export function createDrivingPhysics(world, id, spawn) {
     const onCatchAll = Boolean(hit) && !spawn.groundSurfaces.has(hit.collider.handle);
     const lost = isLost({ y: p.y, floorY: spawn.floorY, onCatchAll, roadDistance: spawn.roadDistance(p.x, p.z) });
     if (lost || 1 - 2 * (q.x * q.x + q.z * q.z) < 0.45) {
+      const finalImpact = impact;
       reset(true);
+      impact = finalImpact;
       return 'recovered';
     }
     if (hit && [0, 1, 2, 3].every((i) => car.controller.wheelIsInContact(i))) {

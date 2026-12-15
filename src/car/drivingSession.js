@@ -75,7 +75,12 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   const physics = createDrivingPhysics(world, carId, spawn);
   let car = physics.car;
   const models = new Map([[carId, await loadCarScene(carId)]]);
-  let carView = bindCarModel(models.get(carId), car);
+  const panels = new Map();
+  function bindView(vehicle) {
+    if (!panels.has(vehicle.id)) panels.set(vehicle.id, new Map());
+    return bindCarModel(models.get(vehicle.id), vehicle, panels.get(vehicle.id));
+  }
+  let carView = bindView(car);
   carView.sync();
   viewer.scene.add(carView.root);
   const smoke = createExhaustSmoke(viewer);
@@ -102,7 +107,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         if (!models.has(id)) models.set(id, await loadCarScene(id));
         car = physics.changeCar(id);
         viewer.scene.remove(carView.root);
-        carView = bindCarModel(models.get(id), car);
+        carView = bindView(car);
         carView.sync();
         smoke.clear();
         tracks.disconnect();
@@ -169,6 +174,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     if (controls.reset) {
       if (controls.repair) {
         physics.repair();
+        carView.bodyDamage.repair();
         notify('Vehicle repaired');
       }
       physics.reset(true);
@@ -180,6 +186,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     while (accumulator >= stepSeconds && steps < MAX_STEPS_PER_FRAME) {
       carView.capture();
       const result = physics.step(toVehicleControls(controls, car));
+      if (physics.impact) carView.bodyDamage.dent(physics.impact);
       if (result === 'recovered') {
         resetSession();
         notify('Back on track · Release and press the accelerator');

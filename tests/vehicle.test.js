@@ -232,3 +232,47 @@ test('Spa grass transition and guardrail impact register with the real collision
   assert.equal(impact?.type, 'guardrail');
   assert.ok(session.damage > 5);
 });
+
+for (const id of ['r34', 'g63']) {
+  test(id + ' collision dents the front, survives rebinding and repairs the original mesh', async t => {
+    const world = makeWorld(t);
+    const spawn = addPlane(world);
+    const wall = world.createCollider(R.ColliderDesc.cuboid(12, 2, 0.5).setTranslation(0, 2, 18));
+    spawn.walls = new Map([[wall.handle, 'wall']]);
+    const session = createDrivingPhysics(world, id, spawn);
+    const model = await geometryOnly('assets/cars/' + id + '.glb');
+    const panels = new Map();
+    const view = bindCarModel(model, session.car, panels);
+    const tyre = view.wheels[0].children[0];
+    const tyreGeometry = tyre.geometry;
+    for (let i = 0; i < 220 && !session.impact; i++) session.step({ throttle: 1 });
+    assert.ok(session.impact.point.z > 2);
+    assert.ok(session.impact.outward.z > 0.95);
+    view.bodyDamage.dent(session.impact);
+    assert.equal(tyre.geometry, tyreGeometry);
+    assert.ok(panels.size > 0);
+    let maxCrush = 0;
+    for (const [name, panel] of panels) {
+      const part = view.root.getObjectByName(name);
+      part.updateWorldMatrix(true, false);
+      const original = panel.source.attributes.position;
+      const dented = panel.geometry.attributes.position;
+      for (let i = 0; i < original.count; i++) {
+        const a = new Vector3().fromBufferAttribute(original, i).applyMatrix4(part.matrixWorld);
+        const b = new Vector3().fromBufferAttribute(dented, i).applyMatrix4(part.matrixWorld);
+        if (a.z < 0) assert.ok(a.distanceTo(b) < 0.0001);
+        maxCrush = Math.max(maxCrush, a.z - b.z);
+      }
+    }
+    assert.ok(maxCrush > 0.06 && maxCrush <= 0.551, 'crush in metres ' + maxCrush);
+    const [name, affected] = panels.entries().next().value;
+    session.reset();
+    const restoredView = bindCarModel(model, session.car, panels);
+    const part = restoredView.root.getObjectByName(name);
+    assert.equal(part.geometry, affected.geometry);
+    restoredView.bodyDamage.repair();
+    assert.equal(part.geometry, affected.source);
+    assert.equal(part.material, affected.paint);
+    assert.equal(panels.size, 0);
+  });
+}
