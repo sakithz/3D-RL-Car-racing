@@ -14,7 +14,7 @@ import shared_kerb_rumble_loop from '../../assets/audio/raw/shared/kerb_rumble_l
 import shared_wind_loop from '../../assets/audio/raw/shared/wind_loop_take1.mp3?url';
 import shared_impact_thump from '../../assets/audio/raw/shared/impact_thump_take1.mp3?url';
 import shared_wall_scrape from '../../assets/audio/raw/shared/wall_scrape_take1.mp3?url';
-import r34_turbo_blowoff from '../../assets/audio/raw/r34/turbo_blowoff_take4.mp3?url';
+import r34_turbo_blowoff from '../../assets/audio/raw/r34/turbo_blowoff_take2.mp3?url';
 
 export const CLIP_URLS = {
   'r34/engine_idle': r34_engine_idle,
