@@ -28,6 +28,8 @@ export function createHud() {
   const lastLap = element('hud-last-lap-value');
   const bestLap = element('hud-best-lap-value');
   const warning = element('hud-wrong-way');
+  const damageValue = element('hud-damage');
+  const surfaceValue = element('hud-surface');
   const gear = element('hud-gear');
   const speedDial = element('hud-speedo')
     ? createDial(element('hud-speedo'), { max: DIAL.maxSpeedKmh, minor: 10, major: 50, label: 'km/h' })
@@ -47,7 +49,15 @@ export function createHud() {
     show() {
       if (root) root.hidden = false;
     },
-    update({ speedKmh, throttle = 0, rpm = engineRpm(speedKmh, throttle), lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay }) {
+    update({ speedKmh, damage = 0, surfaces = [], throttle = 0, rpm = engineRpm(speedKmh, throttle), lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay }) {
+      if (damageValue) {
+        damageValue.textContent = Math.round(damage) + '%';
+        damageValue.style.color = damage >= 60 ? '#ff887a' : damage > 0 ? '#ffd079' : '';
+      }
+      if (surfaceValue) {
+        const labels = [...new Set(surfaces.filter(Boolean))];
+        surfaceValue.textContent = labels.map(label => label[0].toUpperCase() + label.slice(1)).join(' / ') || 'Air';
+      }
       if (speed) speed.textContent = String(Math.round(Math.abs(speedKmh)));
       speedDial?.set(Math.abs(speedKmh));
       rpmDial?.set(rpm);

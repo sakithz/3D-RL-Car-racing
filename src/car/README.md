@@ -1,6 +1,6 @@
 # Part 4 · Car physics
 
-Use one car at a time. Run `npm run dev` and open the local URL for the parked R34. Use `?car=g63` for the G63, `?overview` for the original viewer or `?plane` for the flat surface. The car stays parked until throttle or reverse is pressed. Releasing the pedals applies gentle braking. Leaving the road or tipping over returns the car to its last checkpoint. Release the pedals before driving again.
+Use one car at a time. Run `npm run dev` and open the local URL for the parked R34. Use `?car=g63` for the G63, `?overview` for the original viewer or `?plane` for the flat surface. The car stays parked until throttle or reverse is pressed. Releasing the pedals applies gentle braking. Grass and gravel are drivable. Going beyond the recovery limit or tipping over returns the car to its last checkpoint. Release the pedals before driving again.
 
 Press I to toggle the driver’s seat in either vehicle. Drag to orbit the moving car, scroll to zoom, and press F to resume the chase camera. Select either car while driving to switch models without restarting the lap. Run `npm run car:measure` from the repository root to rebuild [car-measurements.json](../../assets/processed/car-measurements.json). Run `npm test` for the flat-plane tests and the Spa straight. The Spa tests use the committed collision model.
 
@@ -47,3 +47,10 @@ The original files under `assets/cars/` retain their embedded credits. Both spec
 The front wheels use Ackermann steering. Front brake share is 60% on the R34 and 64% on the G63. Drag area is set to 0.72 and 1.38 square metres respectively. These are game tuning assumptions. The controller applies drag at the centre of mass using horizontal speed.
 
 The driving view interpolates the chassis and wheels between fixed physics steps. The camera and sun shadow map follow the rendered vehicle. The chase camera smooths heading while keeping the car at a constant distance.
+
+
+## Surface grip and damage
+
+Each tyre reads its own Rapier contact. Grass and gravel leave short-lived trails as older tracks are overwritten. Spa has no separate soil label. The gravel group includes loose run-off. Kerbs have slightly less grip than asphalt. Grass and gravel reduce acceleration, braking and cornering grip and increase rolling resistance. Steering input ramps up gradually and maximum lock decreases with speed.
+
+The HUD shows the current surfaces and damage per vehicle. Impacts use the velocity component into the contact surface, so glancing blows count less. Solid walls, guardrails, tyre barriers, tree boundaries and hard chassis landings have separate severity factors. Damage reduces available engine force by up to 60%. It persists through vehicle changes and ordinary resets during the session. Press **Shift+R** to repair the current car and reset to its checkpoint. Damage is a gameplay model without body deformation.

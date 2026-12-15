@@ -89,6 +89,7 @@ export function createDrivingInput({
 } = {}) {
   const pressed = new Set();
   let resetQueued = false;
+  let repairQueued = false;
   let previousPadReset = false;
 
   const onKeyDown = (event) => {
@@ -96,7 +97,10 @@ export function createDrivingInput({
     if (PREVENT_DEFAULT_KEYS.has(event.code)) event.preventDefault?.();
     if (pressed.has(event.code)) return;
     pressed.add(event.code);
-    if (KEY_BINDINGS.reset.includes(event.code)) resetQueued = true;
+    if (KEY_BINDINGS.reset.includes(event.code)) {
+      resetQueued = true;
+      repairQueued = Boolean(event.shiftKey);
+    }
   };
 
   const onKeyUp = (event) => {
@@ -137,6 +141,8 @@ export function createDrivingInput({
       }
 
       const reset = resetQueued;
+      const repair = repairQueued;
+      repairQueued = false;
       resetQueued = false;
       return {
         steer: clamp(steer, -1, 1),
@@ -144,6 +150,7 @@ export function createDrivingInput({
         brake: clamp01(brake),
         handbrake,
         reset,
+        repair,
       };
     },
 

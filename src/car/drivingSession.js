@@ -167,6 +167,10 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   viewer.setFrameCallback((dt) => {
     const controls = input.poll();
     if (controls.reset) {
+      if (controls.repair) {
+        physics.repair();
+        notify('Vehicle repaired');
+      }
       physics.reset(true);
       resetSession();
     }
@@ -185,6 +189,11 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         if (simTime > 0) simTime += accumulator;
         accumulator = 0;
         break;
+      }
+      if (physics.impact) {
+        const { type, speed } = physics.impact;
+        const label = { tyres: 'Tyre barrier', trees: 'Tree line', wall: 'Wall', guardrail: 'Guardrail', landing: 'Hard landing' };
+        notify(label[type] + ' · ' + Math.round(speed * 3.6) + ' km/h impact · Shift+R to repair');
       }
       tracks.update(car);
       simTime += stepSeconds;
@@ -224,6 +233,8 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     updateSun(carView.root.position);
     updateCamera(dt);
     hud.update({
+      damage: physics.damage,
+      surfaces: car.surfaces,
       speedKmh,
       throttle: controls.throttle,
       rpm,

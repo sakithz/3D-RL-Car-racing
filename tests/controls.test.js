@@ -151,3 +151,16 @@ test('cockpit look can turn all the way round and pitch up or down', async () =>
   setDriverPose(camera, car, { yaw: 0, pitch: 0.5 });
   assert.ok(camera.getWorldDirection(new Vector3()).y > levelY + 0.3, 'pitch up looks up');
 });
+
+test('Shift+R queues one repair and plain reset preserves damage', () => {
+  const target = fakeTarget();
+  const input = createDrivingInput({ target, getGamepads: () => [] });
+  target.dispatch('keydown', {code: 'KeyR', shiftKey: true});
+  const state = input.poll();
+  assert.ok(state.reset && state.repair);
+  assert.equal(input.poll().repair, false);
+  target.dispatch('keyup', {code: 'KeyR'});
+  target.dispatch('keydown', {code: 'KeyR'});
+  assert.equal(input.poll().repair, false);
+  input.dispose();
+});

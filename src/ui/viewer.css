@@ -439,3 +439,10 @@ body.cockpit.cockpit-away #hud-cluster {
   color: #ffab91;
   font-size: 12px;
 }
+
+/* Keep the driving controls accessible beside the playlist on smaller windows. */
+@media (min-width: 760px) and (max-width: 1250px) {
+  #views, #controls-hint { left: calc(50% + 144px); max-width: calc(100vw - 340px); }
+  #views { bottom: 48px; }
+  #controls-hint { bottom: 104px; }
+}
