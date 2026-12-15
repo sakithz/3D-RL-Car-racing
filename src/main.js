@@ -7,6 +7,8 @@ import { loadTrackModel } from './track/loadTrackModel.js';
 import { bindDebugToggle } from './ui/debugToggle.js';
 import { startCollisionTestPage } from './ui/collisionTestPage.js';
 import { createTrackViewer } from './ui/trackViewer.js';
+import { createLocalPlayer } from './ui/localPlayer.js';
+import { PLAYLIST } from './music/playlist.js';
 
 import trackUrl from '../assets/processed/track.glb?url';
 import collisionUrl from '../assets/processed/track-collision.glb?url';
@@ -17,6 +19,7 @@ async function start() {
   const raw = params.has('raw');
   const overview = raw || params.has('overview') || params.has('debug');
   if (params.has('collisiontest')) return startCollisionTestPage();
+  createLocalPlayer(document.getElementById('player'), PLAYLIST);
   const id = params.get('car') === 'g63' ? 'g63' : 'r34';
 
   const viewer = createTrackViewer(document.getElementById('viewer'), { orbit: overview });
