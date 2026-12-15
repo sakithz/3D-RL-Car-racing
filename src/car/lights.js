@@ -16,8 +16,8 @@ const COLOURS = Object.freeze({
 
 const HEADLIGHT_POSITIONS = Object.freeze({
   porsche: [
-    [0.72, 0.15, 2.05],
-    [-0.72, 0.15, 2.05],
+    [0.72, 0.55, 2.05],
+    [-0.72, 0.55, 2.05],
   ],
   g63: [
     [0.655, 0.345, 2.102],
@@ -115,13 +115,15 @@ export function createCarLights(id, spec, com, root, model) {
     beam.name = `headlight-beam-${index}`;
     beam.position.set(x, y, z);
     const target = new Object3D();
-    target.position.set(x, -com, z + 18);
+    // Model space: the road is at y = 0, so the beam is aimed at the ground ahead of the nose.
+    target.position.set(x, 0, z + 18);
     beam.target = target;
     const cone = createHeadlightBeam(COLOURS.beam);
     cone.position.set(x, y, z);
     group.add(beam, target, cone);
   });
-  root.add(group);
+  // Added to the model, not the root: the lamp positions are in model space, which is offset by the centre of mass.
+  model.add(group);
 
   const names = LAMP_PARTS[id];
   if (!model || !names) return { group, update() {} };
