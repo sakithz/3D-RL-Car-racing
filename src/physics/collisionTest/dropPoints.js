@@ -59,11 +59,16 @@ export function selectDropPoints(triangles) {
   const pitLane = solid.filter((triangle) => triangle.group === COLLISION_GROUP.PIT_LANE);
   const pitCentre = pitLane.reduce((sum, triangle) => sum.map((value, axis) => value + centreOf(triangle)[axis] / pitLane.length), [0, 0, 0]);
 
+  // The lap waypoint nearest the pit lane marks its driving line; the drop point sits on the pit-lane triangle beside it.
+  const lapInMetres = LAP_WAYPOINTS.map(([x, z]) => [x * scale, 0, z * scale]);
+  const pitLine = lapInMetres.reduce((best, point) => (planDistance(point, pitCentre) < planDistance(best, pitCentre) ? point : best), lapInMetres[0]);
+
   const special = [
     toPoint(`steepest lap grade (${(steepest.grade * 100).toFixed(0)}%)`, gradeMiddle),
     toPoint('start line', nearestTriangle(solid, TRACK.startLineSource[0] * scale, TRACK.startLineSource[1] * scale)),
     toPoint('hairpin spur', solid.reduce((north, triangle) => (centreOf(triangle)[2] < centreOf(north)[2] ? triangle : north))),
     toPoint('pit lane', nearestTriangle(pitLane, pitCentre[0], pitCentre[2])),
+    toPoint('pit-lane driving line', nearestTriangle(pitLane, pitLine[0], pitLine[2])),
   ];
 
   // Special points go first so they survive the spacing filter.
