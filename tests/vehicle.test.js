@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import R from '@dimforge/rapier3d-compat';
-import { ASSET_PATHS, PHYSICS } from '../src/config.js';
+import { ASSET_PATHS, PHYSICS, SAFETY } from '../src/config.js';
 import { createVehicle } from '../src/physics/vehicle.js';
 import { bindCarModel } from '../src/car/model.js';
 import { addPlane, addSpa } from '../src/physics/carSurfaces.js';
@@ -76,6 +76,18 @@ for (const id of ['r34', 'g63']) {
   });
 }
 
+/** A point near `from` that is further than the respawn limit from the road. */
+function findPointBeyondRoadLimit(spawn, from) {
+  for (let radius = 20; radius <= 120; radius += 5) {
+    for (let angle = 0; angle < 360; angle += 30) {
+      const x = from.x + radius * Math.cos((angle * Math.PI) / 180);
+      const z = from.z + radius * Math.sin((angle * Math.PI) / 180);
+      if (spawn.roadDistance(x, z) > SAFETY.maxRoadDistanceMetres + 1) return { x, z };
+    }
+  }
+  throw new Error('No point beyond the respawn limit near the car');
+}
+
 test('Spa hill hold, moving car switch and off-road recovery', async (t) => {
   const world = makeWorld(t);
   const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
@@ -95,8 +107,14 @@ test('Spa hill hold, moving car switch and off-road recovery', async (t) => {
   assert.equal(session.car.body.translation().x, before.x);
   assert.ok(Math.abs(session.car.body.linvel().z - velocity.z) < 0.1);
   for (let i = 0; i < 30; i++) assert.equal(session.step(go), 'advanced');
+  // Driving onto the grass is allowed: steering off the road must not recover the car.
+  for (let i = 0; i < 180; i++) assert.equal(session.step({ ...go, steering: 1 }), 'advanced');
+  // Then put the car beyond the respawn limit from the road: that must recover it.
+  const here = session.car.body.translation();
+  const far = findPointBeyondRoadLimit(spawn, here);
+  session.car.body.setTranslation({ x: far.x, y: here.y + 2, z: far.z }, true);
   let result;
-  for (let i = 0; i < 180 && result !== 'recovered'; i++) result = session.step({ ...go, steering: 1 });
+  for (let i = 0; i < 300 && result !== 'recovered'; i++) result = session.step(go);
   assert.equal(result, 'recovered');
   const restored = session.car.body.translation();
   assert.ok(Math.abs(restored.z - before.z) < 0.5);
