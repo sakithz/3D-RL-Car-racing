@@ -5,7 +5,7 @@ import { GRIP, PHYSICS } from '../config.js';
 // Simulation tuning. Body origin is at the mass centre above the axle midpoint.
 export const tuning = {
   r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 1.25, lateralLimit: 11.8, steeringRate: 1.7 },
-  g63: { mass: 2550, com: 0.64, acceleration: 5, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64, lateralLimit: 8.7, steeringRate: 1.25 },
+  g63: { mass: 2550, com: 0.64, acceleration: 5, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64, lateralLimit: 8.7, steeringRate: 1.6 },
 };
 // Additional rolling deceleration in m/s² on loose or uneven ground.
 const resistance = { asphalt: 0, kerb: 0.25, grass: 1.2, gravel: 1.9 };
