@@ -1,6 +1,7 @@
 import { powertrain } from './powertrain.js';
 import { conditions, longitudinal } from './telemetry.js';
 import { frictionFactor, newTyres, updateTyre } from './tyres.js';
+import { createBurnoutTyres } from './burnoutTyres.js';
 import R from '@dimforge/rapier3d-compat';
 import dimensions from '../../assets/processed/car-measurements.json' with { type: 'json' };
 import { GRIP, PHYSICS } from '../config.js';
@@ -9,6 +10,12 @@ import { GRIP, PHYSICS } from '../config.js';
 export const tuning = {
   r34: { mass: 1550, torqueScale: 0.9625, com: 0.42, acceleration: 7, wheelPowerW: 183340, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 1.25, frictionSlip: 1.54, lateralLimit: 11.8, steeringRate: 1.7 },
   g63: { mass: 2550, torqueScale: 0.9414, com: 0.64, acceleration: 7.4, wheelPowerW: 453200, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64, frictionSlip: 1.42, lateralLimit: 8.7, steeringRate: 1.6 },
+};
+// Burnout settings. Used only while a burnout is held; normal driving never reads them.
+// driveTorqueNm is per rear wheel; frontBrakeN holds the front wheels against the rear spin.
+const burnoutDrive = {
+  r34: { driveTorqueNm: 2200, frontBrakeN: 60000 },
+  g63: { driveTorqueNm: 3000, frontBrakeN: 60000 },
 };
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
 const peakFriction = 1.25;
@@ -90,8 +97,10 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     }
   }
   let angle = 0;
+  const burnoutTyres = createBurnoutTyres();
   function reset({ x, y, z, yaw = 0 } = spawn) {
     angle = 0;
+    burnoutTyres.reset();
     gearbox.reset();
     body.setTranslation({ x, y: y + com + 0.12, z }, true);
     body.setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }, true);
@@ -100,7 +109,10 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
   }
   reset();
   // Call once before each world.step(). Positive steering turns right.
-  function update({ steering = 0, throttle = 0, brake = 0 } = {}) {
+  // burnout (0 to 1) spins the rear wheels in their own model and holds the front wheels with a
+  // brake that grip does not limit. At 0 the normal driving path is unchanged.
+  function update({ steering = 0, throttle = 0, brake = 0, burnout = 0 } = {}) {
+    const burn = clamp(burnout, 0, 1);
     const { ambientC, wetness } = weather;
     const { forward, lateral } = longitudinal(body);
     const speed = Math.abs(forward);
@@ -129,6 +141,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const requested = gearbox.update(forward, brake > 0 ? 0 : clamp(throttle, -1, 1), dt);
     const driveForce = clamp(requested, -forceLimit, forceLimit) * torqueScale;
     let rolling = 0;
+    const burnoutWheels = [];
     for (let i = 0; i < 4; i++) {
       const tyre = tyres[i];
       const grip = (GRIP[surfaces[i]] ?? 1) * frictionFactor(tyre, wetness) * gripScale;
@@ -148,17 +161,33 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
       // resolves the new side impulse after we submit drive and brake forces.
       const sideForce = controller.wheelSideImpulse(i) / dt;
       const remaining = Math.sqrt(Math.max(0, traction ** 2 - sideForce ** 2));
-      controller.setWheelEngineForce(i, clamp(driveForce * surface.drive / 4, -remaining, remaining));
+      const normalDrive = clamp(driveForce * surface.drive / 4, -remaining, remaining);
+      controller.setWheelEngineForce(i, burn > 0 && i >= 2 ? 0 : normalDrive);
+      if (burn > 0 && i >= 2) {
+        burnoutWheels.push({ index: i, radius: spec.wheels[i].radius, load, forwardSpeed: forward, driveTorque: burn * burnoutDrive[id].driveTorqueNm });
+      }
       const axleShare = i < 2 ? frontBrakeShare : 1 - frontBrakeShare;
       const braking = brakeImpulse * axleShare / 2;
       // Allow braking to take priority over lateral force when the tyre is
       // saturated. Rapier resolves their combined impulse in the current step.
-      controller.setWheelBrake(i, Math.min(braking, traction * dt));
+      if (burn > 0) controller.setWheelBrake(i, i < 2 ? burn * burnoutDrive[id].frontBrakeN : 0);
+      else controller.setWheelBrake(i, Math.min(braking, traction * dt));
       const vx = lateral + yawRate * axle;
       const vz = forward - yawRate * lateralOffset;
       const demand = driveForce * surface.drive / 4 - Math.sign(vz) * braking / dt;
       updateTyre(tyre, vz * Math.cos(steer) + vx * Math.sin(steer),
         vx * Math.cos(steer) - vz * Math.sin(steer), demand, traction, ambientC, wetness);
+    }
+    if (burn > 0) {
+      // Friction of the spinning rear tyres pushes the car forward along its heading.
+      const pushed = burnoutTyres.step(dt, burnoutWheels);
+      const q = body.rotation();
+      const sin = 2 * (q.x * q.z + q.w * q.y);
+      const cos = 1 - 2 * (q.x ** 2 + q.y ** 2);
+      const scale = Math.max(1e-6, Math.hypot(sin, cos));
+      body.applyImpulse({ x: (sin / scale) * pushed * dt, y: 0, z: (cos / scale) * pushed * dt }, true);
+    } else {
+      burnoutTyres.stop();
     }
     // Quadratic air resistance, applied at the centre of mass. No persistent forces on reset.
     const rollingDrag = mass * rolling / Math.max(1, planarSpeed);
@@ -166,5 +195,5 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     body.applyImpulse({ x: drag * velocity.x, y: 0, z: drag * velocity.z }, true);
     updateContacts();
   }
-  return { id, tyres, powertrain: gearbox, body, controller, collider, update, reset, surfaces, sampleSurfaces, updateContacts, spec, com, loadedLength };
+  return { id, tyres, powertrain: gearbox, body, controller, collider, update, reset, surfaces, sampleSurfaces, updateContacts, spec, com, loadedLength, burnoutAngle: (i) => burnoutTyres.angle(i) };
 }
