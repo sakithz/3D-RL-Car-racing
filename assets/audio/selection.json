@@ -1,0 +1,2812 @@
+{
+  "version": 1,
+  "generatedBy": "tools/audio/analyse.js",
+  "note": "Edit only the \"override\" fields by hand. Everything else is rewritten on each run.",
+  "clips": {
+    "r34/engine_idle": {
+      "selected": "assets/audio/raw/r34/engine_idle_take2.mp3",
+      "runnerUp": "assets/audio/raw/r34/engine_idle_take1.mp3",
+      "referenceHz": 126.18,
+      "referenceRpm": 2524,
+      "passesChecks": false,
+      "flags": [
+        "pitch steps do not climb with enough spacing in the best combination",
+        "pitch drift (cents) 2801.81 (limit 100)",
+        "pitch step (cents) 2693.72 (limit 60)",
+        "loudness range (dB) 15.4 (limit 8)"
+      ],
+      "reason": "Best r34 idle-to-high combination: score 4798.67, timbre spread 463.5, step gaps -2079/988/-819 cents.",
+      "override": null,
+      "source": "auto"
+    },
+    "r34/engine_low": {
+      "selected": "assets/audio/raw/r34/engine_low_take2.mp3",
+      "runnerUp": "assets/audio/raw/r34/engine_low_take4.mp3",
+      "referenceHz": 37.98,
+      "referenceRpm": 760,
+      "passesChecks": false,
+      "flags": [
+        "pitch steps do not climb with enough spacing in the best combination",
+        "pitch drift (cents) 2380.6 (limit 100)",
+        "pitch step (cents) 1828.21 (limit 60)",
+        "loudness range (dB) 21.85 (limit 8)",
+        "clipping 13 (limit 0)"
+      ],
+      "reason": "Best r34 idle-to-high combination: score 4798.67, timbre spread 463.5, step gaps -2079/988/-819 cents.",
+      "override": null,
+      "source": "auto"
+    },
+    "r34/engine_mid": {
+      "selected": "assets/audio/raw/r34/engine_mid_take3.mp3",
+      "runnerUp": "assets/audio/raw/r34/engine_mid_take4.mp3",
+      "referenceHz": 67.19,
+      "referenceRpm": 1344,
+      "passesChecks": true,
+      "flags": [
+        "pitch steps do not climb with enough spacing in the best combination"
+      ],
+      "reason": "Best r34 idle-to-high combination: score 4798.67, timbre spread 463.5, step gaps -2079/988/-819 cents.",
+      "override": null,
+      "source": "auto"
+    },
+    "r34/engine_high": {
+      "selected": "assets/audio/raw/r34/engine_high_take1.mp3",
+      "runnerUp": null,
+      "referenceHz": 41.85,
+      "referenceRpm": 837,
+      "passesChecks": false,
+      "flags": [
+        "pitch steps do not climb with enough spacing in the best combination",
+        "pitch drift (cents) 656.91 (limit 100)",
+        "pitch step (cents) 645.94 (limit 60)"
+      ],
+      "reason": "Best r34 idle-to-high combination: score 4798.67, timbre spread 463.5, step gaps -2079/988/-819 cents.",
+      "override": null,
+      "source": "auto"
+    },
+    "g63/engine_idle": {
+      "selected": "assets/audio/raw/g63/engine_idle_take4.mp3",
+      "runnerUp": "assets/audio/raw/g63/engine_idle_take2.mp3",
+      "referenceHz": 29.67,
+      "referenceRpm": 445,
+      "passesChecks": false,
+      "flags": [
+        "pitch drift (cents) 1235.14 (limit 100)",
+        "pitch step (cents) 1231.77 (limit 60)"
+      ],
+      "reason": "Best g63 idle-to-high combination: score 4078.26, timbre spread 398.0, step gaps 164/455/1954 cents.",
+      "override": null,
+      "source": "auto"
+    },
+    "g63/engine_low": {
+      "selected": "assets/audio/raw/g63/engine_low_take3.mp3",
+      "runnerUp": "assets/audio/raw/g63/engine_low_take2.mp3",
+      "referenceHz": 32.62,
+      "referenceRpm": 489,
+      "passesChecks": false,
+      "flags": [
+        "loudness range (dB) 16.1 (limit 8)",
+        "clipping 10 (limit 0)"
+      ],
+      "reason": "Best g63 idle-to-high combination: score 4078.26, timbre spread 398.0, step gaps 164/455/1954 cents.",
+      "override": null,
+      "source": "auto"
+    },
+    "g63/engine_mid": {
+      "selected": "assets/audio/raw/g63/engine_mid_take2.mp3",
+      "runnerUp": "assets/audio/raw/g63/engine_mid_take4.mp3",
+      "referenceHz": 42.41,
+      "referenceRpm": 636,
+      "passesChecks": false,
+      "flags": [
+        "pitch drift (cents) 1414.92 (limit 100)",
+        "pitch step (cents) 1375.9 (limit 60)",
+        "loudness range (dB) 17.66 (limit 8)"
+      ],
+      "reason": "Best g63 idle-to-high combination: score 4078.26, timbre spread 398.0, step gaps 164/455/1954 cents.",
+      "override": null,
+      "source": "auto"
+    },
+    "g63/engine_high": {
+      "selected": "assets/audio/raw/g63/engine_high_take1.mp3",
+      "runnerUp": "assets/audio/raw/g63/engine_high_take4.mp3",
+      "referenceHz": 131.1,
+      "referenceRpm": 1967,
+      "passesChecks": true,
+      "flags": [],
+      "reason": "Best g63 idle-to-high combination: score 4078.26, timbre spread 398.0, step gaps 164/455/1954 cents.",
+      "override": null,
+      "source": "auto"
+    },
+    "shared/tyre_squeal_loop": {
+      "selected": "assets/audio/raw/shared/tyre_squeal_loop_take2.mp3",
+      "runnerUp": "assets/audio/raw/shared/tyre_squeal_loop_take1.mp3",
+      "passesChecks": false,
+      "flags": [
+        "loudness range (dB) 11.74 (limit 8)"
+      ],
+      "reason": "Best of 2 by seam, loudness range and ramp (seam 8.42, range 11.7 dB).",
+      "override": null,
+      "source": "auto"
+    },
+    "shared/skid_gravel_loop": {
+      "selected": "assets/audio/raw/shared/skid_gravel_loop_take1.mp3",
+      "runnerUp": null,
+      "passesChecks": false,
+      "flags": [
+        "loudness range (dB) 18.55 (limit 8)"
+      ],
+      "reason": "Best of 1 by seam, loudness range and ramp (seam 6.14, range 18.6 dB).",
+      "override": null,
+      "source": "auto"
+    },
+    "shared/skid_grass_loop": {
+      "selected": "assets/audio/raw/shared/skid_grass_loop_take1.mp3",
+      "runnerUp": null,
+      "passesChecks": false,
+      "flags": [
+        "loudness ramp (dB) 3.2 (limit 3)",
+        "loudness range (dB) 9.09 (limit 8)"
+      ],
+      "reason": "Best of 1 by seam, loudness range and ramp (seam 7.09, range 9.1 dB).",
+      "override": null,
+      "source": "auto"
+    },
+    "shared/kerb_rumble_loop": {
+      "selected": "assets/audio/raw/shared/kerb_rumble_loop_take1.mp3",
+      "runnerUp": null,
+      "passesChecks": true,
+      "flags": [],
+      "reason": "Best of 1 by seam, loudness range and ramp (seam 12.24, range 5.5 dB).",
+      "override": null,
+      "source": "auto"
+    },
+    "shared/wind_loop": {
+      "selected": "assets/audio/raw/shared/wind_loop_take1.mp3",
+      "runnerUp": null,
+      "passesChecks": false,
+      "flags": [
+        "loudness range (dB) 17.8 (limit 8)"
+      ],
+      "reason": "Best of 1 by seam, loudness range and ramp (seam 11.16, range 17.8 dB).",
+      "override": null,
+      "source": "auto"
+    },
+    "shared/impact_thump": {
+      "selected": "assets/audio/raw/shared/impact_thump_take1.mp3",
+      "runnerUp": "assets/audio/raw/shared/impact_thump_take2.mp3",
+      "passesChecks": false,
+      "flags": [
+        "rise after peak (dB) 13.08 (limit 3)",
+        "clipping 29 (limit 0)",
+        "trailing silence (s) 0.53 (limit 0.5)"
+      ],
+      "reason": "Best of 2 by onset 0.015 s, tail -57.5 dB, rise 13.1 dB.",
+      "override": null,
+      "source": "auto"
+    },
+    "shared/wall_scrape": {
+      "selected": "assets/audio/raw/shared/wall_scrape_take1.mp3",
+      "runnerUp": null,
+      "passesChecks": false,
+      "flags": [
+        "rise after peak (dB) 12.23 (limit 3)"
+      ],
+      "reason": "Best of 1 by onset 0.040 s, tail -35.7 dB, rise 12.2 dB.",
+      "override": null,
+      "source": "auto"
+    },
+    "r34/turbo_blowoff": {
+      "selected": "assets/audio/raw/r34/turbo_blowoff_take4.mp3",
+      "runnerUp": "assets/audio/raw/r34/turbo_blowoff_take2.mp3",
+      "passesChecks": false,
+      "flags": [
+        "tail level (dB re peak) -7.51 (limit -24)",
+        "rise after peak (dB) 7 (limit 3)"
+      ],
+      "reason": "Best of 4 by onset 0.000 s, tail -7.5 dB, rise 7.0 dB.",
+      "override": null,
+      "source": "auto"
+    }
+  },
+  "engineCombos": {
+    "r34": {
+      "top": [
+        {
+          "takes": {
+            "idle": 2,
+            "low": 2,
+            "mid": 3,
+            "high": 1
+          },
+          "files": {
+            "idle": "assets/audio/raw/r34/engine_idle_take2.mp3",
+            "low": "assets/audio/raw/r34/engine_low_take2.mp3",
+            "mid": "assets/audio/raw/r34/engine_mid_take3.mp3",
+            "high": "assets/audio/raw/r34/engine_high_take1.mp3"
+          },
+          "orderOk": false,
+          "gapsCents": [
+            -2079,
+            988,
+            -819
+          ],
+          "failedChecks": 3,
+          "timbreSpread": 463.494020462531,
+          "score": 4798.672783510262
+        },
+        {
+          "takes": {
+            "idle": 2,
+            "low": 1,
+            "mid": 3,
+            "high": 1
+          },
+          "files": {
+            "idle": "assets/audio/raw/r34/engine_idle_take2.mp3",
+            "low": "assets/audio/raw/r34/engine_low_take1.mp3",
+            "mid": "assets/audio/raw/r34/engine_mid_take3.mp3",
+            "high": "assets/audio/raw/r34/engine_high_take1.mp3"
+          },
+          "orderOk": false,
+          "gapsCents": [
+            -1174,
+            82,
+            -819
+          ],
+          "failedChecks": 3,
+          "timbreSpread": 504.9257710660276,
+          "score": 5209.525408735502
+        },
+        {
+          "takes": {
+            "idle": 2,
+            "low": 4,
+            "mid": 3,
+            "high": 1
+          },
+          "files": {
+            "idle": "assets/audio/raw/r34/engine_idle_take2.mp3",
+            "low": "assets/audio/raw/r34/engine_low_take4.mp3",
+            "mid": "assets/audio/raw/r34/engine_mid_take3.mp3",
+            "high": "assets/audio/raw/r34/engine_high_take1.mp3"
+          },
+          "orderOk": false,
+          "gapsCents": [
+            152,
+            -1243,
+            -819
+          ],
+          "failedChecks": 3,
+          "timbreSpread": 580.8160775234805,
+          "score": 5962.656989194113
+        },
+        {
+          "takes": {
+            "idle": 1,
+            "low": 2,
+            "mid": 3,
+            "high": 1
+          },
+          "files": {
+            "idle": "assets/audio/raw/r34/engine_idle_take1.mp3",
+            "low": "assets/audio/raw/r34/engine_low_take2.mp3",
+            "mid": "assets/audio/raw/r34/engine_mid_take3.mp3",
+            "high": "assets/audio/raw/r34/engine_high_take1.mp3"
+          },
+          "orderOk": false,
+          "gapsCents": [
+            -2198,
+            988,
+            -819
+          ],
+          "failedChecks": 3,
+          "timbreSpread": 587.8729547559724,
+          "score": 5991.60374562986
+        },
+        {
+          "takes": {
+            "idle": 1,
+            "low": 1,
+            "mid": 3,
+            "high": 1
+          },
+          "files": {
+            "idle": "assets/audio/raw/r34/engine_idle_take1.mp3",
+            "low": "assets/audio/raw/r34/engine_low_take1.mp3",
+            "mid": "assets/audio/raw/r34/engine_mid_take3.mp3",
+            "high": "assets/audio/raw/r34/engine_high_take1.mp3"
+          },
+          "orderOk": false,
+          "gapsCents": [
+            -1293,
+            82,
+            -819
+          ],
+          "failedChecks": 3,
+          "timbreSpread": 594.0545518752366,
+          "score": 6049.9548360127765
+        }
+      ]
+    },
+    "g63": {
+      "top": [
+        {
+          "takes": {
+            "idle": 4,
+            "low": 3,
+            "mid": 2,
+            "high": 1
+          },
+          "files": {
+            "idle": "assets/audio/raw/g63/engine_idle_take4.mp3",
+            "low": "assets/audio/raw/g63/engine_low_take3.mp3",
+            "mid": "assets/audio/raw/g63/engine_mid_take2.mp3",
+            "high": "assets/audio/raw/g63/engine_high_take1.mp3"
+          },
+          "orderOk": true,
+          "gapsCents": [
+            164,
+            455,
+            1954
+          ],
+          "failedChecks": 3,
+          "timbreSpread": 397.97851313551416,
+          "score": 4078.2561751930803
+        },
+        {
+          "takes": {
+            "idle": 4,
+            "low": 3,
+            "mid": 2,
+            "high": 4
+          },
+          "files": {
+            "idle": "assets/audio/raw/g63/engine_idle_take4.mp3",
+            "low": "assets/audio/raw/g63/engine_low_take3.mp3",
+            "mid": "assets/audio/raw/g63/engine_mid_take2.mp3",
+            "high": "assets/audio/raw/g63/engine_high_take4.mp3"
+          },
+          "orderOk": true,
+          "gapsCents": [
+            164,
+            455,
+            203
+          ],
+          "failedChecks": 3,
+          "timbreSpread": 445.0908204694024,
+          "score": 4550.601096431361
+        },
+        {
+          "takes": {
+            "idle": 4,
+            "low": 3,
+            "mid": 2,
+            "high": 3
+          },
+          "files": {
+            "idle": "assets/audio/raw/g63/engine_idle_take4.mp3",
+            "low": "assets/audio/raw/g63/engine_low_take3.mp3",
+            "mid": "assets/audio/raw/g63/engine_mid_take2.mp3",
+            "high": "assets/audio/raw/g63/engine_high_take3.mp3"
+          },
+          "orderOk": true,
+          "gapsCents": [
+            164,
+            455,
+            132
+          ],
+          "failedChecks": 4,
+          "timbreSpread": 102.42514555859388,
+          "score": 1164.5788423261672
+        },
+        {
+          "takes": {
+            "idle": 2,
+            "low": 1,
+            "mid": 4,
+            "high": 1
+          },
+          "files": {
+            "idle": "assets/audio/raw/g63/engine_idle_take2.mp3",
+            "low": "assets/audio/raw/g63/engine_low_take1.mp3",
+            "mid": "assets/audio/raw/g63/engine_mid_take4.mp3",
+            "high": "assets/audio/raw/g63/engine_high_take1.mp3"
+          },
+          "orderOk": false,
+          "gapsCents": [
+            620,
+            -238,
+            1742
+          ],
+          "failedChecks": 1,
+          "timbreSpread": 483.4908501892204,
+          "score": 4902.765155901138
+        },
+        {
+          "takes": {
+            "idle": 3,
+            "low": 1,
+            "mid": 4,
+            "high": 1
+          },
+          "files": {
+            "idle": "assets/audio/raw/g63/engine_idle_take3.mp3",
+            "low": "assets/audio/raw/g63/engine_low_take1.mp3",
+            "mid": "assets/audio/raw/g63/engine_mid_take4.mp3",
+            "high": "assets/audio/raw/g63/engine_high_take1.mp3"
+          },
+          "orderOk": false,
+          "gapsCents": [
+            -1126,
+            -238,
+            1742
+          ],
+          "failedChecks": 1,
+          "timbreSpread": 489.5774657700831,
+          "score": 4964.267694800041
+        }
+      ]
+    }
+  },
+  "takes": [
+    {
+      "clip": "shared/tyre_squeal_loop",
+      "file": "assets/audio/raw/shared/tyre_squeal_loop_take1.mp3",
+      "take": 1,
+      "kind": "loop",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "loudness ramp (dB)",
+          "value": 12.9,
+          "limit": 3
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 29.9,
+          "limit": 8
+        },
+        {
+          "check": "dropout (dB)",
+          "value": 22.84,
+          "limit": 12
+        }
+      ],
+      "metrics": {
+        "kind": "loop",
+        "durationSec": 6,
+        "peak": 0.56613689661026,
+        "peakDb": -4.9415708018842714,
+        "clippedSamples": 0,
+        "rampDb": 12.901972824762499,
+        "rangeDb": 29.895998054526217,
+        "dropoutDb": 22.844902670271445,
+        "activeFrames": 188,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 2115.8951262320393,
+        "mfcc": [
+          -9.110216348688692,
+          70.47365006974907,
+          -32.70964766224669,
+          23.9674001387338,
+          -30.73076374134319,
+          20.273353071715515,
+          -17.347400039289887,
+          15.017045501531003,
+          -9.457978269459128,
+          10.556212421426968,
+          -2.020240404858867,
+          6.994406943207448,
+          2.1792381983659617
+        ],
+        "seam": {
+          "levelJumpDb": 2.3904387442275734,
+          "spectralDiffDb": 4.463025573398711,
+          "jumpRatio": 0.2221903272504148,
+          "segmentSamples": 4096,
+          "score": 7.075654644876699
+        }
+      }
+    },
+    {
+      "clip": "shared/tyre_squeal_loop",
+      "file": "assets/audio/raw/shared/tyre_squeal_loop_take2.mp3",
+      "take": 2,
+      "kind": "loop",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "loudness range (dB)",
+          "value": 11.74,
+          "limit": 8
+        }
+      ],
+      "metrics": {
+        "kind": "loop",
+        "durationSec": 6,
+        "peak": 0.06653650104999542,
+        "peakDb": -23.538800821432684,
+        "clippedSamples": 0,
+        "rampDb": 2.4386378273406706,
+        "rangeDb": 11.737278448643316,
+        "dropoutDb": 5.9528614339710515,
+        "activeFrames": 219,
+        "leadingSilenceSec": 0.00015873015873015873,
+        "trailingSilenceSec": 0.000022675736961451248,
+        "centroidHz": 1723.2651584353498,
+        "mfcc": [
+          -84.08868926781336,
+          76.259834577847,
+          -24.167535418414488,
+          34.130227172474626,
+          -26.155088882363728,
+          24.419302984297044,
+          -15.35568353270685,
+          17.36536568484785,
+          -6.391978220086691,
+          8.780887708299277,
+          0.5337585138166574,
+          3.8776312438325387,
+          2.1396139039337574
+        ],
+        "seam": {
+          "levelJumpDb": 0.8169725462219404,
+          "spectralDiffDb": 4.157570155417852,
+          "jumpRatio": 3.44498519692754,
+          "segmentSamples": 4096,
+          "score": 8.419527898567331
+        }
+      }
+    },
+    {
+      "clip": "shared/skid_gravel_loop",
+      "file": "assets/audio/raw/shared/skid_gravel_loop_take1.mp3",
+      "take": 1,
+      "kind": "loop",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "loudness range (dB)",
+          "value": 18.55,
+          "limit": 8
+        }
+      ],
+      "metrics": {
+        "kind": "loop",
+        "durationSec": 6,
+        "peak": 0.31560343503952026,
+        "peakDb": -10.017165571164607,
+        "clippedSamples": 0,
+        "rampDb": 0.019573245959875862,
+        "rangeDb": 18.554018405918406,
+        "dropoutDb": 11.119615933960112,
+        "activeFrames": 238,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 3963.9420647161623,
+        "mfcc": [
+          55.18268352604525,
+          45.398356438950714,
+          -11.603857181857029,
+          23.402506741413113,
+          -30.235085866279476,
+          15.077108293356911,
+          -21.58139474325316,
+          14.832303675653682,
+          -16.93475789776244,
+          14.626998598322865,
+          -13.757758825244332,
+          12.555981843579419,
+          -10.660045901442924
+        ],
+        "seam": {
+          "levelJumpDb": 0.6169180011687665,
+          "spectralDiffDb": 4.768169024466264,
+          "jumpRatio": 0.7532277124827471,
+          "segmentSamples": 4096,
+          "score": 6.138314738117778
+        }
+      }
+    },
+    {
+      "clip": "shared/skid_grass_loop",
+      "file": "assets/audio/raw/shared/skid_grass_loop_take1.mp3",
+      "take": 1,
+      "kind": "loop",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "loudness ramp (dB)",
+          "value": 3.2,
+          "limit": 3
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 9.09,
+          "limit": 8
+        }
+      ],
+      "metrics": {
+        "kind": "loop",
+        "durationSec": 6,
+        "peak": 0.044733647257089615,
+        "peakDb": -26.98731382304928,
+        "clippedSamples": 0,
+        "rampDb": 3.1996093598092727,
+        "rangeDb": 9.094209161715142,
+        "dropoutDb": 6.571472496612763,
+        "activeFrames": 224,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 3885.2811347620004,
+        "mfcc": [
+          -14.614267200476984,
+          42.548726900835824,
+          -31.940598601663105,
+          28.935948903827654,
+          -22.388092398339346,
+          24.35276243531729,
+          -16.20668114056501,
+          21.06671612099738,
+          -13.205080011224009,
+          15.482606704656577,
+          -9.5249191240002,
+          11.629069278575086,
+          -6.587878939271058
+        ],
+        "seam": {
+          "levelJumpDb": 1.213515833873977,
+          "spectralDiffDb": 4.292696981111051,
+          "jumpRatio": 1.5848866574771456,
+          "segmentSamples": 4096,
+          "score": 7.091099472462174
+        }
+      }
+    },
+    {
+      "clip": "shared/kerb_rumble_loop",
+      "file": "assets/audio/raw/shared/kerb_rumble_loop_take1.mp3",
+      "take": 1,
+      "kind": "loop",
+      "passesChecks": true,
+      "failures": [],
+      "metrics": {
+        "kind": "loop",
+        "durationSec": 4,
+        "peak": 0.1310880333185196,
+        "peakDb": -17.648739041942818,
+        "clippedSamples": 0,
+        "rampDb": 0.9432644334074709,
+        "rangeDb": 5.470732531576132,
+        "dropoutDb": 5.376059058834617,
+        "activeFrames": 158,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1235.9555972699272,
+        "mfcc": [
+          -20.718950392452545,
+          78.07977112445322,
+          -16.63196977894949,
+          37.41471972690295,
+          -21.48183595693537,
+          27.417930333802815,
+          -12.685493918801082,
+          16.803702100836485,
+          -7.517539388974327,
+          8.738990528310064,
+          -2.211825755787651,
+          5.860313468628478,
+          2.879211790025282
+        ],
+        "seam": {
+          "levelJumpDb": 2.121720348327951,
+          "spectralDiffDb": 6.045309481652089,
+          "jumpRatio": 4.075801107841899,
+          "segmentSamples": 4096,
+          "score": 12.24283093782194
+        }
+      }
+    },
+    {
+      "clip": "shared/wind_loop",
+      "file": "assets/audio/raw/shared/wind_loop_take1.mp3",
+      "take": 1,
+      "kind": "loop",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "loudness range (dB)",
+          "value": 17.8,
+          "limit": 8
+        }
+      ],
+      "metrics": {
+        "kind": "loop",
+        "durationSec": 10,
+        "peak": 0.2217312753200531,
+        "peakDb": -13.083460901680972,
+        "clippedSamples": 0,
+        "rampDb": 2.3456154022402345,
+        "rangeDb": 17.799709545361566,
+        "dropoutDb": 6.668451015193611,
+        "activeFrames": 398,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1058.8113687409189,
+        "mfcc": [
+          -64.80471669535358,
+          89.2742216589667,
+          -18.10556054912895,
+          24.449013317407317,
+          -25.596617069801223,
+          15.974566612937283,
+          -9.957869341054506,
+          12.831589825587532,
+          -5.273661626119629,
+          6.3521616662407165,
+          -1.9249836161585328,
+          2.370836837356362,
+          -0.9384696942645216
+        ],
+        "seam": {
+          "levelJumpDb": 0.9660488487771559,
+          "spectralDiffDb": 4.2467229133456375,
+          "jumpRatio": 5.9509610327814615,
+          "segmentSamples": 4096,
+          "score": 11.163732794904256
+        }
+      }
+    },
+    {
+      "clip": "shared/impact_thump",
+      "file": "assets/audio/raw/shared/impact_thump_take1.mp3",
+      "take": 1,
+      "kind": "oneshot",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "rise after peak (dB)",
+          "value": 13.08,
+          "limit": 3
+        },
+        {
+          "check": "clipping",
+          "value": 29,
+          "limit": 0
+        },
+        {
+          "check": "trailing silence (s)",
+          "value": 0.53,
+          "limit": 0.5
+        }
+      ],
+      "metrics": {
+        "kind": "oneshot",
+        "durationSec": 1.48,
+        "peak": 1.1309471130371094,
+        "peakDb": 1.0688459260467087,
+        "clippedSamples": 29,
+        "rampDb": 0,
+        "rangeDb": 40.64848645943381,
+        "dropoutDb": 26.342251974974467,
+        "activeFrames": 26,
+        "leadingSilenceSec": 0.07625850340136055,
+        "trailingSilenceSec": 0.5272562358276645,
+        "centroidHz": 2255.9702947690944,
+        "mfcc": [
+          -83.27986974306992,
+          57.54495909826844,
+          -9.868884239647077,
+          28.644385296027664,
+          -16.747485030539675,
+          20.141366268194194,
+          -15.33966643939396,
+          15.000428427112118,
+          -12.453310155223301,
+          8.513128616623684,
+          -7.913744873354017,
+          5.850391259358923,
+          -6.358897610071474
+        ],
+        "onsetSec": 0.015034013605442176,
+        "tailDb": -57.5184015197552,
+        "riseAfterPeakDb": 13.081859051878943,
+        "peakIndex": 27,
+        "peakTimeSec": 0.1353061224489796
+      }
+    },
+    {
+      "clip": "shared/impact_thump",
+      "file": "assets/audio/raw/shared/impact_thump_take2.mp3",
+      "take": 2,
+      "kind": "oneshot",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "rise after peak (dB)",
+          "value": 16.02,
+          "limit": 3
+        },
+        {
+          "check": "clipping",
+          "value": 5,
+          "limit": 0
+        },
+        {
+          "check": "trailing silence (s)",
+          "value": 0.79,
+          "limit": 0.5
+        }
+      ],
+      "metrics": {
+        "kind": "oneshot",
+        "durationSec": 1.48,
+        "peak": 1.125122308731079,
+        "peakDb": 1.023994717750735,
+        "clippedSamples": 5,
+        "rampDb": 0,
+        "rangeDb": 36.09181251717877,
+        "dropoutDb": 17.698314151725626,
+        "activeFrames": 18,
+        "leadingSilenceSec": 0.08834467120181407,
+        "trailingSilenceSec": 0.7929251700680272,
+        "centroidHz": 1940.4577332958763,
+        "mfcc": [
+          -132.17298778941378,
+          58.44334537584227,
+          -11.965020409519903,
+          29.29767757935335,
+          -15.679874679114983,
+          14.74584726306103,
+          -10.467892537167131,
+          12.51684491696581,
+          -7.983734308776081,
+          9.72711038126815,
+          -5.877925945318609,
+          7.297365594580443,
+          -6.659731739308399
+        ],
+        "onsetSec": 0.010022675736961452,
+        "tailDb": -63.88280439313731,
+        "riseAfterPeakDb": 16.017403575835893,
+        "peakIndex": 27,
+        "peakTimeSec": 0.1353061224489796
+      }
+    },
+    {
+      "clip": "shared/wall_scrape",
+      "file": "assets/audio/raw/shared/wall_scrape_take1.mp3",
+      "take": 1,
+      "kind": "oneshot",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "rise after peak (dB)",
+          "value": 12.23,
+          "limit": 3
+        }
+      ],
+      "metrics": {
+        "kind": "oneshot",
+        "durationSec": 2,
+        "peak": 0.29204776883125305,
+        "peakDb": -10.690922146132865,
+        "clippedSamples": 0,
+        "rampDb": 1.970386083494212,
+        "rangeDb": 25.720722239885056,
+        "dropoutDb": 22.59731473460111,
+        "activeFrames": 47,
+        "leadingSilenceSec": 0.20952380952380953,
+        "trailingSilenceSec": 0.0007709750566893424,
+        "centroidHz": 2546.6048124893146,
+        "mfcc": [
+          -33.402566041744976,
+          61.72925765929228,
+          -14.060381592410202,
+          33.92564164216136,
+          -26.006802469587477,
+          25.082640883468848,
+          -20.67470599818033,
+          17.43636111095364,
+          -14.623755320516977,
+          11.762365126776839,
+          -8.005013696037155,
+          5.899438658116224,
+          -4.040429661582928
+        ],
+        "onsetSec": 0.04009070294784581,
+        "tailDb": -35.737639862807924,
+        "riseAfterPeakDb": 12.231481149917585,
+        "peakIndex": 163,
+        "peakTimeSec": 0.8168480725623583
+      }
+    },
+    {
+      "clip": "r34/engine_idle",
+      "file": "assets/audio/raw/r34/engine_idle_take1.mp3",
+      "take": 1,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 613.83,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1215.92,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.09489011764526367,
+        "peakDb": -20.455580298382724,
+        "clippedSamples": 0,
+        "rampDb": 0.727071731644493,
+        "rangeDb": 6.149357105551239,
+        "dropoutDb": 7.616625052947967,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1345.4561189614838,
+        "mfcc": [
+          -48.90977630018681,
+          68.21115573881012,
+          -14.12488002817221,
+          34.978096351172724,
+          -20.260042548043803,
+          28.892869661396187,
+          -12.040508417994781,
+          17.11145219318811,
+          -6.5783330538069436,
+          10.051837231852579,
+          -1.284045013985497,
+          5.739076646941685,
+          1.7404669537989248
+        ],
+        "pitch": {
+          "referenceHz": 135.16294049187582,
+          "driftCents": 471.3972260799858,
+          "maxStepCents": 1215.9158596911154,
+          "slopeCentsPerSec": 76.72815824924012,
+          "frames": 16
+        },
+        "seam": {
+          "levelJumpDb": 3.1217397993891147,
+          "spectralDiffDb": 2.862304009464411,
+          "jumpRatio": 1.0819490963581113,
+          "segmentSamples": 4096,
+          "score": 7.065992905211638
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_idle",
+      "file": "assets/audio/raw/r34/engine_idle_take2.mp3",
+      "take": 2,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 2801.81,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 2693.72,
+          "limit": 60
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 15.4,
+          "limit": 8
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.6933850646018982,
+        "peakDb": -3.1805103441722924,
+        "clippedSamples": 0,
+        "rampDb": 0.3636639756637585,
+        "rangeDb": 15.396958581551864,
+        "dropoutDb": 9.545708830426904,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1531.0591894305646,
+        "mfcc": [
+          -3.27073664044586,
+          63.632712078017214,
+          -10.654343631969992,
+          33.67293452319919,
+          -18.28264899602824,
+          26.40478002453569,
+          -12.118115342846881,
+          17.644626300659265,
+          -10.845911318278889,
+          12.237973886949678,
+          -3.967896829439111,
+          8.416937150506659,
+          0.8022534809526336
+        ],
+        "pitch": {
+          "referenceHz": 126.18065313572828,
+          "driftCents": 2801.8090365104845,
+          "maxStepCents": 2693.7203963331026,
+          "slopeCentsPerSec": 209.76567218395883,
+          "frames": 16
+        },
+        "seam": {
+          "levelJumpDb": 1.3584167957128308,
+          "spectralDiffDb": 2.750941169031339,
+          "jumpRatio": 2.582978808673041,
+          "segmentSamples": 4096,
+          "score": 6.692336773417211
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_high",
+      "file": "assets/audio/raw/r34/engine_high_take1.mp3",
+      "take": 1,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 656.91,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 645.94,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.08895668387413025,
+        "peakDb": -21.01642830156574,
+        "clippedSamples": 0,
+        "rampDb": 0.20179176978105673,
+        "rangeDb": 5.065728233858458,
+        "dropoutDb": 11.064605443403053,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0.000045351473922902495,
+        "trailingSilenceSec": 0.000045351473922902495,
+        "centroidHz": 2082.87497014457,
+        "mfcc": [
+          -2.4893512595098826,
+          69.02040818820831,
+          -22.363701509871404,
+          35.49061759962186,
+          -23.612195149590825,
+          26.436485672527972,
+          -14.891386868745661,
+          19.3756021650346,
+          -13.26331738658646,
+          12.027007489076052,
+          -4.967320525274857,
+          7.713179295408792,
+          0.6161380263220151
+        ],
+        "pitch": {
+          "referenceHz": 41.85434303232856,
+          "driftCents": 656.9070531833729,
+          "maxStepCents": 645.9405018485926,
+          "slopeCentsPerSec": 27.93969809976452,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 0.1206381725120913,
+          "spectralDiffDb": 2.750480305811878,
+          "jumpRatio": 0.20972481974616042,
+          "segmentSamples": 4096,
+          "score": 3.0808432980701297
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_low",
+      "file": "assets/audio/raw/r34/engine_low_take1.mp3",
+      "take": 1,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 2607.51,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1361.81,
+          "limit": 60
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 16.17,
+          "limit": 8
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.3114720284938812,
+        "peakDb": -10.131618974688356,
+        "clippedSamples": 0,
+        "rampDb": 0.24809489083012437,
+        "rangeDb": 16.17115405941384,
+        "dropoutDb": 9.353264366905641,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 2056.5642162552,
+        "mfcc": [
+          -19.28859214455995,
+          63.90359203833759,
+          -23.81363326997373,
+          40.870326731374504,
+          -23.071594761736055,
+          29.483293087664865,
+          -15.10728450148817,
+          19.80263691713212,
+          -10.57431485708873,
+          11.08465116135259,
+          -3.7420083680714487,
+          6.4679161042762585,
+          3.20971875744099
+        ],
+        "pitch": {
+          "referenceHz": 64.05999513168598,
+          "driftCents": 2175.267253682085,
+          "maxStepCents": 1361.811710875667,
+          "slopeCentsPerSec": 325.93876247143464,
+          "frames": 10
+        },
+        "seam": {
+          "levelJumpDb": 1.1570706091866576,
+          "spectralDiffDb": 4.364682756907731,
+          "jumpRatio": 2.70634346477599,
+          "segmentSamples": 4096,
+          "score": 8.22809683087038
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_low",
+      "file": "assets/audio/raw/r34/engine_low_take2.mp3",
+      "take": 2,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 2380.6,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1828.21,
+          "limit": 60
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 21.85,
+          "limit": 8
+        },
+        {
+          "check": "clipping",
+          "value": 13,
+          "limit": 0
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 1.0783445835113525,
+        "peakDb": 0.6551512245298509,
+        "clippedSamples": 13,
+        "rampDb": 0.2642289016887176,
+        "rangeDb": 21.847439275488647,
+        "dropoutDb": 8.763071534775804,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1892.9853710134548,
+        "mfcc": [
+          10.909527671605392,
+          65.08246487290484,
+          -15.90437648316525,
+          34.23853406503777,
+          -20.625785564478274,
+          25.058066372491755,
+          -13.673670351613291,
+          17.560479822822813,
+          -11.146997863063266,
+          11.531225470939857,
+          -4.698985638783327,
+          7.790039985340098,
+          -0.3054877931527049
+        ],
+        "pitch": {
+          "referenceHz": 37.9799431416501,
+          "driftCents": 2380.6004580459603,
+          "maxStepCents": 1828.2117925659772,
+          "slopeCentsPerSec": -261.8413968767136,
+          "frames": 10
+        },
+        "seam": {
+          "levelJumpDb": 0.5700014923653782,
+          "spectralDiffDb": 3.7518809756292413,
+          "jumpRatio": 0.4262884772866997,
+          "segmentSamples": 4096,
+          "score": 4.748170945281319
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_low",
+      "file": "assets/audio/raw/r34/engine_low_take3.mp3",
+      "take": 3,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 2457.05,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 2450.18,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.07659950852394104,
+        "peakDb": -22.315480337267203,
+        "clippedSamples": 0,
+        "rampDb": 0.023441950460465932,
+        "rangeDb": 6.626167753725909,
+        "dropoutDb": 6.315273766467399,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1866.5961585377656,
+        "mfcc": [
+          -47.32633583528115,
+          74.0703974547655,
+          -27.338913177782533,
+          45.608300463388154,
+          -26.292343301739344,
+          30.559398824074904,
+          -14.065013536148548,
+          16.855688429518814,
+          -7.143900687144303,
+          3.315025823217839,
+          6.162134719947345,
+          -2.913797274326883,
+          10.265580201968746
+        ],
+        "pitch": {
+          "referenceHz": 31.839635656671447,
+          "driftCents": 2457.0489493662767,
+          "maxStepCents": 2450.1804018680855,
+          "slopeCentsPerSec": 295.2565820172128,
+          "frames": 8
+        },
+        "seam": {
+          "levelJumpDb": 1.7688084082550048,
+          "spectralDiffDb": 7.652894305944662,
+          "jumpRatio": 0.9875122693591543,
+          "segmentSamples": 4096,
+          "score": 10.409214983558822
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_low",
+      "file": "assets/audio/raw/r34/engine_low_take4.mp3",
+      "take": 4,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 2143.19,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 2123.32,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.08901600539684296,
+        "peakDb": -21.01063797249186,
+        "clippedSamples": 0,
+        "rampDb": 0.7974902523373153,
+        "rangeDb": 4.788053182267749,
+        "dropoutDb": 4.579890923209007,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1468.9623172131437,
+        "mfcc": [
+          -45.6027490407128,
+          70.83943498150829,
+          -18.868520416210362,
+          42.15344992255402,
+          -21.939876071707072,
+          27.805166069467667,
+          -11.93012729208092,
+          17.76141972077462,
+          -8.373609784632738,
+          9.838642054155953,
+          0.8299903467421612,
+          2.89110941661159,
+          5.9449637435358555
+        ],
+        "pitch": {
+          "referenceHz": 137.75396371032792,
+          "driftCents": 2143.1914314862697,
+          "maxStepCents": 2123.3174935814764,
+          "slopeCentsPerSec": -166.25791236726246,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 0.7937853141405427,
+          "spectralDiffDb": 4.739392470480096,
+          "jumpRatio": 3.2565018128192795,
+          "segmentSamples": 4096,
+          "score": 8.789679597439918
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_mid",
+      "file": "assets/audio/raw/r34/engine_mid_take1.mp3",
+      "take": 1,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 3017.66,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1889.21,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.06123194843530655,
+        "peakDb": -24.260438416814356,
+        "clippedSamples": 0,
+        "rampDb": 0.21885937235146002,
+        "rangeDb": 5.590644957720748,
+        "dropoutDb": 4.6159944213375965,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 2300.4329349704844,
+        "mfcc": [
+          -24.985946308167858,
+          67.86917928699728,
+          -25.50773858744915,
+          41.971404080145604,
+          -28.60308952557963,
+          29.75154818588844,
+          -16.06524692883406,
+          18.166253401747106,
+          -12.124220031555069,
+          9.707917762045938,
+          -4.391854902249444,
+          5.193294569332477,
+          3.848598391251605
+        ],
+        "pitch": {
+          "referenceHz": 43.03052742508323,
+          "driftCents": 1975.0067625586923,
+          "maxStepCents": 1889.2117693173007,
+          "slopeCentsPerSec": -377.20767865622025,
+          "frames": 14
+        },
+        "seam": {
+          "levelJumpDb": 0.5604792193211239,
+          "spectralDiffDb": 5.048596496106025,
+          "jumpRatio": 1.601076105349962,
+          "segmentSamples": 4096,
+          "score": 7.21015182077711
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_mid",
+      "file": "assets/audio/raw/r34/engine_mid_take2.mp3",
+      "take": 2,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 3178.76,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 2395.94,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.08851886540651321,
+        "peakDb": -21.059283225761863,
+        "clippedSamples": 0,
+        "rampDb": 1.175989695737968,
+        "rangeDb": 3.5999122338772196,
+        "dropoutDb": 3.663058932759718,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1861.228962209939,
+        "mfcc": [
+          -25.066721203323336,
+          70.46902659977714,
+          -20.80909977366296,
+          38.552367010539264,
+          -25.898116667746066,
+          28.913159487316687,
+          -15.653472738183877,
+          18.974813319724653,
+          -11.529362571518861,
+          9.485445599144361,
+          -2.775522872090148,
+          5.690160347183095,
+          3.8187567340992965
+        ],
+        "pitch": {
+          "referenceHz": 126.68530409740406,
+          "driftCents": 3178.760544037625,
+          "maxStepCents": 2395.9393183360744,
+          "slopeCentsPerSec": 172.20756049205232,
+          "frames": 19
+        },
+        "seam": {
+          "levelJumpDb": 0.8256987913368192,
+          "spectralDiffDb": 4.656841194740645,
+          "jumpRatio": 5.166439954043103,
+          "segmentSamples": 4096,
+          "score": 10.648979940120567
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_mid",
+      "file": "assets/audio/raw/r34/engine_mid_take3.mp3",
+      "take": 3,
+      "kind": "engine",
+      "passesChecks": true,
+      "failures": [],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.5686345100402832,
+        "peakDb": -4.903335736186274,
+        "clippedSamples": 0,
+        "rampDb": 0.48293054032576066,
+        "rangeDb": 1.360190483325784,
+        "dropoutDb": 1.1262496976207785,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 3557.5308109386538,
+        "mfcc": [
+          138.36347739906668,
+          47.259029019187025,
+          -16.912318640838947,
+          28.09965252619621,
+          -19.584036884057795,
+          21.96259586672944,
+          -14.17148930834091,
+          15.919334245155298,
+          -15.1946338568389,
+          14.286933647941051,
+          -12.258725546547403,
+          13.503814839411932,
+          -9.555080555710994
+        ],
+        "pitch": {
+          "referenceHz": 67.18602884883566,
+          "driftCents": 43.41742403076863,
+          "maxStepCents": 31.032538634052848,
+          "slopeCentsPerSec": -1.3619292303520953,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 0.877157895255035,
+          "spectralDiffDb": 6.569862024958044,
+          "jumpRatio": 2.274370225446553,
+          "segmentSamples": 4096,
+          "score": 9.721390145659633
+        }
+      }
+    },
+    {
+      "clip": "r34/engine_mid",
+      "file": "assets/audio/raw/r34/engine_mid_take4.mp3",
+      "take": 4,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 1804.7,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1792.78,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.0496920570731163,
+        "peakDb": -26.074260492762505,
+        "clippedSamples": 0,
+        "rampDb": 0.2098318716980785,
+        "rangeDb": 2.196960089892663,
+        "dropoutDb": 3.1314949462776838,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0.00009070294784580499,
+        "trailingSilenceSec": 0.00013605442176870748,
+        "centroidHz": 2550.1892716277366,
+        "mfcc": [
+          -25.189853949728175,
+          65.87142722935077,
+          -27.911389949828703,
+          39.73490029727784,
+          -27.947237178593454,
+          34.2297114417662,
+          -14.975767034245152,
+          19.89377878758252,
+          -11.569510904952965,
+          10.201125288674582,
+          -3.8498473757822236,
+          6.7416682120833435,
+          2.9770511750635067
+        ],
+        "pitch": {
+          "referenceHz": 38.79817865973125,
+          "driftCents": 1804.7033989751574,
+          "maxStepCents": 1792.7846589955745,
+          "slopeCentsPerSec": 117.89705408613491,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 1.063660977555891,
+          "spectralDiffDb": 2.0972225212904507,
+          "jumpRatio": 0.36930722324200727,
+          "segmentSamples": 4096,
+          "score": 3.530190722088349
+        }
+      }
+    },
+    {
+      "clip": "r34/turbo_blowoff",
+      "file": "assets/audio/raw/r34/turbo_blowoff_take1.mp3",
+      "take": 1,
+      "kind": "oneshot",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "onset (s)",
+          "value": 1.63,
+          "limit": 0.05
+        },
+        {
+          "check": "tail level (dB re peak)",
+          "value": -11,
+          "limit": -24
+        }
+      ],
+      "metrics": {
+        "kind": "oneshot",
+        "durationSec": 2,
+        "peak": 0.29438838362693787,
+        "peakDb": -10.621586619423095,
+        "clippedSamples": 0,
+        "rampDb": 3.3915836862200592,
+        "rangeDb": 8.652349142623962,
+        "dropoutDb": 3.6967980980546358,
+        "activeFrames": 71,
+        "leadingSilenceSec": 0.0004761904761904762,
+        "trailingSilenceSec": 0,
+        "centroidHz": 5628.647027788135,
+        "mfcc": [
+          -37.82418747130403,
+          37.44156816764574,
+          -23.53660208585987,
+          42.56825556809827,
+          -29.228696133478508,
+          27.010824637449808,
+          -26.41791188334485,
+          19.95561373743533,
+          -16.40936873197127,
+          15.167423922645861,
+          -11.519382416229881,
+          12.539731885660997,
+          0.5536977769807964
+        ],
+        "onsetSec": 1.6336961451247165,
+        "tailDb": -11.001903318271534,
+        "riseAfterPeakDb": 0,
+        "peakIndex": 398,
+        "peakTimeSec": 1.9945124716553289
+      }
+    },
+    {
+      "clip": "r34/turbo_blowoff",
+      "file": "assets/audio/raw/r34/turbo_blowoff_take2.mp3",
+      "take": 2,
+      "kind": "oneshot",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "tail level (dB re peak)",
+          "value": -6.07,
+          "limit": -24
+        },
+        {
+          "check": "rise after peak (dB)",
+          "value": 11.43,
+          "limit": 3
+        }
+      ],
+      "metrics": {
+        "kind": "oneshot",
+        "durationSec": 2,
+        "peak": 0.04846103489398956,
+        "peakDb": -26.29214631309768,
+        "clippedSamples": 0,
+        "rampDb": 4.6522457320957,
+        "rangeDb": 8.354215381491116,
+        "dropoutDb": 4.3759186163717345,
+        "activeFrames": 76,
+        "leadingSilenceSec": 0.000022675736961451248,
+        "trailingSilenceSec": 0.000022675736961451248,
+        "centroidHz": 5719.473255745547,
+        "mfcc": [
+          -8.595484395917518,
+          30.560329721904807,
+          -23.018865895318925,
+          35.90315866508839,
+          -24.18475005030036,
+          25.336613276585826,
+          -21.16582943536391,
+          22.700153535841697,
+          -18.601362711432117,
+          17.659421315834162,
+          -9.499751416707685,
+          14.077195169337486,
+          -5.602317376525589
+        ],
+        "onsetSec": 0,
+        "tailDb": -6.073709139057904,
+        "riseAfterPeakDb": 11.434859784445358,
+        "peakIndex": 345,
+        "peakTimeSec": 1.7289115646258504
+      }
+    },
+    {
+      "clip": "r34/turbo_blowoff",
+      "file": "assets/audio/raw/r34/turbo_blowoff_take3.mp3",
+      "take": 3,
+      "kind": "oneshot",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "tail level (dB re peak)",
+          "value": -17.7,
+          "limit": -24
+        },
+        {
+          "check": "rise after peak (dB)",
+          "value": 14.71,
+          "limit": 3
+        }
+      ],
+      "metrics": {
+        "kind": "oneshot",
+        "durationSec": 2,
+        "peak": 0.03177303820848465,
+        "peakDb": -29.95882509941152,
+        "clippedSamples": 0,
+        "rampDb": 3.4740598929678157,
+        "rangeDb": 8.528261015895197,
+        "dropoutDb": 6.1475646741803445,
+        "activeFrames": 63,
+        "leadingSilenceSec": 0.0006122448979591836,
+        "trailingSilenceSec": 0.051156462585034014,
+        "centroidHz": 5174.2314526430355,
+        "mfcc": [
+          -33.707303048224475,
+          33.74941586392504,
+          -23.233789680375995,
+          37.21461340580223,
+          -23.702599971076665,
+          25.63508805301414,
+          -22.840299628679166,
+          19.89294699031476,
+          -17.861288736700835,
+          16.351941728206555,
+          -10.728954108379968,
+          9.760469771089063,
+          -4.382397058514051
+        ],
+        "onsetSec": 0,
+        "tailDb": -17.69671521103062,
+        "riseAfterPeakDb": 14.706473048119385,
+        "peakIndex": 333,
+        "peakTimeSec": 1.6687755102040815
+      }
+    },
+    {
+      "clip": "r34/turbo_blowoff",
+      "file": "assets/audio/raw/r34/turbo_blowoff_take4.mp3",
+      "take": 4,
+      "kind": "oneshot",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "tail level (dB re peak)",
+          "value": -7.51,
+          "limit": -24
+        },
+        {
+          "check": "rise after peak (dB)",
+          "value": 7,
+          "limit": 3
+        }
+      ],
+      "metrics": {
+        "kind": "oneshot",
+        "durationSec": 2,
+        "peak": 0.031319230794906616,
+        "peakDb": -30.083778256161494,
+        "clippedSamples": 0,
+        "rampDb": 3.949182511076053,
+        "rangeDb": 7.137907920192141,
+        "dropoutDb": 3.566954091632894,
+        "activeFrames": 77,
+        "leadingSilenceSec": 0.00027210884353741496,
+        "trailingSilenceSec": 0.000022675736961451248,
+        "centroidHz": 6314.192779661066,
+        "mfcc": [
+          -11.186743990446592,
+          27.1157505018447,
+          -22.7108108974691,
+          37.325613714883175,
+          -25.575273501408684,
+          26.22697642921662,
+          -24.302281379393314,
+          20.81920966170017,
+          -17.017256677594084,
+          17.798170052057994,
+          -11.60169808516115,
+          15.036472179851708,
+          -7.273021325911985
+        ],
+        "onsetSec": 0,
+        "tailDb": -7.5075762423881045,
+        "riseAfterPeakDb": 6.995974960195689,
+        "peakIndex": 49,
+        "peakTimeSec": 0.24555555555555555
+      }
+    },
+    {
+      "clip": "g63/engine_idle",
+      "file": "assets/audio/raw/g63/engine_idle_take1.mp3",
+      "take": 1,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 1192.58,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1180.38,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.238601952791214,
+        "peakDb": -12.446520125014098,
+        "clippedSamples": 0,
+        "rampDb": 0.3789593901742023,
+        "rangeDb": 2.393509283346507,
+        "dropoutDb": 2.9398451283880647,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 932.0269906644555,
+        "mfcc": [
+          -16.770672823636747,
+          64.7244252316838,
+          -12.60193579340972,
+          38.4348898537181,
+          -17.712357160560963,
+          27.048713935241988,
+          -8.893252191508985,
+          17.086452521028757,
+          -7.848553868236173,
+          12.086338557601739,
+          -0.3812541432956911,
+          6.419093413041321,
+          4.056381200745998
+        ],
+        "pitch": {
+          "referenceHz": 44.599849169394986,
+          "driftCents": 1192.578659598826,
+          "maxStepCents": 1180.3826903341198,
+          "slopeCentsPerSec": -52.042655948856,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 1.8134752448008769,
+          "spectralDiffDb": 2.292919701342048,
+          "jumpRatio": 4.920956592774545,
+          "segmentSamples": 4096,
+          "score": 9.02735153891747
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_idle",
+      "file": "assets/audio/raw/g63/engine_idle_take2.mp3",
+      "take": 2,
+      "kind": "engine",
+      "passesChecks": true,
+      "failures": [],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.24616500735282898,
+        "peakDb": -12.17547364980257,
+        "clippedSamples": 0,
+        "rampDb": 0.7052982271505215,
+        "rangeDb": 2.8648476817347337,
+        "dropoutDb": 4.312379188022096,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 989.3349343438564,
+        "mfcc": [
+          -10.08625265816853,
+          67.6741950900014,
+          -11.66905247135055,
+          36.345285599144326,
+          -18.069681316054755,
+          27.062814616325262,
+          -10.449131123789357,
+          19.844824762800574,
+          -12.199853750301576,
+          14.711833014355955,
+          -0.28485623642834446,
+          7.666088509011369,
+          3.4978058202470677
+        ],
+        "pitch": {
+          "referenceHz": 38.42326929287435,
+          "driftCents": 13.69847883848902,
+          "maxStepCents": 11.640377070998365,
+          "slopeCentsPerSec": -0.6058632698122864,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 0.8831960021662866,
+          "spectralDiffDb": 2.4008563588462084,
+          "jumpRatio": 3.5258133049836395,
+          "segmentSamples": 4096,
+          "score": 6.809865665996135
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_idle",
+      "file": "assets/audio/raw/g63/engine_idle_take3.mp3",
+      "take": 3,
+      "kind": "engine",
+      "passesChecks": true,
+      "failures": [],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.20861737430095673,
+        "peakDb": -13.61299050023683,
+        "clippedSamples": 0,
+        "rampDb": 0.3368221180146165,
+        "rangeDb": 3.009400219862364,
+        "dropoutDb": 3.4941255941107627,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1130.76647640802,
+        "mfcc": [
+          -11.301566882716418,
+          70.41424175993382,
+          -16.860575960032623,
+          39.01186973664772,
+          -19.457506204463094,
+          28.07976697615467,
+          -11.037556479444968,
+          17.97951477800984,
+          -9.003917571807948,
+          12.344920108724011,
+          -0.8762222889421972,
+          5.035527703768402,
+          5.686685020360151
+        ],
+        "pitch": {
+          "referenceHz": 105.30819527319426,
+          "driftCents": 75.25500662155292,
+          "maxStepCents": 57.63991905669351,
+          "slopeCentsPerSec": -11.247621398741405,
+          "frames": 8
+        },
+        "seam": {
+          "levelJumpDb": 0.2052750866294346,
+          "spectralDiffDb": 2.235173551042038,
+          "jumpRatio": 3.702393293875237,
+          "segmentSamples": 4096,
+          "score": 6.142841931546709
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_idle",
+      "file": "assets/audio/raw/g63/engine_idle_take4.mp3",
+      "take": 4,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 1235.14,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1231.77,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.20228785276412964,
+        "peakDb": -13.880603910126727,
+        "clippedSamples": 0,
+        "rampDb": 0.48036320967392854,
+        "rangeDb": 2.502013242203251,
+        "dropoutDb": 3.536651694650601,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0.00015873015873015873,
+        "trailingSilenceSec": 0.00015873015873015873,
+        "centroidHz": 897.891662988607,
+        "mfcc": [
+          -24.748779441750703,
+          66.11330831229611,
+          -10.986643082384049,
+          37.55174813929967,
+          -16.23705329470613,
+          30.113130820085182,
+          -9.865367851753374,
+          20.317250553397702,
+          -8.32316455568175,
+          12.025205545032504,
+          -1.142948122405457,
+          5.972554921234054,
+          2.4053679960016705
+        ],
+        "pitch": {
+          "referenceHz": 29.67184009423863,
+          "driftCents": 1235.1404474136305,
+          "maxStepCents": 1231.7694510522363,
+          "slopeCentsPerSec": 105.6664955946464,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 1.9206564730957787,
+          "spectralDiffDb": 5.374978879908737,
+          "jumpRatio": 0.7048042704439033,
+          "segmentSamples": 4096,
+          "score": 8.000439623448418
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_low",
+      "file": "assets/audio/raw/g63/engine_low_take1.mp3",
+      "take": 1,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 1491.48,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1491.48,
+          "limit": 60
+        },
+        {
+          "check": "loudness ramp (dB)",
+          "value": 10,
+          "limit": 3
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 25.75,
+          "limit": 8
+        },
+        {
+          "check": "dropout (dB)",
+          "value": 16.94,
+          "limit": 12
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.9534522294998169,
+        "peakDb": -0.4140212276906264,
+        "clippedSamples": 0,
+        "rampDb": 10.00374850144333,
+        "rangeDb": 25.74868631265852,
+        "dropoutDb": 16.93841670823042,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1644.9025021342877,
+        "mfcc": [
+          12.201049326682401,
+          64.71226215544661,
+          -14.132806926746124,
+          35.77895041674495,
+          -19.974133219854277,
+          26.512143593021758,
+          -16.951402870844237,
+          18.41929453603446,
+          -11.988899488411997,
+          12.209317460456049,
+          -5.097736378514327,
+          7.054043081933424,
+          -0.2828215348561758
+        ],
+        "pitch": {
+          "referenceHz": 54.968042876310975,
+          "driftCents": 1491.478187786176,
+          "maxStepCents": 1491.478187786176,
+          "slopeCentsPerSec": 140.96925909064151,
+          "frames": 8
+        },
+        "seam": {
+          "levelJumpDb": 1.2415901717526445,
+          "spectralDiffDb": 3.7591983534439803,
+          "jumpRatio": 0.21452831325347269,
+          "segmentSamples": 4096,
+          "score": 5.215316838450097
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_low",
+      "file": "assets/audio/raw/g63/engine_low_take2.mp3",
+      "take": 2,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 1169.79,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1099.94,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.1985221803188324,
+        "peakDb": -14.04381927400041,
+        "clippedSamples": 0,
+        "rampDb": 0.45786693751121277,
+        "rangeDb": 4.599278278526658,
+        "dropoutDb": 4.875548484900193,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 755.2350340026587,
+        "mfcc": [
+          -30.698403896049484,
+          75.3974644436523,
+          -11.073856510560882,
+          37.28879148784436,
+          -16.98224259454102,
+          26.023015926627146,
+          -11.183266301180137,
+          13.575756488629747,
+          -7.774295341070185,
+          8.671825811707016,
+          3.139988276635964,
+          4.147966480584684,
+          6.883627722280453
+        ],
+        "pitch": {
+          "referenceHz": 59.264274704471944,
+          "driftCents": 1169.7910371527603,
+          "maxStepCents": 1099.9408023493995,
+          "slopeCentsPerSec": -7.022599409134255,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 1.7243158520098092,
+          "spectralDiffDb": 2.452698668838463,
+          "jumpRatio": 15.449842360646642,
+          "segmentSamples": 4096,
+          "score": 19.626856881494916
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_low",
+      "file": "assets/audio/raw/g63/engine_low_take3.mp3",
+      "take": 3,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "loudness range (dB)",
+          "value": 16.1,
+          "limit": 8
+        },
+        {
+          "check": "clipping",
+          "value": 10,
+          "limit": 0
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 1.0879024267196655,
+        "peakDb": 0.7317989102385007,
+        "clippedSamples": 10,
+        "rampDb": 0.13648984294814426,
+        "rangeDb": 16.10258851103772,
+        "dropoutDb": 10.159551923869433,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1089.4878443057462,
+        "mfcc": [
+          -17.64826511952571,
+          70.3126831863981,
+          -11.105429753204419,
+          35.05975838825142,
+          -18.720574723642326,
+          24.148112168116878,
+          -12.394509534715555,
+          16.521114312399327,
+          -10.255416903921112,
+          12.103023019926274,
+          -2.4116446578133055,
+          7.958651264313612,
+          1.6397913139203604
+        ],
+        "pitch": {
+          "referenceHz": 32.615320712756755,
+          "driftCents": 51.01679584305067,
+          "maxStepCents": 51.01679584305067,
+          "slopeCentsPerSec": -6.356966058920706,
+          "frames": 12
+        },
+        "seam": {
+          "levelJumpDb": 0.6930715863650505,
+          "spectralDiffDb": 4.466423015162504,
+          "jumpRatio": 1.8548155634976429,
+          "segmentSamples": 4096,
+          "score": 7.014310165025197
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_low",
+      "file": "assets/audio/raw/g63/engine_low_take4.mp3",
+      "take": 4,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 1834.55,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1829.89,
+          "limit": 60
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 22.26,
+          "limit": 8
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.9749796390533447,
+        "peakDb": -0.22008907554057236,
+        "clippedSamples": 0,
+        "rampDb": 1.033196311876555,
+        "rangeDb": 22.257223943987327,
+        "dropoutDb": 8.941647125672944,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1481.406607450593,
+        "mfcc": [
+          5.574851371037997,
+          68.70739245619517,
+          -13.14660278210644,
+          33.549373968131405,
+          -17.887771634098637,
+          24.648629095083365,
+          -13.391186775304396,
+          15.448819189992525,
+          -10.271830671961427,
+          10.963103760447765,
+          -4.143735010598808,
+          7.237466642122802,
+          1.141748943898155
+        ],
+        "pitch": {
+          "referenceHz": 41.77371584447617,
+          "driftCents": 1834.5489631981088,
+          "maxStepCents": 1829.8878271743263,
+          "slopeCentsPerSec": 95.22672422945472,
+          "frames": 11
+        },
+        "seam": {
+          "levelJumpDb": 0.030904949842234686,
+          "spectralDiffDb": 3.1802568326732827,
+          "jumpRatio": 0.17362106340351516,
+          "segmentSamples": 4096,
+          "score": 3.3847828459190326
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_mid",
+      "file": "assets/audio/raw/g63/engine_mid_take1.mp3",
+      "take": 1,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 1632.5,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1524.91,
+          "limit": 60
+        },
+        {
+          "check": "loudness ramp (dB)",
+          "value": 8.95,
+          "limit": 3
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 12.7,
+          "limit": 8
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.9383999109268188,
+        "peakDb": -0.5522408423083144,
+        "clippedSamples": 0,
+        "rampDb": 8.94878978230868,
+        "rangeDb": 12.699944618642478,
+        "dropoutDb": 6.492355451862991,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1475.4055153831239,
+        "mfcc": [
+          17.66816184176551,
+          62.88970362003647,
+          -11.024693991403124,
+          33.88788107753632,
+          -16.003972537907146,
+          24.365122086474877,
+          -13.303746222569298,
+          17.35233988798124,
+          -11.869714853733113,
+          13.905042784211807,
+          -4.736459934650736,
+          8.793739465988622,
+          0.3683294438397672
+        ],
+        "pitch": {
+          "referenceHz": 119.74945267705793,
+          "driftCents": 1632.5043357661402,
+          "maxStepCents": 1524.9147050561446,
+          "slopeCentsPerSec": 154.42366612297107,
+          "frames": 13
+        },
+        "seam": {
+          "levelJumpDb": 2.3202771298337836,
+          "spectralDiffDb": 4.834862535796329,
+          "jumpRatio": 1.0873489865669759,
+          "segmentSamples": 4096,
+          "score": 8.242488652197089
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_mid",
+      "file": "assets/audio/raw/g63/engine_mid_take2.mp3",
+      "take": 2,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 1414.92,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1375.9,
+          "limit": 60
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 17.66,
+          "limit": 8
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.9038249254226685,
+        "peakDb": -0.8783137198287392,
+        "clippedSamples": 0,
+        "rampDb": 0.1789214624084039,
+        "rangeDb": 17.658093005793596,
+        "dropoutDb": 8.756904072474867,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1101.6414667695603,
+        "mfcc": [
+          -11.25630388003552,
+          72.55157843086464,
+          -15.14450360478203,
+          35.91018254041522,
+          -18.63661036870569,
+          26.57639641329776,
+          -12.445088169372218,
+          17.071012370171772,
+          -9.695922808272035,
+          11.07966488367938,
+          -1.538444977390081,
+          5.816182356004568,
+          2.145529506366062
+        ],
+        "pitch": {
+          "referenceHz": 42.41331148663459,
+          "driftCents": 1414.919228630111,
+          "maxStepCents": 1375.9046786452814,
+          "slopeCentsPerSec": 38.5343309084662,
+          "frames": 18
+        },
+        "seam": {
+          "levelJumpDb": 2.036071854638106,
+          "spectralDiffDb": 3.130990866578298,
+          "jumpRatio": 0.8725017962881428,
+          "segmentSamples": 4096,
+          "score": 6.039564517504546
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_mid",
+      "file": "assets/audio/raw/g63/engine_mid_take3.mp3",
+      "take": 3,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 100.29,
+          "limit": 100
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.33034205436706543,
+        "peakDb": -9.620722694056147,
+        "clippedSamples": 0,
+        "rampDb": 0.6016653754174541,
+        "rangeDb": 2.9816845729220525,
+        "dropoutDb": 3.217342702850761,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 844.1829245427373,
+        "mfcc": [
+          -1.4393801219863434,
+          72.42183809097178,
+          -10.808860546441606,
+          36.00416622462033,
+          -16.20177473851555,
+          24.829232565656458,
+          -9.66886855061154,
+          15.549125906503416,
+          -8.306202422736908,
+          10.736438149073853,
+          0.03185456405968506,
+          6.579980315335391,
+          5.293845043613559
+        ],
+        "pitch": {
+          "referenceHz": 41.34834835264341,
+          "driftCents": 100.28650914588437,
+          "maxStepCents": 31.63974521721206,
+          "slopeCentsPerSec": -0.9100007222926322,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 0.5217002902889831,
+          "spectralDiffDb": 5.346872961491234,
+          "jumpRatio": 8.787536196863858,
+          "segmentSamples": 4096,
+          "score": 14.656109448644074
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_mid",
+      "file": "assets/audio/raw/g63/engine_mid_take4.mp3",
+      "take": 4,
+      "kind": "engine",
+      "passesChecks": true,
+      "failures": [],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.8619521856307983,
+        "peakDb": -1.29033649538995,
+        "clippedSamples": 0,
+        "rampDb": 0.041442022317223604,
+        "rangeDb": 1.6746038365897,
+        "dropoutDb": 1.3058938944684897,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1645.0493897190913,
+        "mfcc": [
+          118.64934626140393,
+          65.01978244696228,
+          -9.250482197622627,
+          28.085089949463693,
+          -17.117208293467964,
+          17.83272376330447,
+          -11.312116800602043,
+          14.747163402472768,
+          -10.567545635848203,
+          13.668785816504618,
+          -7.797053245713387,
+          11.76227307739224,
+          -5.207087573691277
+        ],
+        "pitch": {
+          "referenceHz": 47.91886169338469,
+          "driftCents": 19.182544780250023,
+          "maxStepCents": 9.169963731015196,
+          "slopeCentsPerSec": -1.0188828562722587,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 0.4353736891086033,
+          "spectralDiffDb": 3.2038781889948695,
+          "jumpRatio": 1.2971137680871103,
+          "segmentSamples": 4096,
+          "score": 4.936365646190583
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_high",
+      "file": "assets/audio/raw/g63/engine_high_take1.mp3",
+      "take": 1,
+      "kind": "engine",
+      "passesChecks": true,
+      "failures": [],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.7993769645690918,
+        "peakDb": -1.9449674168457645,
+        "clippedSamples": 0,
+        "rampDb": 0.03959772998938327,
+        "rangeDb": 1.2661875983233948,
+        "dropoutDb": 1.04566637267183,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1474.16653188518,
+        "mfcc": [
+          100.91124707882354,
+          64.87900479613391,
+          -5.8069041426350925,
+          30.27954176945603,
+          -16.308650543893812,
+          19.000013687403836,
+          -10.721274117771824,
+          13.984185696256993,
+          -11.385099140264767,
+          11.709065052481476,
+          -7.1933796760636675,
+          10.88044605514414,
+          -5.260753472805733
+        ],
+        "pitch": {
+          "referenceHz": 131.1045422435451,
+          "driftCents": 25.4069588328238,
+          "maxStepCents": 12.3227399356711,
+          "slopeCentsPerSec": -0.2744461603885441,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 0.8182703616368041,
+          "spectralDiffDb": 2.875510983213683,
+          "jumpRatio": 0.42883839403854845,
+          "segmentSamples": 4096,
+          "score": 4.1226197388890355
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_high",
+      "file": "assets/audio/raw/g63/engine_high_take2.mp3",
+      "take": 2,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 744.67,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 723.55,
+          "limit": 60
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.18613344430923462,
+        "peakDb": -14.603511723368934,
+        "clippedSamples": 0,
+        "rampDb": 0.7509827488086387,
+        "rangeDb": 2.499789419782818,
+        "dropoutDb": 3.4170585949083154,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 973.6054069834463,
+        "mfcc": [
+          -19.486039012094707,
+          76.75644991087606,
+          -12.760812465154526,
+          38.26410924323681,
+          -18.140710219525968,
+          25.805975453147017,
+          -10.829922434527322,
+          15.91797670486454,
+          -9.408808891642458,
+          10.373777627144833,
+          0.4466173198689971,
+          4.490385173453183,
+          4.495987631597242
+        ],
+        "pitch": {
+          "referenceHz": 28.367126477006984,
+          "driftCents": 729.2231795016248,
+          "maxStepCents": 723.5549766066832,
+          "slopeCentsPerSec": -93.08430455793443,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 1.8833433220245297,
+          "spectralDiffDb": 2.802196309585673,
+          "jumpRatio": 0.5255576714734985,
+          "segmentSamples": 4096,
+          "score": 5.211097303083701
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_high",
+      "file": "assets/audio/raw/g63/engine_high_take3.mp3",
+      "take": 3,
+      "kind": "engine",
+      "passesChecks": false,
+      "failures": [
+        {
+          "check": "pitch drift (cents)",
+          "value": 1557.72,
+          "limit": 100
+        },
+        {
+          "check": "pitch step (cents)",
+          "value": 1488.32,
+          "limit": 60
+        },
+        {
+          "check": "loudness range (dB)",
+          "value": 19.66,
+          "limit": 8
+        },
+        {
+          "check": "dropout (dB)",
+          "value": 13.2,
+          "limit": 12
+        },
+        {
+          "check": "clipping",
+          "value": 6,
+          "limit": 0
+        }
+      ],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 1.1116094589233398,
+        "peakDb": 0.9190446725271206,
+        "clippedSamples": 6,
+        "rampDb": 0.6474114807175972,
+        "rangeDb": 19.660744046398886,
+        "dropoutDb": 13.198108686774795,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1525.2107192196486,
+        "mfcc": [
+          1.5425376146113587,
+          63.12833962848781,
+          -14.358488204340548,
+          35.65674778834409,
+          -17.72028007311526,
+          25.60541792543998,
+          -11.874330909547423,
+          17.20710834467784,
+          -11.102080993359042,
+          11.101335822553317,
+          -2.8541569520518655,
+          6.967327120630455,
+          0.8927516977987278
+        ],
+        "pitch": {
+          "referenceHz": 45.76739059006971,
+          "driftCents": 1557.7162209817834,
+          "maxStepCents": 1488.3179478809109,
+          "slopeCentsPerSec": 20.653449813022167,
+          "frames": 13
+        },
+        "seam": {
+          "levelJumpDb": 0.8228314150654796,
+          "spectralDiffDb": 2.524590863505012,
+          "jumpRatio": 2.7880768955915087,
+          "segmentSamples": 4096,
+          "score": 6.135499174162
+        }
+      }
+    },
+    {
+      "clip": "g63/engine_high",
+      "file": "assets/audio/raw/g63/engine_high_take4.mp3",
+      "take": 4,
+      "kind": "engine",
+      "passesChecks": true,
+      "failures": [],
+      "metrics": {
+        "kind": "engine",
+        "durationSec": 8,
+        "peak": 0.6941404342651367,
+        "peakDb": -3.171053136813795,
+        "clippedSamples": 0,
+        "rampDb": 0.02443354811400411,
+        "rangeDb": 1.868347398915283,
+        "dropoutDb": 1.5691990074960298,
+        "activeFrames": 318,
+        "leadingSilenceSec": 0,
+        "trailingSilenceSec": 0,
+        "centroidHz": 1919.3200409423157,
+        "mfcc": [
+          116.4169341602848,
+          60.622578034781135,
+          -12.475604134020342,
+          26.869339145575452,
+          -17.516190518654675,
+          17.581730236066797,
+          -11.152023644485416,
+          14.861723011964878,
+          -12.060979078727936,
+          14.11623741791928,
+          -6.536234205736297,
+          13.835636526463167,
+          -3.4273647097516715
+        ],
+        "pitch": {
+          "referenceHz": 47.69709085520857,
+          "driftCents": 47.22591749676761,
+          "maxStepCents": 26.20301606719922,
+          "slopeCentsPerSec": -5.923743447754748,
+          "frames": 20
+        },
+        "seam": {
+          "levelJumpDb": 0.12156094307035303,
+          "spectralDiffDb": 2.4158379353419477,
+          "jumpRatio": 2.0696096863009257,
+          "segmentSamples": 4096,
+          "score": 4.607008564713226
+        }
+      }
+    }
+  ]
+}
