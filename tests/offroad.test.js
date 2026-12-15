@@ -28,6 +28,18 @@ test('surface names come from the collision node names', () => {
   assert.equal(surfaceOf('mystery/Object_1'), null);
 });
 
+test('every barrier mesh is a solid wall collider with no distance cutoff', async () => {
+  const manifest = JSON.parse(await readFile('tools/config/collisionManifest.json', 'utf8'));
+  const wallNodes = new Set(triangles.filter((t) => t.group === COLLISION_GROUP.WALL).map((t) => t.node));
+  for (const node of ['Object_4', 'Object_5', 'Object_6', 'Object_7', 'Object_69']) {
+    const entry = manifest.meshes.find((item) => item.node === node);
+    assert.equal(entry.role, 'collision', node);
+    assert.equal(entry.group, COLLISION_GROUP.WALL, node);
+    assert.equal(entry.nearRoadMetres, undefined, node);
+    assert.ok(wallNodes.has(`wall/${node}`), `missing wall collider ${node}`);
+  }
+});
+
 test('grip table holds the placeholder ratios against asphalt', () => {
   assert.deepEqual(GRIP, { asphalt: 1, kerb: 0.9, grass: 0.5, gravel: 0.35 });
 });

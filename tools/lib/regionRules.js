@@ -1,3 +1,4 @@
+import { COLLISION_GROUP } from '../../src/track/collisionGroups.js';
 import { REGION_ACTION, REGION_TYPE } from './collisionManifest.js';
 import { findPieces, pieceNearest, triangleCentre } from './meshPieces.js';
 
@@ -45,7 +46,9 @@ export function assignGroups(triangles, entry, regions) {
       if (region.action === REGION_ACTION.EXCLUDE) {
         groups[index] = null;
         removedByRegion[region.id] = (removedByRegion[region.id] ?? 0) + 1;
-      } else if (region.action === REGION_ACTION.GROUP) {
+      } else if (region.action === REGION_ACTION.GROUP && entry.group === COLLISION_GROUP.ROAD) {
+        // Group regions carve drivable pieces (for example the pit lane). Walls and terrain
+        // inside the same polygon must keep their own group.
         groups[index] = region.group;
       }
     }

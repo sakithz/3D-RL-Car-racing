@@ -3,6 +3,7 @@ import test from 'node:test';
 import { DRIVABLE_GROUPS } from '../src/track/collisionGroups.js';
 import { createPlanIndex } from '../tools/lib/planIndex.js';
 import { applyNearRoadRule } from '../tools/lib/nearRoad.js';
+import { assignGroups } from '../tools/lib/regionRules.js';
 import { bridgeSeams } from '../tools/lib/seamBridge.js';
 
 /** A flat square of road from x0 to x1 and z 0 to 10, at height y, as two triangles. */
@@ -30,6 +31,22 @@ test('planIndex distance is zero inside a triangle and the plan gap outside', ()
   assert.equal(index.distanceTo(5, 5, 20), 0);
   assert.ok(Math.abs(index.distanceTo(13, 5, 20) - 3) < 1e-9);
   assert.equal(index.distanceTo(40, 5, 20), Infinity);
+});
+
+test('a polygon group region only regroups road meshes, not walls inside the same polygon', () => {
+  const regions = [
+    {
+      id: 'pit-lane',
+      action: 'group',
+      group: 'pit-lane',
+      type: 'polygon',
+      polygon: [[-1, -1], [11, -1], [11, 11], [-1, 11]],
+    },
+  ];
+  const road = assignGroups(square(0, 10), { material: 'road', group: 'road' }, regions);
+  assert.deepEqual(road.groups, ['pit-lane', 'pit-lane']);
+  const wall = assignGroups(square(0, 10), { material: 'wall', group: 'wall' }, regions);
+  assert.deepEqual(wall.groups, ['wall', 'wall']);
 });
 
 test('near-road rule keeps walls within the limit and drops the rest', () => {

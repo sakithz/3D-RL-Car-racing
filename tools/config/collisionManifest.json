@@ -5,28 +5,30 @@
     {
       "node": "Object_4",
       "material": "Meshespinewallfbxpinewall1111Mtl",
-      "role": "visual",
-      "reason": "Tall tree-line sheets around the terrain edge; backdrop only (decided)."
+      "role": "collision",
+      "group": "wall",
+      "reason": "Tree-line boundary around the terrain edge. Solid wall so the car cannot drive out of the map through it."
     },
     {
       "node": "Object_5",
       "material": "Meshessegwidefbxsegwide30071Mtl",
-      "role": "visual",
-      "reason": "Wide wall segments, mostly tall or far from the road. Visual in v0, v1 needs a decision."
+      "role": "collision",
+      "group": "wall",
+      "reason": "Wide wall segments. Solid boundary so the car cannot pass through visual barriers."
     },
     {
       "node": "Object_6",
       "material": "Meshessegwidefbxsegwide10011Mtl",
-      "role": "visual",
-      "reason": "Wide wall segments, mostly tall or far from the road. Visual in v0, v1 needs a decision."
+      "role": "collision",
+      "group": "wall",
+      "reason": "Wide wall segments. Solid boundary so the car cannot pass through visual barriers."
     },
     {
       "node": "Object_7",
       "material": "Meshesgrdrlfbxgrdrla20011Mtl",
       "role": "collision",
-      "reason": "Guardrail. Collision only within 10 m of the road (centroid distance, measured on the built road). Further-out guardrail stays visual.",
       "group": "wall",
-      "nearRoadMetres": 10
+      "reason": "Guardrail. All guardrail is solid wall, including sections further than 10 m from the road, so every visible barrier blocks the car."
     },
     {
       "node": "Object_8",
@@ -451,8 +453,9 @@
     {
       "node": "Object_69",
       "material": "Meshestwallfbxtwalla1Mtl",
-      "role": "visual",
-      "reason": "Tyre walls, only about half within 17 m of the road. Visual in v0, v1 needs a distance rule."
+      "role": "collision",
+      "group": "wall",
+      "reason": "Tyre walls. Solid boundary so the car cannot pass through them."
     }
   ],
   "regions": [

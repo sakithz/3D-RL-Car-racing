@@ -6,7 +6,7 @@
 export const COLLISION_GROUP = Object.freeze({
   ROAD: 'road',
   PIT_LANE: 'pit-lane',
-  /** Guardrail within a few metres of the road. Solid, but not a driving surface. */
+  /** Boundary walls (guardrail, wide walls, tyre walls, tree line). Solid, not a driving surface. */
   WALL: 'wall',
   /** Grass, gravel, run-off and kerb beside or on the road. The car can drive on it, with less grip. */
   OFFROAD: 'offroad',

@@ -8,19 +8,20 @@
 | --- | --- | --- |
 | `road` | 3,559 | Driving surface: the base road and the overlay and junction pieces, plus the seam skirts described below. |
 | `pit-lane` | 406 | The pit lane with its entry arc and pit boxes. Kept as its own group, so it can be checked and treated separately. |
-| `wall` | 7,912 | Guardrail (`grdrl`) within 10 m of the drivable road. Solid for the car, not road. |
+| `wall` | 16,029 | All boundary walls: guardrail (`grdrl`), wide walls (`segwide`), tyre walls (`twall`) and tree line (`pinewall`). Solid for the car, not road. |
 
-Total: 11,877 triangles. The v0 file had 3,773.
+Total: 31,617 triangles. The v0 file had 3,773.
 
 ### Walls
 
-The rule, from the decision on Task D:
+Every barrier mesh is collision, with no near-road cutoff:
 
-- `grdrl` (guardrail) is collision when its triangle centre is within **10 m** of the drivable road (road or pit lane, plan distance). Otherwise it stays visual.
-- `twall` (tall wall) and `segwide` (wide segments) stay visual.
-- `pinewall` (tree line) stays visual.
+- `grdrl` (guardrail): 9,097 triangles kept, including sections more than 10 m from the road from the earlier rule.
+- `twall` (tyre walls): 5,778 triangles kept.
+- `segwide` (wide wall segments): 333 triangles kept (`Object_5` 270, `Object_6` 63).
+- `pinewall` (tree line): 821 triangles kept as the outer map boundary.
 
-Counts, from the build: `grdrl` has 9,140 triangles. 7,912 are kept (the first measurement, on the road before the spur cut, gave 7,820; the difference is the pit lane, which now counts as road). 1,228 stay visual. `twall` (5,852) and `segwide` (372) remain visual.
+Region exclusions still remove wall triangles inside cut regions. The old 10 m guardrail rule and visual-only walls were removed so the car cannot pass through a visible barrier or drive out of the map. Polygon `group` regions (the pit lane) only regroup road meshes; they must not turn wall triangles into drivable surface.
 
 ## What is excluded, and why
 
@@ -87,7 +88,7 @@ These are not fixed. They need a decision.
 
 ## Changes to the physics code
 
-- `addSpa` (in `src/physics/carSurfaces.js`) now creates colliders for `wall` as well as `road` and `pit-lane`. Walls are not added to the road set, so the ground ray ignores them.
+- `addSpa` (in `src/physics/carSurfaces.js`) creates colliders for every `wall` mesh as well as `road` and `pit-lane`. Walls are not added to the ground-surface map, so the ground ray ignores them. `buildCollisionDocument` / `regionRules.js` keep every barrier mesh in the `wall` group, including when it overlaps the pit-lane polygon.
 - Road trimeshes use `FIX_INTERNAL_EDGES`. Before it, the 80 m/s box caught on 3 of 12 seams. After it, 0 of 12.
 - The fast-box runs are chosen to stay at least 1.5 m clear of every guardrail. Two runs first failed against guardrails, not seams (the box hit a guardrail, which is correct). Those joins are skipped. The check on the surface itself is unchanged.
 
