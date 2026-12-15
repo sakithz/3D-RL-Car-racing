@@ -1,6 +1,9 @@
 import { Document } from '@gltf-transform/core';
+import { DRIVABLE_GROUPS } from '../../src/track/collisionGroups.js';
 import { ROLE } from './collisionManifest.js';
 import { createIndexedMesh } from './indexedMesh.js';
+import { applyNearRoadRule } from './nearRoad.js';
+import { bridgeSeams } from './seamBridge.js';
 import { assignGroups } from './regionRules.js';
 import { worldTriangles } from './worldTriangles.js';
 
@@ -11,34 +14,45 @@ const scalePoint = (point, scale) => [point[0] * scale, point[1] * scale, point[
  * One node per surface group of each collision mesh, named "<group>/<source node>".
  * No materials and no textures.
  *
+ * Passes: group each triangle by region rules (source units), scale to metres,
+ * then apply near-road rules and bridge the seams between drivable pieces.
+ *
  * @param {{ node: object, materialName: string }[]} trackMeshes meshes of the raw model
  * @param {object} manifest collision manifest
  * @param {number} metresPerSourceUnit scale from src/config.js
  */
 export function buildCollisionDocument(trackMeshes, manifest, metresPerSourceUnit) {
   const entryByMaterial = new Map(manifest.meshes.map((entry) => [entry.material, entry]));
-  const document = new Document();
-  const buffer = document.createBuffer();
-  const scene = document.createScene('track-collision');
-  const report = { triangles: {}, removedByRegion: {} };
+  const report = { triangles: {}, removedByRegion: {}, nearRoad: {}, seams: null };
 
+  const pieces = [];
   for (const { node, materialName } of trackMeshes) {
     const entry = entryByMaterial.get(materialName);
     if (entry.role !== ROLE.COLLISION) continue;
 
-    const triangles = worldTriangles(node);
-    const { groups, removedByRegion } = assignGroups(triangles, entry, manifest.regions);
+    const sourceTriangles = worldTriangles(node);
+    const { groups, removedByRegion } = assignGroups(sourceTriangles, entry, manifest.regions);
     for (const [id, count] of Object.entries(removedByRegion)) {
       report.removedByRegion[id] = (report.removedByRegion[id] ?? 0) + count;
     }
+    const triangles = sourceTriangles.map((triangle) => triangle.map((point) => scalePoint(point, metresPerSourceUnit)));
+    pieces.push({ name: node.getName(), node, entry, triangles, groups });
+  }
 
+  Object.assign(report.nearRoad, applyNearRoadRule(pieces, DRIVABLE_GROUPS));
+  report.seams = bridgeSeams(pieces, DRIVABLE_GROUPS);
+
+  const document = new Document();
+  const buffer = document.createBuffer();
+  const scene = document.createScene('track-collision');
+
+  for (const { node, groups, triangles } of pieces) {
     const meshByGroup = new Map();
     triangles.forEach((triangle, index) => {
       const group = groups[index];
       if (group === null) return;
       if (!meshByGroup.has(group)) meshByGroup.set(group, createIndexedMesh());
-      const [a, b, c] = triangle.map((point) => scalePoint(point, metresPerSourceUnit));
-      meshByGroup.get(group).addTriangle(a, b, c);
+      meshByGroup.get(group).addTriangle(...triangle);
     });
 
     for (const [group, indexedMesh] of meshByGroup) {
