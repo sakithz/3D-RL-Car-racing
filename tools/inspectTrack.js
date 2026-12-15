@@ -1,9 +1,9 @@
-import { ASSET_PATHS } from '../src/config.js';
+import { ASSET_PATHS, TRACK } from '../src/config.js';
 import { SURFACE } from '../src/track/surfaceTypes.js';
 import { KNOWN_UNITS, SPA_REFERENCE } from './lib/spaReference.js';
 import { estimateMetresPerUnit } from './lib/estimateMetresPerUnit.js';
 import { heading, formatVector, round } from './lib/formatReport.js';
-import { measureOrientation } from './lib/measureOrientation.js';
+import { extentsOf, measureOrientation } from './lib/measureOrientation.js';
 import { measureRoadScale } from './lib/measureRoadScale.js';
 import { resolveProjectPath } from './lib/projectPaths.js';
 import { readTrackDocument } from './lib/readTrackDocument.js';
@@ -66,12 +66,16 @@ const orientation = measureOrientation(roadTriangles);
 printOrientation(orientation);
 const heightRange = orientation.extents.max[1] - orientation.extents.min[1];
 const scale = measureRoadScale(roadTriangles);
+const modelExtents = extentsOf(meshes.flatMap(({ node }) => worldTriangles(node)));
+const modelSize = modelExtents.max.map((value, axis) => value - modelExtents.min[axis]);
 const metresPerUnit = estimateMetresPerUnit(scale, heightRange);
 printScale(scale, metresPerUnit);
 printUnclassified(groups);
 
 await writeMeasurements(resolveProjectPath(ASSET_PATHS.measurements), {
-  note: 'Measured from the raw model. Scale is NOT decided yet: the three estimates disagree.',
+  note: 'Measured from the raw model, in source units. The scale in decidedMetresPerSourceUnit was chosen from these numbers.',
+  decidedMetresPerSourceUnit: TRACK.metresPerSourceUnit,
+  modelSizeUnits: modelSize,
   upAxis: orientation.upAxis,
   meanRoadNormal: orientation.meanRoadNormal,
   sourceUnits: {
