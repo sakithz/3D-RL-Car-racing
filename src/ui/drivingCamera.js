@@ -1,6 +1,6 @@
 import { Euler, Quaternion, Vector3 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { createChaseCamera } from './chaseCamera.js';
+import { BUMPER_CAMERA, createChaseCamera } from './chaseCamera.js';
 
 // Eye offsets in metres above the axle midpoint, aligned with each model's steering wheel.
 const seats = {
@@ -28,8 +28,15 @@ export function setDriverPose(camera, car, look = { yaw: 0, pitch: 0 }) {
   camera.quaternion.multiply(new Quaternion().setFromEuler(new Euler(look.pitch, look.yaw, 0, 'YXZ')));
 }
 
+/** Heading of the car around the vertical axis, from its root quaternion. */
+function carYaw(view) {
+  const q = view.root.quaternion;
+  return Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
+}
+
 export function createDrivingCamera(camera, canvas, getCar) {
   const chase = createChaseCamera(camera);
+  const bumper = createChaseCamera(camera, BUMPER_CAMERA);
   const orbit = new OrbitControls(camera, canvas);
   orbit.enablePan = false;
   orbit.minDistance = 4;
@@ -40,6 +47,7 @@ export function createDrivingCamera(camera, canvas, getCar) {
   let previousYaw = 0;
   let inspecting = false;
   let cockpit = false;
+  let low = false;
   let snapNext = false;
   // Head turn inside the cockpit, changed by dragging with the mouse.
   const look = { yaw: 0, pitch: 0 };
@@ -64,6 +72,7 @@ export function createDrivingCamera(camera, canvas, getCar) {
   canvas.addEventListener('pointercancel', endDrag);
   function setCockpit(enabled) {
     cockpit = enabled;
+    low = false;
     document.body.classList.toggle('cockpit', enabled);
     document.body.classList.remove('cockpit-away');
     inspecting = false;
@@ -78,18 +87,36 @@ export function createDrivingCamera(camera, canvas, getCar) {
     snapNext = true;
   }
   button.addEventListener('click', () => setCockpit(!cockpit));
+  // Bumper view: a low chase camera. It leaves cockpit and orbit alone until toggled off.
+  function setLow(enabled) {
+    if (enabled && cockpit) setCockpit(false);
+    low = enabled;
+    inspecting = false;
+    orbit.enabled = !enabled;
+    snapNext = true;
+  }
   // Keep the chosen view after release. A simple click leaves chase active.
   orbit.addEventListener('change', () => {
     inspecting = true;
   });
   window.addEventListener('keydown', (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.code === 'KeyF') setCockpit(false);
+    if (event.code === 'KeyF') {
+      setLow(false);
+      setCockpit(false);
+    }
     if (event.code === 'KeyI') setCockpit(!cockpit);
+    if (event.code === 'KeyC') setLow(!low);
   });
   return function update(dt, snap = false) {
     const view = getCar();
     view.setCockpit(cockpit);
+    if (low && !cockpit) {
+      if (snapNext) bumper.snap({ position: view.root.position, yaw: carYaw(view) });
+      else bumper.update({ position: view.root.position, yaw: carYaw(view) }, dt);
+      snapNext = false;
+      return;
+    }
     if (cockpit) {
       setDriverPose(camera, view, look);
       // The meters are fixed to the screen, so only show them while the head faces the dash.
