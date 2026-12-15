@@ -363,7 +363,9 @@ body.cockpit.cockpit-away #hud-cluster {
 }
 
 /* Local playlist: bottom-left panel with the track list and play/pause controls. */
+/* Music is controlled from the keyboard (P, Tab, Shift+Tab); the panel is not shown. */
 #player {
+  display: none;
   position: fixed;
   left: 12px;
   bottom: 12px;
