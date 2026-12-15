@@ -99,14 +99,14 @@ test('tiny gamepad trigger noise does not start a parked car', () => {
 test('driver camera follows the seat and looks down the car forward axis', async () => {
   const { setDriverPose } = await import('../src/ui/drivingCamera.js');
   const camera = new PerspectiveCamera();
-  for (const id of ['g63', 'r34']) {
+  for (const id of ['g63', 'porsche']) {
     const root = new PerspectiveCamera();
     root.rotation.y = Math.PI / 2;
     root.position.set(10, 0.5, 20);
     setDriverPose(camera, { root, com: 0.5, id });
     assert.ok(camera.getWorldDirection(new Vector3()).x > 0.98);
     assert.ok(camera.position.y > 1 && camera.position.y < 1.8);
-    assert.equal(camera.position.z > 20, id === 'r34');
+    assert.equal(camera.position.z > 20, id === 'porsche');
   }
 });
 
@@ -135,7 +135,7 @@ test('cockpit look can turn all the way round and pitch up or down', async () =>
   const root = new PerspectiveCamera();
   root.rotation.y = Math.PI / 2;
   root.position.set(10, 0.5, 20);
-  const car = { root, com: 0.5, id: 'r34' };
+  const car = { root, com: 0.5, id: 'porsche' };
   setDriverPose(camera, car, { yaw: 0, pitch: 0 });
   const forward = camera.getWorldDirection(new Vector3());
   setDriverPose(camera, car, { yaw: Math.PI, pitch: 0 });
