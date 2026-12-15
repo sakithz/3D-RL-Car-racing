@@ -1,4 +1,4 @@
-import { ASSET_PATHS } from './config.js';
+import { ASSET_PATHS, TRACK } from './config.js';
 import { createDebugSurfaceView } from './track/debugSurfaceView.js';
 import { logTrackFacts } from './track/describeLoadedTrack.js';
 import { loadTrackModel } from './track/loadTrackModel.js';
@@ -17,14 +17,13 @@ async function start() {
   const viewer = createTrackViewer(document.getElementById('viewer'));
   const status = document.getElementById('status');
 
-  // Step 3 shows the raw model. Step 4 switches this to the processed track.
-  const [track, measurements] = await Promise.all([
-    loadTrackModel(assetUrl(ASSET_PATHS.rawTrack)),
-    fetchMeasurements(),
-  ]);
+  // The processed track is in metres. "?raw" loads the untouched source model instead, for comparison.
+  const showRaw = new URLSearchParams(window.location.search).has('raw');
+  const trackPath = showRaw ? ASSET_PATHS.rawTrack : ASSET_PATHS.processedTrack;
+  const [track, measurements] = await Promise.all([loadTrackModel(assetUrl(trackPath)), fetchMeasurements()]);
   viewer.scene.add(track);
   viewer.frame(track);
-  logTrackFacts(track, measurements);
+  logTrackFacts(track, measurements, showRaw ? TRACK.metresPerSourceUnit : 1);
 
   const debugView = createDebugSurfaceView(track);
   bindDebugToggle(document.getElementById('debug-toggle'), (enabled) => debugView.setEnabled(enabled));
