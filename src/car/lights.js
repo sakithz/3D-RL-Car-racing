@@ -13,9 +13,9 @@ const COLOURS = Object.freeze({
 });
 
 const HEADLIGHT_POSITIONS = Object.freeze({
-  r34: [
-    [0.574, 0.184, 2.03],
-    [-0.574, 0.184, 2.03],
+  porsche: [
+    [0.72, 0.15, 2.05],
+    [-0.72, 0.15, 2.05],
   ],
   g63: [
     [0.655, 0.345, 2.102],
@@ -26,8 +26,6 @@ const HEADLIGHT_POSITIONS = Object.freeze({
 // Lamp meshes already modelled into each car, so the lights use the real lens
 // shapes instead of boxes or discs sitting on the body.
 const LAMP_PARTS = Object.freeze({
-  // Front amber side lamps on the R34 are hidden: the car has no sidelights.
-  r34: { headlights: 'Object_51', brake: 'Object_36', sidelights: 'Object_38' },
   g63: { headlights: 'Object_345', brake: 'Object_335' },
 });
 
@@ -138,21 +136,7 @@ export function createCarLights(id, spec, com, root, model) {
   const headlights = names.headlights ? find(names.headlights) : null;
   if (names.sidelights) find(names.sidelights).visible = false;
 
-  if (id === 'r34') {
-    const stock = brake.material;
-    brakeMaterial = lampMaterial(stock);
-    setLamp(brakeMaterial, COLOURS.brakeOff, COLOURS.brakeOffGlow, 0.45);
-    const [innerLeft, innerRight] = sideMaterials(stock);
-    rearLamps.push(innerLeft, innerRight);
-    setMaterialGroups(brake, (p) => {
-      if (Math.abs(p.x) < 0.55) return p.x < 0 ? 1 : 2;
-      return 0;
-    }, [brakeMaterial, innerLeft, innerRight]);
-
-    const head = lampMaterial(headlights.material);
-    setLamp(head, COLOURS.headlight, COLOURS.headlightGlow, 1.6);
-    setMaterialGroups(headlights, (p) => (p.z > 0.5 ? 0 : 1), [head, lampMaterial(headlights.material)]);
-  } else if (id === 'g63') {
+  if (id === 'g63') {
     const [left, right] = sideMaterials(brake.material);
     rearLamps.push(left, right);
     setMaterialGroups(brake, (p) => (p.x < 0 ? 0 : 1), [left, right]);
