@@ -1,5 +1,14 @@
-import { Group, Mesh, Quaternion, Vector3 } from 'three';
+import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+// Interior steering-wheel meshes per car. The wheel spins in its own plane, whose normal is the car's
+// Z axis. A positive turn of the front wheels (steering left) turns the rim the same way.
+const STEERING_WHEEL = {
+  r34: ['Object_122', 'Object_123'],
+  g63: ['Object_455'],
+};
+const STEERING_RATIO = 1;
+const STEERING_AXIS = new Vector3(0, 0, -1);
 
 export async function loadCarScene(id) {
   const url = new URL(`../../assets/cars/${id}.glb`, import.meta.url);
@@ -47,6 +56,18 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
     }
     return pivot;
   });
+  // Steering wheel: a pivot at the centre of its meshes, so it can spin in place.
+  let steeringWheel = null;
+  const steeringParts = (STEERING_WHEEL[id] ?? []).map((name) => model.getObjectByName(name)).filter(Boolean);
+  if (steeringParts.length) {
+    root.updateMatrixWorld(true);
+    const bounds = new Box3();
+    for (const part of steeringParts) bounds.expandByObject(part);
+    steeringWheel = new Group();
+    steeringWheel.position.copy(bounds.getCenter(new Vector3()));
+    root.add(steeringWheel);
+    for (const part of steeringParts) steeringWheel.attach(part);
+  }
   // Interpolate from the last fixed step, never from the previous rendered frame.
   const previousPosition = new Vector3();
   const previousRotation = new Quaternion();
@@ -71,9 +92,13 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
         previous.y + alpha * (controller.wheelSteering(i) - previous.y), 0, 'YXZ',
       );
     });
+    if (steeringWheel) {
+      const steer = previousWheels[0].y + alpha * (controller.wheelSteering(0) - previousWheels[0].y);
+      steeringWheel.quaternion.setFromAxisAngle(STEERING_AXIS, STEERING_RATIO * steer);
+    }
   }
   function setCockpit(enabled) {
     for (const panel of glass) panel.visible = !enabled;
   }
-  return { id, com, root, wheels, capture, sync, setCockpit };
+  return { id, com, root, wheels, steeringWheel, capture, sync, setCockpit };
 }
