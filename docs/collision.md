@@ -91,6 +91,21 @@ These are not fixed. They need a decision.
 - Road trimeshes use `FIX_INTERNAL_EDGES`. Before it, the 80 m/s box caught on 3 of 12 seams. After it, 0 of 12.
 - The fast-box runs are chosen to stay at least 1.5 m clear of every guardrail. Two runs first failed against guardrails, not seams (the box hit a guardrail, which is correct). Those joins are skipped. The check on the surface itself is unchanged.
 
+## Off-road ground
+
+**Status: held, not on main.** The collision file, the build naming, `carSurfaces.js` and `tests/offroad.test.js` wait for a decision (below). The helpers they use are on main.
+
+- **Groups.** Terrain and kerbs are group `offroad`, one surface per node: `offroad/grass/…`, `offroad/gravel/…`, `offroad/kerb/…`. Grass is the hill and grass meshes. Gravel is the gravel terrain and the run-off strips (`gbrmgbrmbx`, assumed to be gravel, to check). Kerb is the rumble strips. Road and pit lane are `asphalt`; walls are `wall`.
+- **Size.** Limited to 15 m (plan distance from the drivable road) by the existing near-road rule. Kept 9,928 of 11,652 source triangles. No simplification: a decimator would need a new dependency, which was not added. The biggest piece, `Object_21` (grass), keeps 4,887 of 4,936.
+- **Triangles and size.** Before: 11,885 collision triangles, file 263,020 bytes. After: 21,813, file 509,196 bytes. Road 3,567, pit lane 406 and walls 7,912 are unchanged. Off-road: grass 6,679, gravel 1,522, kerb 1,727. The visual `track.glb` is unchanged.
+- **Surface lookup.** `addSpa` returns `groundSurfaces`, a map from collider handle to surface. It is the same mechanism the ground ray already used (the `roads` set), now holding every ground surface. The spawn ray accepts asphalt only.
+- **Grip.** `GRIP` in `src/config.js`: asphalt 1, kerb 0.9, grass 0.5, gravel 0.35. Placeholders for the car owner. The car code only reads the table.
+- **Catch-all.** An invisible cuboid under the whole track, reaching 50 m beyond its bounding box, with its top 5 m below the lowest collision vertex.
+- **Respawn rule.** `src/track/respawnRule.js`: `isLost` (below the catch-all, no ground under the car, or more than 15 m from the road), and `respawnIfLost(tracker, car)`, which calls the tracker's own `resetToLastCheckpoint()`. The limits are in `SAFETY`; a test checks that the off-road limit in the manifest matches.
+- **Tests.** `tests/offroad.test.js` (11 tests): surface names, grip table, manifest limit, respawn rule, at least 20 off-road drops (24, grass and gravel), balls and boxes on all 24 do not fall through (24/24 each), six flat 60 m/s grass runs (all pass, clearance 13 to 15 cm, slowest 49.8 m/s), and a ball on road, kerb and grass reports the right surface.
+
+**Blocked: the existing recovery check.** `src/physics/drivingPhysics.js` resets the car only when there is no fixed collider within 3 m below it. Grass is now ground, so a car that steers onto the hill stays on it. The test `Spa hill hold, moving car switch and off-road recovery` then fails. The catch-all also counts as ground for that check, so a car that falls through a low spot would be treated as on the ground. The fix belongs to the car owner: replace the check with `isLost` (using the `groundSurfaces` map), and update that test's scenario. Not done here, because those files are the car owner's.
+
 ## Remaining gap list
 
 Unique runs from the final build, merged across both directions. The 6 rows outside the pit box are marked with a `*`. Everything else is pit area, out of scope.
