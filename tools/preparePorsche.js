@@ -84,13 +84,13 @@ const pieces = wheelNodes.map((node) => {
   const { min, max } = getBounds(node);
   return { node, centre: min.map((v, i) => (v + max[i]) / 2) };
 });
-// Headlights sit at the front. Their mean x tells which end is the nose.
+// The light meshes in this model are the rear lamps, so the nose is the opposite end to their mean x.
 const lightXs = root
   .listNodes()
   .filter((n) => n.getMesh() && /light/i.test(n.getName()))
   .map((n) => getBounds(n))
   .map((b) => (b.min[0] + b.max[0]) / 2);
-const frontSign = Math.sign(lightXs.reduce((a, b) => a + b, 0) / lightXs.length) || 1;
+const frontSign = -(Math.sign(lightXs.reduce((a, b) => a + b, 0) / lightXs.length) || 1);
 
 // The length runs along source x (the lights mark the nose), the track along source z.
 const corners = { FL: [], FR: [], RL: [], RR: [] };
