@@ -5,11 +5,11 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /**
  * Exhaust backfire flames for each car. Sizes are diameters in metres, lives
- * are seconds. The R34 spits a tighter, blue-cored turbo flame from its twin
+ * are seconds. The Porsche spits a tighter, blue-cored flame from its twin
  * rear tips; the G63 throws a bigger, warmer burst from its side exits.
  */
 export const FLAME_PROFILES = Object.freeze({
-  r34: Object.freeze({
+  porsche: Object.freeze({
     color: Object.freeze([1.0, 0.42, 0.1]),
     coreColor: Object.freeze([0.6, 0.8, 1.0]),
     endColor: Object.freeze([0.8, 0.12, 0.02]),
@@ -30,7 +30,7 @@ export const FLAME_PROFILES = Object.freeze({
     liftRpm: 3600,
     shiftRpm: 4200,
     shiftThrottle: 0.55,
-    ports: EXHAUST_PORTS.r34,
+    ports: EXHAUST_PORTS.porsche,
   }),
   g63: Object.freeze({
     color: Object.freeze([1.0, 0.5, 0.12]),
@@ -58,7 +58,7 @@ export const FLAME_PROFILES = Object.freeze({
 });
 
 export function flameProfileFor(id) {
-  return FLAME_PROFILES[id] ?? FLAME_PROFILES.r34;
+  return FLAME_PROFILES[id] ?? FLAME_PROFILES.porsche;
 }
 
 /**
