@@ -1,22 +1,33 @@
 import { BufferAttribute } from 'three';
 import R from '@dimforge/rapier3d-compat';
-import { TRACK } from '../config.js';
+import { SAFETY, TRACK } from '../config.js';
+import { ASPHALT, COLLISION_GROUP, surfaceOf } from '../track/collisionGroups.js';
+import { catchAllTop } from '../track/respawnRule.js';
 
 export function addPlane(world) {
   world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0));
   return { x: 0, y: 0, z: 0, yaw: 0 };
 }
 
+/**
+ * Adds one trimesh collider per collision node and an invisible catch-all ground below the lowest
+ * vertex, so a fast object that gets through any seam lands there and is reset, not lost.
+ *
+ * The returned spawn point comes with `groundSurfaces`: a Map from collider handle to surface name
+ * ("asphalt", "grass", "gravel", "kerb"). The car's ground probe reads it to find the surface under
+ * a hit. Walls are colliders but are not in the map.
+ */
 // Collision vertices are already in metres. Only the spawn coordinates use source units.
 export function addSpa(world, track) {
   const scale = TRACK.metresPerSourceUnit;
   track.updateMatrixWorld(true);
-  const roads = new Set();
+  const groundSurfaces = new Map();
+  const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, minZ: Infinity, maxZ: -Infinity };
   track.traverse((mesh) => {
     if (!mesh.isMesh) return;
     const name = mesh.userData.name ?? mesh.name;
-    // Walls (guardrails) are solid for the car too; they are not roads, so they stay out of `roads`.
-    if (!name.startsWith('road') && !name.startsWith('pit-lane') && !name.startsWith('wall')) return;
+    const surface = surfaceOf(name);
+    if (surface === null) return;
     const geometry = mesh.geometry;
     const positions = new BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
     for (let i = 0; i < positions.count; i++)
@@ -27,6 +38,13 @@ export function addSpa(world, track) {
         geometry.attributes.position.getZ(i),
       );
     positions.applyMatrix4(mesh.matrixWorld);
+    for (let i = 0; i < positions.count; i++) {
+      bounds.minX = Math.min(bounds.minX, positions.getX(i));
+      bounds.maxX = Math.max(bounds.maxX, positions.getX(i));
+      bounds.minY = Math.min(bounds.minY, positions.getY(i));
+      bounds.minZ = Math.min(bounds.minZ, positions.getZ(i));
+      bounds.maxZ = Math.max(bounds.maxZ, positions.getZ(i));
+    }
     const indices = geometry.index
       ? new Uint32Array(geometry.index.array)
       : Uint32Array.from({ length: positions.count }, (_, i) => i);
@@ -34,15 +52,28 @@ export function addSpa(world, track) {
     const collider = world.createCollider(
       R.ColliderDesc.trimesh(positions.array, indices, R.TriMeshFlags.FIX_INTERNAL_EDGES),
     );
-    if (name.startsWith('road')) roads.add(collider.handle);
+    if (surface !== COLLISION_GROUP.WALL) groundSurfaces.set(collider.handle, surface);
   });
+  addCatchAllGround(world, bounds);
   world.step();
   const x = 4024 * scale,
     z = 3370 * scale;
   const ray = new R.Ray({ x, y: 2000, z }, { x: 0, y: -1, z: 0 });
   const hit = world.castRay(ray, 4000, true, undefined, undefined, undefined, undefined, (collider) =>
-    roads.has(collider.handle),
+    groundSurfaces.get(collider.handle) === ASPHALT,
   );
   if (!hit) throw new Error('No road at Spa spawn');
-  return { x, y: 2000 - hit.timeOfImpact, z, yaw: Math.atan2(-0.322, 1) };
+  return { x, y: 2000 - hit.timeOfImpact, z, yaw: Math.atan2(-0.322, 1), groundSurfaces };
+}
+
+/** Invisible slab under the whole track, with its top SAFETY.catchAllDepthMetres below the lowest vertex. */
+function addCatchAllGround(world, { minX, maxX, minY, minZ, maxZ }) {
+  const margin = SAFETY.catchAllMarginMetres;
+  const halfX = (maxX - minX) / 2 + margin;
+  const halfZ = (maxZ - minZ) / 2 + margin;
+  const halfY = 0.5;
+  const top = catchAllTop(minY);
+  world.createCollider(
+    R.ColliderDesc.cuboid(halfX, halfY, halfZ).setTranslation((minX + maxX) / 2, top - halfY, (minZ + maxZ) / 2),
+  );
 }
