@@ -27,6 +27,8 @@ const burnoutDrive = {
 const HARDCORE = Object.freeze({
   grip: 0.9, steering: 0.85, transfer: 0.8, handbrakeN: 6000,
   weightLoss: 0.35, weightSpeedMs: 15, referenceMassKg: 1550, minSteeringRate: 0.3,
+  // How fast the wheel follows the driver (1/s): turning in, and returning to centre.
+  steerInRate: 14, steerReturnRate: 20,
 });
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
 const peakFriction = 1.25 * HARDCORE.grip;
@@ -143,7 +145,9 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const maxAngle = training ? 0.54 : Math.min(0.54, geometric + slipAllowance + alignment);
     const input = clamp(steering, -1, 1);
     const target = -input * (training ? 1 : 0.72 + 0.28 * input * input) * maxAngle;
-    const rate = training ? (target === 0 ? 9 : 6) : (target * angle < 0 ? 16 : 10);
+    const rate = training
+      ? (target === 0 ? 9 : 6)
+      : (target * angle < 0 ? HARDCORE.steerReturnRate : HARDCORE.steerInRate);
     const change = (target - angle) * (1 - Math.exp(-rate * dt));
     angle += clamp(change, -steeringRate * dt, steeringRate * dt);
     // Ackermann geometry: both front wheels turn around a common point on the rear axle.
