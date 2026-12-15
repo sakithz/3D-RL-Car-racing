@@ -36,10 +36,10 @@ export const CAR_GEARS = Object.freeze({
 /** Engine loops per car. referenceRpm is the RPM the loop is recorded at, from the analysis. */
 export const ENGINE_LOOPS = Object.freeze({
   r34: Object.freeze({
-    idle: Object.freeze({ clip: 'r34/engine_idle', referenceRpm: 2524 }),
-    low: Object.freeze({ clip: 'r34/engine_low', referenceRpm: 760 }),
-    mid: Object.freeze({ clip: 'r34/engine_mid', referenceRpm: 1344 }),
-    high: Object.freeze({ clip: 'r34/engine_high', referenceRpm: 837 }),
+    idle: Object.freeze({ clip: 'r34/engine_idle', referenceRpm: 445 }),
+    low: Object.freeze({ clip: 'r34/engine_low', referenceRpm: 489 }),
+    mid: Object.freeze({ clip: 'r34/engine_mid', referenceRpm: 636 }),
+    high: Object.freeze({ clip: 'r34/engine_high', referenceRpm: 1967 }),
   }),
   g63: Object.freeze({
     idle: Object.freeze({ clip: 'g63/engine_idle', referenceRpm: 445 }),
