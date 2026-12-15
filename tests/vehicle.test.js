@@ -38,7 +38,7 @@ function drive(world, car, steps, input) {
   }
   for (let i = 0; i < 4; i++) assert.ok(car.controller.wheelIsInContact(i), 'grounded wheel ' + i);
 }
-for (const id of ['r34', 'g63']) {
+for (const id of ['porsche', 'g63']) {
   test(id + ' matches measured geometry, accelerates, steers, stops and resets', async (t) => {
     const world = makeWorld(t);
     const car = createVehicle(world, id, addPlane(world));
@@ -96,7 +96,7 @@ function findPointBeyondRoadLimit(spawn, from) {
 test('Spa hill hold, moving car switch and off-road recovery', async (t) => {
   const world = makeWorld(t);
   const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
-  const session = createDrivingPhysics(world, 'r34', spawn);
+  const session = createDrivingPhysics(world, 'porsche', spawn);
   const idle = { throttle: 0 };
   const go = { throttle: 1 };
   const start = session.car.body.translation();
@@ -135,7 +135,7 @@ test('Spa hill hold, moving car switch and off-road recovery', async (t) => {
   assert.equal(session.car.body.linvel().z, 0);
 });
 
-for (const id of ['r34', 'g63']) {
+for (const id of ['porsche', 'g63']) {
   test(id + ' uses a tighter inside turn, front brake bias and speed-dependent drag', (t) => {
     const world = makeWorld(t);
     const car = createVehicle(world, id);
@@ -172,8 +172,8 @@ for (const id of ['r34', 'g63']) {
 test('parked vehicle swaps keep all four tyres visible and grounded after reset', async t => {
   const world = makeWorld(t);
   const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
-  const session = createDrivingPhysics(world, 'r34', spawn);
-  for (const id of ['g63', 'r34']) {
+  const session = createDrivingPhysics(world, 'porsche', spawn);
+  for (const id of ['g63', 'porsche']) {
     const car = session.changeCar(id);
     const view = bindCarModel(await geometryOnly('assets/cars/' + id + '.glb'), car);
     assert.ok(car.body.mass() > 0);
@@ -204,7 +204,7 @@ test('loose surfaces reduce acceleration and grip and increase coasting losses',
     const world = makeWorld(t);
     const spawn = addPlane(world);
     for (const handle of spawn.groundSurfaces.keys()) spawn.groundSurfaces.set(handle, surface);
-    const car = createVehicle(world, 'r34', spawn);
+    const car = createVehicle(world, 'porsche', spawn);
     drive(world, car, 60, {});
     assert.deepEqual(car.surfaces, Array(4).fill(surface));
     drive(world, car, 90, { throttle: 1 });
@@ -251,7 +251,7 @@ test('Spa grass transition and guardrail impact register with the real collision
   assert.ok(session.damage > 5);
 });
 
-for (const id of ['r34', 'g63']) {
+for (const id of ['porsche', 'g63']) {
   test(id + ' collision dents the front, survives rebinding and repairs the original mesh', async t => {
     const world = makeWorld(t);
     const spawn = addPlane(world);
@@ -295,7 +295,7 @@ for (const id of ['r34', 'g63']) {
   });
 }
 
-for (const id of ['r34', 'g63']) {
+for (const id of ['porsche', 'g63']) {
   test(id + ' can launch and keep accelerating at 100 km/h on loose ground', t => {
     for (const surface of ['grass', 'gravel']) {
       const world = makeWorld(t);
@@ -317,7 +317,7 @@ for (const id of ['r34', 'g63']) {
   });
 }
 
-for (const id of ['r34', 'g63']) {
+for (const id of ['porsche', 'g63']) {
   test(id + ' training coasts, accepts full steering at speed and stops on rollover', t => {
     const world = makeWorld(t);
     const sim = createDrivingPhysics(world, id, addPlane(world), { training: true });
@@ -345,7 +345,7 @@ for (const id of ['r34', 'g63']) {
 test('training on Spa ends off-map without teleporting to a checkpoint', async t => {
   const world = makeWorld(t);
   const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
-  const sim = createDrivingPhysics(world, 'r34', spawn, { training: true });
+  const sim = createDrivingPhysics(world, 'porsche', spawn, { training: true });
   for (let i = 0; i < 100; i++) assert.equal(sim.step({ throttle: 1 }), 'advanced');
   assert.ok(sim.car.body.translation().z > spawn.z + 4);
   sim.car.body.setTranslation({ x: spawn.x, y: spawn.floorY - 10, z: spawn.z }, true);
