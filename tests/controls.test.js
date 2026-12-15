@@ -164,3 +164,39 @@ test('Shift+R queues one repair and plain reset preserves damage', () => {
   assert.equal(input.poll().repair, false);
   input.dispose();
 });
+
+test('released orbit follows the car through a bend until F restores chase', async (t) => {
+  const { createDrivingCamera } = await import('../src/ui/drivingCamera.js');
+  globalThis.window = fakeTarget();
+  globalThis.document = {
+    ...fakeTarget(),
+    getElementById: fakeTarget,
+    body: { classList: { toggle() {}, remove() {} } },
+  };
+  t.after(() => {
+    delete globalThis.window;
+    delete globalThis.document;
+  });
+  const canvas = {
+    ...fakeTarget(), ownerDocument: document, style: {}, clientHeight: 600,
+    setPointerCapture() {}, releasePointerCapture() {},
+  };
+  const camera = new PerspectiveCamera();
+  const root = new PerspectiveCamera();
+  const update = createDrivingCamera(camera, canvas, () => ({ root, setCockpit() {} }));
+  update(0, true);
+  const chaseOffset = camera.position.clone();
+  const pointer = { pointerId: 1, button: 0, clientX: 0, clientY: 0 };
+  canvas.dispatch('pointerdown', pointer);
+  document.dispatch('pointermove', { ...pointer, clientX: 150 });
+  document.dispatch('pointerup', pointer);
+  const side = camera.position.clone();
+  assert.ok(Math.abs(side.x) > 8);
+  root.position.set(18, 2, 30);
+  root.rotation.y = Math.PI / 2;
+  update(1 / 60);
+  assert.ok(root.worldToLocal(camera.position.clone()).distanceTo(side) < 1e-6);
+  window.dispatch('keydown', { code: 'KeyF' });
+  update(1 / 60);
+  assert.ok(root.worldToLocal(camera.position.clone()).distanceTo(chaseOffset) < 1e-6);
+});

@@ -36,7 +36,8 @@ export function createDrivingCamera(camera, canvas, getCar) {
   orbit.maxDistance = 24;
   orbit.maxPolarAngle = Math.PI / 2 - 0.09;
   const centre = new Vector3();
-  const delta = new Vector3();
+  const up = new Vector3(0, 1, 0);
+  let previousYaw = 0;
   let inspecting = false;
   let cockpit = false;
   let snapNext = false;
@@ -66,6 +67,7 @@ export function createDrivingCamera(camera, canvas, getCar) {
     document.body.classList.toggle('cockpit', enabled);
     document.body.classList.remove('cockpit-away');
     inspecting = false;
+    endDrag();
     look.yaw = 0;
     look.pitch = 0;
     orbit.enabled = !enabled;
@@ -76,13 +78,9 @@ export function createDrivingCamera(camera, canvas, getCar) {
     snapNext = true;
   }
   button.addEventListener('click', () => setCockpit(!cockpit));
-  // Orbiting (drag, trackpad or scroll) only holds while the input is held. Without this,
-  // the camera stops following the car's heading and a bend swings it to the side of the car.
-  orbit.addEventListener('start', () => {
+  // Keep the chosen view after release. A simple click leaves chase active.
+  orbit.addEventListener('change', () => {
     inspecting = true;
-  });
-  orbit.addEventListener('end', () => {
-    inspecting = false;
   });
   window.addEventListener('keydown', (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -104,7 +102,8 @@ export function createDrivingCamera(camera, canvas, getCar) {
     const q = view.root.quaternion;
     const yaw = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
     if (inspecting) {
-      camera.position.add(delta.subVectors(centre, orbit.target));
+      // Rotate the offset with the car so a bend preserves the selected side and zoom.
+      camera.position.sub(orbit.target).applyAxisAngle(up, yaw - previousYaw).add(centre);
       orbit.target.copy(centre);
       orbit.update();
     } else {
@@ -114,5 +113,6 @@ export function createDrivingCamera(camera, canvas, getCar) {
       else chase.update(target, dt);
       snapNext = false;
     }
+    previousYaw = yaw;
   };
 }
