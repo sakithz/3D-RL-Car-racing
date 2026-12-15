@@ -27,6 +27,8 @@ const HEADLIGHT_POSITIONS = Object.freeze({
 // shapes instead of boxes or discs sitting on the body.
 const LAMP_PARTS = Object.freeze({
   g63: { headlights: 'Object_345', brake: 'Object_335' },
+  // The rear glass strip spans the tail: its left and right halves are the brake lamps and indicators.
+  porsche: { brake: 'Window_Geo_lodA_RED_GLASS_0' },
 });
 
 const BLINK_PERIOD = 0.7;
@@ -136,11 +138,12 @@ export function createCarLights(id, spec, com, root, model) {
   const headlights = names.headlights ? find(names.headlights) : null;
   if (names.sidelights) find(names.sidelights).visible = false;
 
-  if (id === 'g63') {
+  if (brake) {
     const [left, right] = sideMaterials(brake.material);
     rearLamps.push(left, right);
     setMaterialGroups(brake, (p) => (p.x < 0 ? 0 : 1), [left, right]);
-
+  }
+  if (headlights) {
     const head = lampMaterial(headlights.material);
     setLamp(head, COLOURS.headlight, COLOURS.headlightGlow, 1.6);
     headlights.material = head;
