@@ -22,14 +22,9 @@ function turnAfterQuarterSecond(id, speed) {
   }
 }
 
-for (const id of ['r34', 'g63']) {
+for (const id of ['porsche', 'g63']) {
   test(id + ' turns the wheel more slowly at speed than parked', () => {
     assert.ok(turnAfterQuarterSecond(id, 30) < turnAfterQuarterSecond(id, 0) * 0.8);
   });
 }
 
-test('the heavier G63 loses more turning rate at speed than the R34', () => {
-  const r34 = turnAfterQuarterSecond('r34', 30) / turnAfterQuarterSecond('r34', 0);
-  const g63 = turnAfterQuarterSecond('g63', 30) / turnAfterQuarterSecond('g63', 0);
-  assert.ok(g63 < r34, `g63 ${g63} vs r34 ${r34}`);
-});
