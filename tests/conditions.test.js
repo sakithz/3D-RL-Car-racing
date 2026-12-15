@@ -13,18 +13,18 @@ function setup(t, options = {}) {
   const world = new R.World({ x: 0, y: -PHYSICS.gravity, z: 0 });
   world.timestep = PHYSICS.timeStepSeconds;
   t.after(() => world.free());
-  return createDrivingPhysics(world, 'r34', addPlane(world), { training: true, ...options });
+  return createDrivingPhysics(world, 'porsche', addPlane(world), { training: true, ...options });
 }
 
 test('gear ratios change tractive force, shifts interrupt torque, reverse drives backwards', () => {
-  assert.equal(torqueAt(engines.r34.curve, 4400), 392);
+  assert.equal(torqueAt(engines.porsche.curve, 4400), 425);
   assert.equal(torqueAt(engines.g63.curve, 3000), 950);
-  const drive = powertrain('r34', 0.347);
+  const drive = powertrain('porsche', 0.347);
   const first = drive.update(10, 1, 1/60);
   assert.ok(first > 0);
-  assert.equal(drive.update(22, 1, 1/60), 0);
+  assert.equal(drive.update(26, 1, 1/60), 0);
   assert.equal(drive.state.gear, 2);
-  const second = drive.update(22, 1, 0.2);
+  const second = drive.update(26, 1, 0.2);
   assert.ok(second > 0 && second < first);
   assert.ok(drive.update(0, -1, 1/60) < 0);
   assert.equal(drive.state.gear, -1);
@@ -83,7 +83,7 @@ test('corner impact affects alignment, suspension and traction until repair', t 
   assert.ok(car.controller.wheelSuspensionStiffness(0) < car.controller.wheelSuspensionStiffness(2));
   sim.changeCar('g63');
   assert.equal(sim.car.tyres[0].wheelDamage, 0);
-  sim.changeCar('r34');
+  sim.changeCar('porsche');
   assert.ok(sim.car.tyres[0].wheelDamage > 0);
   sim.repair();
   sim.step({ throttle: 1 });
