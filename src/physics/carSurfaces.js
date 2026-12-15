@@ -29,7 +29,10 @@ export function addSpa(world, track) {
     const indices = geometry.index
       ? new Uint32Array(geometry.index.array)
       : Uint32Array.from({ length: positions.count }, (_, i) => i);
-    const collider = world.createCollider(R.ColliderDesc.trimesh(positions.array, indices));
+    // FIX_INTERNAL_EDGES stops fast objects catching on the edges between flat triangles (ghost bumps).
+    const collider = world.createCollider(
+      R.ColliderDesc.trimesh(positions.array, indices, R.TriMeshFlags.FIX_INTERNAL_EDGES),
+    );
     if (name.startsWith('road')) roads.add(collider.handle);
   });
   world.step();
