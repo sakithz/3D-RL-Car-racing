@@ -1,4 +1,4 @@
-import { AdditiveBlending, CylinderGeometry, Mesh, ShaderMaterial } from 'three';
+import { AdditiveBlending, Color, CylinderGeometry, Mesh, ShaderMaterial } from 'three';
 
 // Visible headlight beam: a soft, additive light cone that starts at the lamp and widens ahead.
 // Lengths and radii are metres in the car's chassis space, with +z pointing forward.
@@ -57,7 +57,7 @@ export function createHeadlightBeam(colour) {
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
-    uniforms: { colour: { value: colour }, opacity: { value: BEAM.opacity } },
+    uniforms: { colour: { value: new Color(colour) }, opacity: { value: BEAM.opacity } },
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
