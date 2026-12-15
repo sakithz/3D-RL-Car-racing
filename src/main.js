@@ -5,6 +5,7 @@ import { createDebugSurfaceView } from './track/debugSurfaceView.js';
 import { logTrackFacts } from './track/describeLoadedTrack.js';
 import { loadTrackModel } from './track/loadTrackModel.js';
 import { bindDebugToggle } from './ui/debugToggle.js';
+import { startCollisionTestPage } from './ui/collisionTestPage.js';
 import { createTrackViewer } from './ui/trackViewer.js';
 
 import trackUrl from '../assets/processed/track.glb?url';
@@ -15,6 +16,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const raw = params.has('raw');
   const overview = raw || params.has('overview') || params.has('debug');
+  if (params.has('collisiontest')) return startCollisionTestPage();
   const id = params.get('car') === 'g63' ? 'g63' : 'r34';
 
   const viewer = createTrackViewer(document.getElementById('viewer'), { orbit: overview });
