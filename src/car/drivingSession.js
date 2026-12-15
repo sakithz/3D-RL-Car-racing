@@ -219,7 +219,8 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     if (steps === MAX_STEPS_PER_FRAME) accumulator %= stepSeconds;
 
     carView.sync(accumulator / stepSeconds);
-    const speedKmh = Math.abs(forwardSpeed(car)) * 3.6;
+    const forward = forwardSpeed(car);
+    const speedKmh = Math.abs(forward) * 3.6;
     const rpm = engineRpm(speedKmh, controls.throttle);
     smoke.update(dt, {
       id: car.id,
@@ -230,6 +231,16 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
       throttle: controls.throttle,
       rpm,
     });
+    carView.lights.update(
+      {
+        brake: controls.brake > 0,
+        handbrake: controls.handbrake,
+        steer: controls.steer,
+        speed: forward,
+        yawRate: car.body.angvel().y,
+      },
+      dt,
+    );
     updateSun(carView.root.position);
     updateCamera(dt);
     hud.update({
