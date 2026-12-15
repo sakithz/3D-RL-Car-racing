@@ -58,6 +58,17 @@ test('seam bridge fills a narrow level gap once, from the lower-index piece', ()
   assert.ok(Math.abs(report.filled.length - 10) < 1e-9);
 });
 
+test('seam bridge joins a road group and a pit-lane group cut from the same source mesh', () => {
+  const mesh = {
+    name: 'mesh/Object_32',
+    entry: { group: null, material: 'mesh' },
+    triangles: [...square(0, 10), ...square(10.1, 20)],
+    groups: [...square(0, 10).map(() => 'road'), ...square(10.1, 20).map(() => 'pit-lane')],
+  };
+  const report = bridgeSeams([mesh], DRIVABLE_GROUPS);
+  assert.equal(report.filled.count, 1, 'a seam between two groups of one mesh must not be skipped');
+});
+
 test('seam bridge reports a height step instead of filling it', () => {
   const left = piece('road/left', square(0, 10, 0));
   const right = piece('road/right', square(10.1, 20, 0.2));
