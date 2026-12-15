@@ -11,6 +11,8 @@ import { createHud } from '../ui/hud.js';
 import { revRpm } from './gearbox.js';
 import { createTyreTracks } from './tyreTracks.js';
 import { createExhaustSmoke } from './exhaustSmoke.js';
+import { burnoutLevel } from './burnout.js';
+import { tyreSmokeProfileFor } from './tyreSmokeProfile.js';
 import { createExhaustFlames } from './exhaustFlames.js';
 import { loadCarScene, bindCarModel } from './model.js';
 import { LAP_WAYPOINTS } from '../../tools/lib/lapWaypoints.js';
@@ -93,6 +95,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   carView.sync();
   viewer.scene.add(carView.root);
   const smoke = createExhaustSmoke(viewer);
+  const tyreSmoke = createExhaustSmoke(viewer, { capacity: 240 });
   const flames = createExhaustFlames(viewer);
   const tracks = createTyreTracks();
   viewer.scene.add(tracks.mesh);
@@ -120,6 +123,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         carView = bindView(car);
         carView.sync();
         smoke.clear();
+        tyreSmoke.clear();
         flames.clear();
         weather.clearSpray();
         tracks.disconnect();
@@ -172,6 +176,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     carView.capture();
     carView.sync();
     smoke.clear();
+    tyreSmoke.clear();
     flames.clear();
     weather.clearSpray();
     tracks.disconnect();
@@ -263,6 +268,9 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
       rpm,
     };
     smoke.update(dt, exhaustState);
+    const burn = burnoutLevel({ speedKmh, throttle: controls.throttle, brake: controls.brake, handbrake: controls.handbrake });
+    tyreSmoke.update(dt, { ...exhaustState, profile: tyreSmokeProfileFor(car.spec), load: burn });
+    tracks.burnout(car, burn, carView.root.quaternion);
     flames.update(dt, exhaustState);
     carView.lights.update(
       {
