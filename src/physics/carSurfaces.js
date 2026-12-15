@@ -15,7 +15,8 @@ export function addSpa(world, track) {
   track.traverse((mesh) => {
     if (!mesh.isMesh) return;
     const name = mesh.userData.name ?? mesh.name;
-    if (!name.startsWith('road') && !name.startsWith('pit-lane')) return;
+    // Walls (guardrails) are solid for the car too; they are not roads, so they stay out of `roads`.
+    if (!name.startsWith('road') && !name.startsWith('pit-lane') && !name.startsWith('wall')) return;
     const geometry = mesh.geometry;
     const positions = new BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
     for (let i = 0; i < positions.count; i++)
