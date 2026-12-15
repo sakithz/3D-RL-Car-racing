@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio audition (tools only)</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 1.5rem; background: #14171c; color: #e7eaee; }
+    h1 { font-size: 1.2rem; margin: 0 0 0.25rem; }
+    p.note { color: #aab3be; margin: 0 0 1rem; max-width: 60rem; }
+    section.clip { border: 1px solid #2c323b; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.9rem; }
+    section.clip h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .take h3 { font-size: 0.85rem; margin: 0 0 0.3rem; color: #9fd0ff; }
+    .take.runner h3 { color: #c9c9c9; }
+    .take audio { width: 100%; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.6rem; margin: 0.4rem 0 0; font-variant-numeric: tabular-nums; }
+    dt { color: #8a94a1; }
+    dd { margin: 0; }
+    .fail { color: #ffb36b; }
+    .pass { color: #8fe3a6; }
+  </style>
+</head>
+<body>
+  <h1>Audio audition</h1>
+  <p class="note">Tools only, not part of the game build. Each clip shows the automatic or overridden pick on the left and the runner-up on the right. The metrics are objective measurements. A pass means the take met the measured limits. Nothing here says how a take sounds, so do your own listen. Regenerate with <code>node tools/audio/analyse.js</code>.</p>
+  <div id="clips"></div>
+  <script src="audition-data.js"></script>
+  <script>
+    const fmt = (v, d = 2) => (typeof v === 'number' ? v.toFixed(d) : '-');
+
+    function rows(take) {
+      const items = [
+        ['Take', take.take],
+        ['Length (s)', fmt(take.durationSec)],
+        ['Reference Hz', fmt(take.referenceHz, 1)],
+        ['Pitch drift (cents)', fmt(take.driftCents, 0)],
+        ['Loudness range (dB)', fmt(take.rangeDb)],
+        ['Loudness ramp (dB)', fmt(take.rampDb)],
+        ['Seam score', fmt(take.seamScore)],
+        ['Onset (s)', fmt(take.onsetSec, 3)],
+        ['Tail (dB re peak)', fmt(take.tailDb, 1)],
+        ['Centroid (Hz)', fmt(take.centroidHz, 0)],
+        ['Peak (dBFS)', fmt(take.peakDb, 1)],
+      ];
+      const dl = items.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+      const status = take.passesChecks
+        ? '<span class="pass">passes objective checks</span>'
+        : `<span class="fail">fails: ${take.failures.join(', ')}</span>`;
+      return `<dl>${dl}</dl><p>${status}</p>`;
+    }
+
+    function takeBlock(take, label, cls) {
+      return `<div class="take ${cls}">
+        <h3>${label}: ${take.file.split('/').pop()}</h3>
+        <audio controls preload="none" src="../../${take.file}"></audio>
+        ${rows(take)}
+      </div>`;
+    }
+
+    const root = document.getElementById('clips');
+    const clips = window.AUDITION_DATA.clips;
+    root.innerHTML = clips.map(({ clip, reason, selected, runnerUp }) => `
+      <section class="clip">
+        <h2>${clip}</h2>
+        <div class="pair">
+          ${selected ? takeBlock(selected, 'Pick', '') : '<p>No pick</p>'}
+          ${runnerUp ? takeBlock(runnerUp, 'Runner-up', 'runner') : '<p>No runner-up</p>'}
+        </div>
+        <p class="note">${reason}</p>
+      </section>`).join('');
+  </script>
+</body>
+</html>
