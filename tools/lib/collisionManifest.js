@@ -1,3 +1,4 @@
+import { COLLISION_GROUP, OFFROAD_SURFACE } from '../../src/track/collisionGroups.js';
 import { readFile } from 'node:fs/promises';
 
 export const ROLE = Object.freeze({ COLLISION: 'collision', VISUAL: 'visual' });
@@ -23,6 +24,9 @@ export function validateManifest(manifest, trackMeshes) {
     if (!Object.values(ROLE).includes(entry.role)) problems.push(`Bad role for ${entry.material}: ${entry.role}`);
     if (entry.role === ROLE.COLLISION && !entry.group) problems.push(`Collision mesh without group: ${entry.material}`);
     if (entry.nearRoadMetres !== undefined && !(entry.nearRoadMetres > 0)) problems.push(`Bad nearRoadMetres for ${entry.material}`);
+    if (entry.group === COLLISION_GROUP.OFFROAD && !Object.values(OFFROAD_SURFACE).includes(entry.surface)) {
+      problems.push(`Off-road mesh without a known surface: ${entry.material} (${entry.surface})`);
+    }
     if (!entry.reason) problems.push(`No reason for ${entry.material}`);
   }
 
