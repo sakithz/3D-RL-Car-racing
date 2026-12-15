@@ -21,6 +21,8 @@ export const TRACK = Object.freeze({
 /** Fixed physics step. Training and the browser demo must both use it. */
 export const PHYSICS = Object.freeze({
   timeStepSeconds: 1 / 60,
+  /** Gravity, metres per second squared, pointing down. */
+  gravity: 9.81,
 });
 
 /**
