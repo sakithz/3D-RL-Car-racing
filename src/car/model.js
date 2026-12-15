@@ -18,6 +18,20 @@ export async function loadCarScene(id) {
   return scene;
 }
 
+// Frees the GPU buffers and textures of a car scene that is no longer shown. The panel copies a
+// car keeps for its damage are separate, so they survive.
+export function disposeCarScene(scene) {
+  scene.traverse((node) => {
+    if (!node.isMesh) return;
+    node.geometry?.dispose();
+    for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+      if (!material) continue;
+      for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+      material.dispose();
+    }
+  });
+}
+
 export async function loadCarModel(vehicle) {
   return bindCarModel(await loadCarScene(vehicle.id), vehicle);
 }
