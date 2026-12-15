@@ -102,3 +102,7 @@ Each person owns one part and hands it over on a set date.
 | 6 | Visuals and demo | Lighting, camera angles, on-screen stats, video, report | Week 5 |
 
 In week 1, person 4 builds the link against a simple stand-in car, while persons 5 and 6 test PPO on a sample environment and draft the report outline.
+
+## Credits
+
+- Track: "Circuit de Spa-Francorchamps 1992 layout" by Dave Love, licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Sketchfab](https://sketchfab.com/3d-models/circuit-de-spa-francorchamps-1992-layout-a1223a21df954b9ebf8eb3b7c682eb99). Changes made: scaled to metres, split into a visual model and a collision model, and processed for the web (see `docs/track-assets.md`).
