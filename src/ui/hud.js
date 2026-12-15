@@ -47,10 +47,10 @@ export function createHud() {
     show() {
       if (root) root.hidden = false;
     },
-    update({ speedKmh, throttle = 0, lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay }) {
+    update({ speedKmh, throttle = 0, rpm = engineRpm(speedKmh, throttle), lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay }) {
       if (speed) speed.textContent = String(Math.round(Math.abs(speedKmh)));
       speedDial?.set(Math.abs(speedKmh));
-      rpmDial?.set(engineRpm(speedKmh, throttle));
+      rpmDial?.set(rpm);
       if (gear) gear.textContent = String(gearFor(speedKmh));
       if (lap) lap.textContent = String(lapNumber);
       if (lapTime) lapTime.textContent = formatLapTime(currentLapTime);

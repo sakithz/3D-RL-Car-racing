@@ -7,6 +7,8 @@ import { createDrivingPhysics } from '../physics/drivingPhysics.js';
 import { createCentreline, createCheckpoints, createLapTracker } from '../track/checkpoints.js';
 import { createDrivingCamera } from '../ui/drivingCamera.js';
 import { createHud } from '../ui/hud.js';
+import { engineRpm } from './gearbox.js';
+import { createExhaustSmoke } from './exhaustSmoke.js';
 import { loadCarScene, bindCarModel } from './model.js';
 import { LAP_WAYPOINTS } from '../../tools/lib/lapWaypoints.js';
 
@@ -75,6 +77,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   let carView = bindCarModel(models.get(carId), car);
   carView.sync();
   viewer.scene.add(carView.root);
+  const smoke = createExhaustSmoke(viewer);
 
   const links = document.querySelectorAll('#views a[href^="?car="]');
   function markSelected() {
@@ -98,6 +101,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         viewer.scene.remove(carView.root);
         carView = bindCarModel(models.get(id), car);
         carView.sync();
+        smoke.clear();
         viewer.scene.add(carView.root);
         const url = new URL(location.href);
         url.searchParams.set('car', id);
@@ -146,6 +150,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   function resetSession() {
     carView.capture();
     carView.sync();
+    smoke.clear();
     tracker?.resetToLastCheckpoint();
     wrongWay = false;
     accumulator = 0;
@@ -199,11 +204,23 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     if (steps === MAX_STEPS_PER_FRAME) accumulator %= stepSeconds;
 
     carView.sync(accumulator / stepSeconds);
+    const speedKmh = Math.abs(forwardSpeed(car)) * 3.6;
+    const rpm = engineRpm(speedKmh, controls.throttle);
+    smoke.update(dt, {
+      id: car.id,
+      position: carView.root.position,
+      quaternion: carView.root.quaternion,
+      velocity: car.body.linvel(),
+      speedKmh,
+      throttle: controls.throttle,
+      rpm,
+    });
     updateSun(carView.root.position);
     updateCamera(dt);
     hud.update({
-      speedKmh: Math.abs(forwardSpeed(car)) * 3.6,
+      speedKmh,
       throttle: controls.throttle,
+      rpm,
       lap: tracker ? tracker.laps.length + 1 : 1,
       currentLapTime: tracker ? simTime - lapStartTime : simTime,
       lastLapTime,
