@@ -22,6 +22,7 @@ export function validateManifest(manifest, trackMeshes) {
     listed.set(entry.material, entry);
     if (!Object.values(ROLE).includes(entry.role)) problems.push(`Bad role for ${entry.material}: ${entry.role}`);
     if (entry.role === ROLE.COLLISION && !entry.group) problems.push(`Collision mesh without group: ${entry.material}`);
+    if (entry.nearRoadMetres !== undefined && !(entry.nearRoadMetres > 0)) problems.push(`Bad nearRoadMetres for ${entry.material}`);
     if (!entry.reason) problems.push(`No reason for ${entry.material}`);
   }
 
