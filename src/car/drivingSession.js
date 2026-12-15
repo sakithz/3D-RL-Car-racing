@@ -99,7 +99,6 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         carView = bindCarModel(models.get(id), car);
         carView.sync();
         viewer.scene.add(carView.root);
-        pose = carPose(car);
         const url = new URL(location.href);
         url.searchParams.set('car', id);
         history.replaceState(null, '', url);
@@ -145,15 +144,15 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   }
 
   function resetSession() {
+    carView.capture();
+    carView.sync();
     tracker?.resetToLastCheckpoint();
     wrongWay = false;
     accumulator = 0;
-    pose = carPose(car);
-    updateCamera(pose, 0, true);
+    updateCamera(0, true);
   }
 
-  let pose = carPose(car);
-  updateCamera(pose, 0, true);
+  updateCamera(0, true);
 
   viewer.setFrameCallback((dt) => {
     const controls = input.poll();
@@ -165,6 +164,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     accumulator += dt;
     let steps = 0;
     while (accumulator >= stepSeconds && steps < MAX_STEPS_PER_FRAME) {
+      carView.capture();
       const result = physics.step(toVehicleControls(controls, car));
       if (result === 'recovered') {
         resetSession();
@@ -177,7 +177,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         break;
       }
       simTime += stepSeconds;
-      pose = carPose(car);
+      const pose = carPose(car);
       if (tracker) {
         const result = tracker.update({
           position: [pose.x, pose.z],
@@ -196,11 +196,11 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
       accumulator -= stepSeconds;
       steps += 1;
     }
-    if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
+    if (steps === MAX_STEPS_PER_FRAME) accumulator %= stepSeconds;
 
-    carView.sync();
+    carView.sync(accumulator / stepSeconds);
     updateSun(carView.root.position);
-    updateCamera(pose, dt);
+    updateCamera(dt);
     hud.update({
       speedKmh: Math.abs(forwardSpeed(car)) * 3.6,
       lap: tracker ? tracker.laps.length + 1 : 1,

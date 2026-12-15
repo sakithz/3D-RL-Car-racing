@@ -1,4 +1,4 @@
-import { Group, Mesh } from 'three';
+import { Group, Mesh, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export async function loadCarScene(id) {
@@ -47,16 +47,33 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
     }
     return pivot;
   });
-  function sync() {
-    root.position.copy(body.translation());
-    root.quaternion.copy(body.rotation());
+  // Interpolate from the last fixed step, never from the previous rendered frame.
+  const previousPosition = new Vector3();
+  const previousRotation = new Quaternion();
+  const previousWheels = wheels.map(() => new Vector3());
+  function capture() {
+    previousPosition.copy(body.translation());
+    previousRotation.copy(body.rotation());
+    previousWheels.forEach((state, i) => {
+      state.set(controller.wheelRotation(i), controller.wheelSteering(i), controller.wheelSuspensionLength(i));
+    });
+  }
+  capture();
+  function sync(alpha = 1) {
+    root.position.copy(body.translation()).lerp(previousPosition, 1 - alpha);
+    root.quaternion.copy(body.rotation()).slerp(previousRotation, 1 - alpha);
     wheels.forEach((wheel, i) => {
-      wheel.position.y = spec.wheels[i].radius - com + loadedLength - controller.wheelSuspensionLength(i);
-      wheel.rotation.set(controller.wheelRotation(i), controller.wheelSteering(i), 0, 'YXZ');
+      const previous = previousWheels[i];
+      const length = previous.z + alpha * (controller.wheelSuspensionLength(i) - previous.z);
+      wheel.position.y = spec.wheels[i].radius - com + loadedLength - length;
+      wheel.rotation.set(
+        previous.x + alpha * (controller.wheelRotation(i) - previous.x),
+        previous.y + alpha * (controller.wheelSteering(i) - previous.y), 0, 'YXZ',
+      );
     });
   }
   function setCockpit(enabled) {
     for (const panel of glass) panel.visible = !enabled;
   }
-  return { id, com, root, wheels, sync, setCockpit };
+  return { id, com, root, wheels, capture, sync, setCockpit };
 }

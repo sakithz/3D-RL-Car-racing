@@ -47,7 +47,12 @@ for (const id of ['r34', 'g63']) {
     const { width, height, length } = car.spec;
     assert.ok(size.distanceTo(new Vector3(width, height, length)) < 0.001, JSON.stringify(size));
     drive(world, car, 60, {});
-    drive(world, car, 120, { throttle: 1 });
+    view.capture();
+    const start = car.body.translation();
+    drive(world, car, 1, { throttle: 1 });
+    view.sync(0.5);
+    assert.ok(Math.abs(view.root.position.z - (start.z + car.body.translation().z) / 2) < 1e-7);
+    drive(world, car, 119, { throttle: 1 });
     assert.ok(car.body.translation().z > 8);
     drive(world, car, 120, { throttle: 1, steering: 1 });
     assert.ok(car.body.translation().x < -8);

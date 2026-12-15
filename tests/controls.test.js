@@ -109,3 +109,22 @@ test('driver camera follows the seat and looks down the car forward axis', async
     assert.equal(camera.position.z > 20, id === 'r34');
   }
 });
+
+test('chase framing stays fixed in reverse and through turns at different refresh rates', () => {
+  for (const hz of [24, 60, 90, 144]) {
+    const camera = new PerspectiveCamera(58, 16 / 9);
+    const chase = createChaseCamera(camera);
+    const position = new Vector3();
+    chase.snap({ position, yaw: 0 });
+    const distance = camera.position.distanceTo(position);
+    for (let frame = 1; frame <= hz * 5; frame++) {
+      const time = frame / hz;
+      position.set(40 * Math.sin(time), 3 * time, -65 * time);
+      chase.update({ position, yaw: (time * 3) % (2 * Math.PI) }, 1 / hz);
+      assert.ok(Math.abs(camera.position.distanceTo(position) - distance) < 1e-6);
+      camera.updateMatrixWorld();
+      const screen = position.clone().project(camera);
+      assert.ok(Math.abs(screen.x) < 0.01 && Math.abs(screen.y) < 0.65 && screen.z < 1);
+    }
+  }
+});

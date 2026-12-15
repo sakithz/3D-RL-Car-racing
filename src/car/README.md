@@ -2,7 +2,7 @@
 
 Use one car at a time. Run `npm run dev` and open the local URL for the parked R34. Use `?car=g63` for the G63, `?overview` for the original viewer or `?plane` for the flat surface. The car stays parked until throttle or reverse is pressed. Releasing the pedals applies gentle braking. Leaving the road or tipping over returns the car to its last checkpoint. Release the pedals before driving again.
 
-Drag to orbit the moving car, scroll to zoom, and press F to resume the chase camera. Select either car while driving to switch models without restarting the lap. Run `npm run car:measure` from the repository root to rebuild [car-measurements.json](../../assets/processed/car-measurements.json). Run `npm test` for the flat-plane tests and the Spa straight. The Spa tests use the committed collision model.
+Press I to toggle the driver’s seat in either vehicle. Drag to orbit the moving car, scroll to zoom, and press F to resume the chase camera. Select either car while driving to switch models without restarting the lap. Run `npm run car:measure` from the repository root to rebuild [car-measurements.json](../../assets/processed/car-measurements.json). Run `npm test` for the flat-plane tests and the Spa straight. The Spa tests use the committed collision model.
 
 ## Dimensions in metres
 
@@ -41,3 +41,9 @@ The original files under `assets/cars/` retain their embedded credits. Both spec
 
 - [2002 Nissan Skyline GT-R34 LB Silhouette](https://sketchfab.com/3d-models/2002-nissan-skyline-gt-r34-lb-silhouette-e53f1d3d9c6042aeaf9846035111a4cd) by OUTPISTON · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 - [Mercedes-Benz G63 AMG BRABUS G700 (The Rocket)](https://sketchfab.com/3d-models/mercedes-benz-g63-amg-brabus-g700-the-rocket-a53e0e45b4b64dc6a65f4eeb016f01f2) by Echoo · [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+
+## Handling and rendering
+
+The front wheels use Ackermann steering. Front brake share is 60% on the R34 and 64% on the G63. Drag area is set to 0.72 and 1.38 square metres respectively. These are game tuning assumptions. The controller applies drag at the centre of mass using horizontal speed.
+
+The driving view interpolates the chassis and wheels between fixed physics steps. The camera and sun shadow map follow the rendered vehicle. The chase camera smooths heading while keeping the car at a constant distance.

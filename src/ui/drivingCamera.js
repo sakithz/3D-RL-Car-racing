@@ -50,18 +50,20 @@ export function createDrivingCamera(camera, canvas, getCar) {
     if (event.code === 'KeyF') setCockpit(false);
     if (event.code === 'KeyI') setCockpit(!cockpit);
   });
-  return function update(pose, dt, snap = false) {
+  return function update(dt, snap = false) {
     const view = getCar();
     view.setCockpit(cockpit);
     if (cockpit) return setDriverPose(camera, view);
-    centre.set(pose.x, pose.y, pose.z);
+    centre.copy(view.root.position);
+    const q = view.root.quaternion;
+    const yaw = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
     if (inspecting) {
       camera.position.add(delta.subVectors(centre, orbit.target));
       orbit.target.copy(centre);
       orbit.update();
     } else {
       orbit.target.copy(centre);
-      const target = { position: centre, yaw: pose.yaw };
+      const target = { position: centre, yaw };
       if (snap || snapNext) chase.snap(target);
       else chase.update(target, dt);
       snapNext = false;

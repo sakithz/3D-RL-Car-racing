@@ -5,8 +5,7 @@ const CAMERA = Object.freeze({
   height: 3.4,
   lookAhead: 5,
   lookHeight: 1.1,
-  positionSmoothing: 7,
-  targetSmoothing: 10,
+  headingSmoothing: 9,
   fieldOfView: 58,
   near: 0.1,
 });
@@ -19,52 +18,32 @@ const damping = (rate, dt) => 1 - Math.exp(-rate * dt);
  * any refresh rate.
  */
 export function createChaseCamera(camera) {
-  const desiredPosition = new Vector3();
-  const desiredTarget = new Vector3();
   const target = new Vector3();
-  let initialised = false;
-
+  let heading;
   camera.fov = CAMERA.fieldOfView;
   camera.near = CAMERA.near;
   camera.updateProjectionMatrix();
 
-  function computeDesired({ position, yaw }) {
-    const forwardX = Math.sin(yaw);
-    const forwardZ = Math.cos(yaw);
-    desiredPosition.set(
-      position.x - forwardX * CAMERA.distance,
+  // Follow translation exactly. Smoothing world positions independently makes the
+  // camera catch up to the car in reverse and cuts through it on tight turns.
+  function follow({ position, yaw }, dt) {
+    if (heading == null || dt <= 0) heading = yaw;
+    const difference = Math.atan2(Math.sin(yaw - heading), Math.cos(yaw - heading));
+    heading += difference * damping(CAMERA.headingSmoothing, dt);
+    const x = Math.sin(heading);
+    const z = Math.cos(heading);
+    camera.position.set(
+      position.x - x * CAMERA.distance,
       position.y + CAMERA.height,
-      position.z - forwardZ * CAMERA.distance,
+      position.z - z * CAMERA.distance,
     );
-    desiredTarget.set(
-      position.x + forwardX * CAMERA.lookAhead,
+    target.set(
+      position.x + x * CAMERA.lookAhead,
       position.y + CAMERA.lookHeight,
-      position.z + forwardZ * CAMERA.lookAhead,
+      position.z + z * CAMERA.lookAhead,
     );
+    camera.lookAt(target);
   }
 
-  return {
-    /** Jump straight to the chase pose, e.g. after spawning or a reset. */
-    snap(pose) {
-      computeDesired(pose);
-      camera.position.copy(desiredPosition);
-      target.copy(desiredTarget);
-      camera.lookAt(target);
-      initialised = true;
-    },
-
-    /** @param {{ position: Vector3, yaw: number }} pose */
-    update(pose, dt) {
-      computeDesired(pose);
-      if (!initialised) {
-        this.snap(pose);
-        return;
-      }
-      const positionAlpha = dt > 0 ? damping(CAMERA.positionSmoothing, dt) : 1;
-      const targetAlpha = dt > 0 ? damping(CAMERA.targetSmoothing, dt) : 1;
-      camera.position.lerp(desiredPosition, positionAlpha);
-      target.lerp(desiredTarget, targetAlpha);
-      camera.lookAt(target);
-    },
-  };
+  return { snap: (pose) => follow(pose, 0), update: follow };
 }
