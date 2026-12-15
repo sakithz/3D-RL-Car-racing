@@ -8,13 +8,13 @@ import { GRIP, PHYSICS } from '../config.js';
 
 // Simulation tuning. Body origin is at the mass centre above the axle midpoint.
 export const tuning = {
-  r34: { mass: 1550, torqueScale: 0.9625, com: 0.42, acceleration: 7, wheelPowerW: 183340, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 1.25, frictionSlip: 1.54, lateralLimit: 11.8, steeringRate: 1.7 },
+  porsche: { mass: 1450, torqueScale: 1, com: 0.4, acceleration: 7.6, wheelPowerW: 375000, rest: 0.24, dragArea: 0.66, frontBrakeShare: 0.62, brakeStrength: 1.3, frictionSlip: 1.5, lateralLimit: 11, steeringRate: 1.7 },
   g63: { mass: 2550, torqueScale: 0.9414, com: 0.64, acceleration: 7.4, wheelPowerW: 453200, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64, frictionSlip: 1.42, lateralLimit: 8.7, steeringRate: 1.6 },
 };
 // Burnout settings. Used only while a burnout is held; normal driving never reads them.
 // driveTorqueNm is per rear wheel; frontBrakeN holds the front wheels against the rear spin.
 const burnoutDrive = {
-  r34: { driveTorqueNm: 2200, frontBrakeN: 60000 },
+  porsche: { driveTorqueNm: 2600, frontBrakeN: 60000 },
   g63: { driveTorqueNm: 3000, frontBrakeN: 60000 },
 };
 // Hardcore handling: tyres give less grip before they break away, and the steering responds more
