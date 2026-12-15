@@ -61,56 +61,83 @@
     {
       "node": "Object_13",
       "material": "Mesheshillahilla0041Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Hill terrain beside the track, grass surface. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "grass",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_14",
       "material": "Meshesblyatcatimport2hillb0011Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Hill terrain beside the track, grass surface. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "grass",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_15",
       "material": "Meshesblyatcatimport2grvlax0241Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Gravel terrain beside the track. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "gravel",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_16",
       "material": "Meshesgbrmtexturedmaterialgbrmgrvl0011Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Gravel terrain beside the track. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "gravel",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_17",
       "material": "Meshesgbrmrmblh0011Mtl",
-      "role": "visual",
-      "reason": "Kerb or rumble strip. Left out of v0 (road only); height steps to be decided in v1."
+      "role": "collision",
+      "reason": "Kerb or rumble strip. Surface kerb (grip 0.9); drivable. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "kerb",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_18",
       "material": "Meshesgbrmrmblg0021Mtl",
-      "role": "visual",
-      "reason": "Kerb or rumble strip. Left out of v0 (road only); height steps to be decided in v1."
+      "role": "collision",
+      "reason": "Kerb or rumble strip. Surface kerb (grip 0.9); drivable. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "kerb",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_19",
       "material": "Meshesgbrmgbrmgrvl0081Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Gravel terrain beside the track. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "gravel",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_20",
       "material": "Meshesgbrmgbrmbx0041Mtl",
-      "role": "visual",
-      "reason": "Flat 0.3-0.6 m strips 1.7 m from the road edge, not a vertical barrier; visual pending confirmation."
+      "role": "collision",
+      "reason": "Run-off strips 1.7 m from the road edge (gravel material). Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "gravel",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_21",
       "material": "Meshesgrassxgrass0171Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Grass terrain. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "grass",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_22",
@@ -143,38 +170,56 @@
     {
       "node": "Object_26",
       "material": "Meshesrdgrassrdgrass0201Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Grass terrain. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "grass",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_27",
       "material": "Meshesgrassfldgrass0541Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Grass terrain. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "grass",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_28",
       "material": "Meshesroadrmblc1Mtl",
-      "role": "visual",
-      "reason": "Kerb or rumble strip. Left out of v0 (road only); height steps to be decided in v1."
+      "role": "collision",
+      "reason": "Kerb or rumble strip. Surface kerb (grip 0.9); drivable. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "kerb",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_29",
       "material": "Meshesroadrmblb0091Mtl",
-      "role": "visual",
-      "reason": "Kerb or rumble strip. Left out of v0 (road only); height steps to be decided in v1."
+      "role": "collision",
+      "reason": "Kerb or rumble strip. Surface kerb (grip 0.9); drivable. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "kerb",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_30",
       "material": "Meshesgrassxroadpitf1Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Grass between road and pit lane. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "grass",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_31",
       "material": "Meshesgrassxroadl0011Mtl",
-      "role": "visual",
-      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+      "role": "collision",
+      "reason": "Grass beside the road. Collision within 15 m of the road only (decided).",
+      "group": "offroad",
+      "surface": "grass",
+      "nearRoadMetres": 15
     },
     {
       "node": "Object_32",
