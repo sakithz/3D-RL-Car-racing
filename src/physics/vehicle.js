@@ -38,6 +38,9 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }) {
     { x: 0, y: 0, z: 0, w: 1 },
     true,
   );
+  // Swapping cars primes the suspension before world.step(). A zero mass here
+  // would produce NaN wheel rotations when starting from rest.
+  body.recomputeMassPropertiesFromColliders();
   const controller = world.createVehicleController(body);
   controller.indexUpAxis = 1;
   controller.setIndexForwardAxis = 2;

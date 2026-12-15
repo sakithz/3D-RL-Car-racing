@@ -38,11 +38,14 @@ export function createDrivingPhysics(world, id, spawn) {
     position.y += car.com - previous.com;
     car.body.setTranslation(position, true);
     car.body.setRotation(previous.body.rotation(), true);
-    car.body.setLinvel(previous.body.linvel(), true);
-    car.body.setAngvel(previous.body.angvel(), true);
+    const linear = previous.body.linvel();
+    const angular = previous.body.angvel();
     world.removeVehicleController(previous.controller);
     world.removeRigidBody(previous.body);
+    // Initialise tyre contacts without adding an extra frame of suspension impulses.
     car.controller.updateVehicle(world.timestep);
+    car.body.setLinvel(linear, true);
+    car.body.setAngvel(angular, true);
     return car;
   }
 

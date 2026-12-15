@@ -150,3 +150,32 @@ for (const id of ['r34', 'g63']) {
     assert.ok(Math.abs(speedLoss(20) / low - 4) < 0.01);
   });
 }
+
+test('parked vehicle swaps keep all four tyres visible and grounded after reset', async t => {
+  const world = makeWorld(t);
+  const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
+  const session = createDrivingPhysics(world, 'r34', spawn);
+  for (const id of ['g63', 'r34']) {
+    const car = session.changeCar(id);
+    const view = bindCarModel(await geometryOnly('assets/cars/' + id + '.glb'), car);
+    assert.ok(car.body.mass() > 0);
+    function check() {
+      view.capture();
+      view.sync();
+      view.root.updateMatrixWorld(true);
+      view.wheels.forEach((wheel, i) => {
+        assert.ok(car.controller.wheelIsInContact(i));
+        assert.ok(Number.isFinite(car.controller.wheelRotation(i)));
+        const tyre = wheel.getObjectByName(car.spec.wheels[i].meshes[0]);
+        const bottom = new Box3().setFromObject(tyre, true).min.y;
+        assert.ok(Math.abs(bottom - car.controller.wheelContactPoint(i).y) < 0.015);
+      });
+    }
+    check();
+    for (let i = 0; i < 45; i++) session.step({throttle: 1});
+    assert.ok(car.body.linvel().z > 1);
+    check();
+    session.reset();
+    check();
+  }
+});
