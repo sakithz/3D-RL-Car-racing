@@ -1,5 +1,11 @@
 {
-  "note": "Measured from the raw model. Scale is NOT decided yet: the three estimates disagree.",
+  "note": "Measured from the raw model, in source units. The scale in decidedMetresPerSourceUnit was chosen from these numbers.",
+  "decidedMetresPerSourceUnit": 0.174,
+  "modelSizeUnits": [
+    13559.240234375,
+    846.7810058593761,
+    14194.9404296875
+  ],
   "upAxis": "+Y",
   "meanRoadNormal": [
     0.008247604763824742,

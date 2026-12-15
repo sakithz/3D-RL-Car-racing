@@ -1,0 +1,533 @@
+{
+  "version": 1,
+  "note": "Source of truth for which meshes are collision or visual. Region coordinates are in source-file X/Z units; the pipeline converts them with the scale in src/config.js.",
+  "meshes": [
+    {
+      "node": "Object_4",
+      "material": "Meshespinewallfbxpinewall1111Mtl",
+      "role": "visual",
+      "reason": "Tall tree-line sheets around the terrain edge; backdrop only (decided)."
+    },
+    {
+      "node": "Object_5",
+      "material": "Meshessegwidefbxsegwide30071Mtl",
+      "role": "visual",
+      "reason": "Wide wall segments, mostly tall or far from the road. Visual in v0, v1 needs a decision."
+    },
+    {
+      "node": "Object_6",
+      "material": "Meshessegwidefbxsegwide10011Mtl",
+      "role": "visual",
+      "reason": "Wide wall segments, mostly tall or far from the road. Visual in v0, v1 needs a decision."
+    },
+    {
+      "node": "Object_7",
+      "material": "Meshesgrdrlfbxgrdrla20011Mtl",
+      "role": "visual",
+      "reason": "Guardrail beside the road edge (92% within 17 m). Visual in v0, collision candidate for v1."
+    },
+    {
+      "node": "Object_8",
+      "material": "Meshesfncpostsfbxtexturedmaterialfencea0141Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_9",
+      "material": "Meshesfncpostsfbxtexturedmaterialfncposts0011Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_10",
+      "material": "Meshesfncpostsfbxfncposts0051Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_11",
+      "material": "Meshespinepine011Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_12",
+      "material": "Meshespinepine021Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_13",
+      "material": "Mesheshillahilla0041Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_14",
+      "material": "Meshesblyatcatimport2hillb0011Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_15",
+      "material": "Meshesblyatcatimport2grvlax0241Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_16",
+      "material": "Meshesgbrmtexturedmaterialgbrmgrvl0011Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_17",
+      "material": "Meshesgbrmrmblh0011Mtl",
+      "role": "visual",
+      "reason": "Kerb or rumble strip. Left out of v0 (road only); height steps to be decided in v1."
+    },
+    {
+      "node": "Object_18",
+      "material": "Meshesgbrmrmblg0021Mtl",
+      "role": "visual",
+      "reason": "Kerb or rumble strip. Left out of v0 (road only); height steps to be decided in v1."
+    },
+    {
+      "node": "Object_19",
+      "material": "Meshesgbrmgbrmgrvl0081Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_20",
+      "material": "Meshesgbrmgbrmbx0041Mtl",
+      "role": "visual",
+      "reason": "Flat 0.3-0.6 m strips 1.7 m from the road edge, not a vertical barrier; visual pending confirmation."
+    },
+    {
+      "node": "Object_21",
+      "material": "Meshesgrassxgrass0171Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_22",
+      "material": "Meshesroadroad3x0091Mtl",
+      "role": "collision",
+      "group": "road",
+      "reason": "Extra road lane beside the base road; part of the driving surface."
+    },
+    {
+      "node": "Object_23",
+      "material": "Meshesroadroad2x1Mtl",
+      "role": "collision",
+      "group": "road",
+      "reason": "Short road piece joining the main straight; driving surface."
+    },
+    {
+      "node": "Object_24",
+      "material": "Meshesroadpitroadpit1Mtl",
+      "role": "collision",
+      "group": "road",
+      "reason": "Pit-road pieces. The dead-end piece is cut out by an exclusion; the real pit lane is regrouped."
+    },
+    {
+      "node": "Object_25",
+      "material": "Meshesroadroad1x0171Mtl",
+      "role": "collision",
+      "group": "road",
+      "reason": "Base road surface of the lap (also holds the west and east stubs, removed by exclusions)."
+    },
+    {
+      "node": "Object_26",
+      "material": "Meshesrdgrassrdgrass0201Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_27",
+      "material": "Meshesgrassfldgrass0541Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_28",
+      "material": "Meshesroadrmblc1Mtl",
+      "role": "visual",
+      "reason": "Kerb or rumble strip. Left out of v0 (road only); height steps to be decided in v1."
+    },
+    {
+      "node": "Object_29",
+      "material": "Meshesroadrmblb0091Mtl",
+      "role": "visual",
+      "reason": "Kerb or rumble strip. Left out of v0 (road only); height steps to be decided in v1."
+    },
+    {
+      "node": "Object_30",
+      "material": "Meshesgrassxroadpitf1Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_31",
+      "material": "Meshesgrassxroadl0011Mtl",
+      "role": "visual",
+      "reason": "Terrain, grass or gravel; the car does not need it for physics in v0."
+    },
+    {
+      "node": "Object_32",
+      "material": "Meshesroadroadrold20051Mtl",
+      "role": "collision",
+      "group": "road",
+      "reason": "Road overlay layer on top of the base road; kept as is in v0, overlap resolved in v1."
+    },
+    {
+      "node": "Object_33",
+      "material": "Meshesroadroadrold0021Mtl",
+      "role": "collision",
+      "group": "road",
+      "reason": "Road overlay layer (pit boxes and paddock); kept in v0, paddock piece excluded, overlap resolved in v1."
+    },
+    {
+      "node": "Object_34",
+      "material": "Meshesroadroadjx1Mtl",
+      "role": "collision",
+      "group": "road",
+      "reason": "Road junction pieces beside the pit lane; driving surface."
+    },
+    {
+      "node": "Object_35",
+      "material": "Meshesroadroadgrdx1Mtl",
+      "role": "collision",
+      "group": "road",
+      "reason": "Road junction pieces beside the pit lane; driving surface."
+    },
+    {
+      "node": "Object_36",
+      "material": "Meshesroadroadb0021Mtl",
+      "role": "collision",
+      "group": "road",
+      "reason": "Small road join pieces; driving surface."
+    },
+    {
+      "node": "Object_37",
+      "material": "Part1Mtl",
+      "role": "visual",
+      "reason": "Small object near the pit boxes (maybe a start gantry); visual for now (decided)."
+    },
+    {
+      "node": "Object_38",
+      "material": "Part2Mtl",
+      "role": "visual",
+      "reason": "Small object near the pit boxes (maybe a start gantry); visual for now (decided)."
+    },
+    {
+      "node": "Object_39",
+      "material": "Drssign1Mtl",
+      "role": "visual",
+      "reason": "Sign; scenery."
+    },
+    {
+      "node": "Object_40",
+      "material": "Drssign2Mtl",
+      "role": "visual",
+      "reason": "Sign; scenery."
+    },
+    {
+      "node": "Object_41",
+      "material": "Meshesbldggrfbtexturedmaterialbldgrfb1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_42",
+      "material": "Meshesmtlamtla0051Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_43",
+      "material": "Meshesbldnbbldnb1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_44",
+      "material": "Meshesbldgtexturedmaterialtentc0021Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_45",
+      "material": "Meshesbldgrptopsel1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_46",
+      "material": "Meshesbldgtexturedmaterialbldnd0021Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_47",
+      "material": "Meshesbldgbldgmm071Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_48",
+      "material": "Meshesbldgtexturedmaterialtwtpa0011Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_49",
+      "material": "Meshesbldgtexturedmaterialbrkhsa1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_50",
+      "material": "Meshesbldgobjwall30011Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_51",
+      "material": "Meshesbldggsbarsa0021Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_52",
+      "material": "Meshesbldggurderc0011Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_53",
+      "material": "Meshesbldgbldgpc0031Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_54",
+      "material": "Meshesbldgtexturedmaterialconcrtb1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_55",
+      "material": "Meshesbldgtexturedmaterialbldgbt1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_56",
+      "material": "Meshesbldgtexturedmaterialbldgpw0021Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_57",
+      "material": "Meshesbldgobjgar2apx1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_58",
+      "material": "Meshesbldgobjtiles11Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_59",
+      "material": "Meshesbldgmtla21Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_60",
+      "material": "Meshesbldgtexturedmaterialbldnc1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_61",
+      "material": "Meshesbldgtexturedmaterialbldgpf0011Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_62",
+      "material": "Meshesbldgobjgar11Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_63",
+      "material": "Meshesbldgtexturedmaterialptenta0011Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_64",
+      "material": "Meshesbldgtexturedmaterialbldgpk0011Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_65",
+      "material": "Meshesbldgtexturedmaterialbldgtp1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_66",
+      "material": "Meshesbldgobjconcrete11Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_67",
+      "material": "Meshesbldgtexturedmaterialbldne1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_68",
+      "material": "Meshesbldgtexturedmaterialmtla1Mtl",
+      "role": "visual",
+      "reason": "Scenery (buildings, fences, trees)."
+    },
+    {
+      "node": "Object_69",
+      "material": "Meshestwallfbxtwalla1Mtl",
+      "role": "visual",
+      "reason": "Tyre walls, only about half within 17 m of the road. Visual in v0, v1 needs a distance rule."
+    }
+  ],
+  "regions": [
+    {
+      "id": "north-extension",
+      "action": "exclude",
+      "type": "polygon",
+      "reason": "Public road north of the hairpin, cut square at the terrain edge; not part of the lap.",
+      "polygon": [
+        [
+          3300,
+          -6600
+        ],
+        [
+          4400,
+          -6600
+        ],
+        [
+          4400,
+          -5700
+        ],
+        [
+          3300,
+          -5700
+        ]
+      ]
+    },
+    {
+      "id": "west-stub",
+      "action": "exclude",
+      "type": "piece",
+      "material": "Meshesroadroad1x0171Mtl",
+      "seed": [
+        -3000,
+        1450
+      ],
+      "reason": "Straight road leaving the circuit to the west, cut square at the terrain edge."
+    },
+    {
+      "id": "east-stub",
+      "action": "exclude",
+      "type": "piece",
+      "material": "Meshesroadroad1x0171Mtl",
+      "seed": [
+        5100,
+        -3220
+      ],
+      "reason": "Short straight road leaving the main straight to the east, cut at the terrain edge. Not in the original exclusion list; found while mapping the paddock."
+    },
+    {
+      "id": "dead-end-roadpit",
+      "action": "exclude",
+      "type": "piece",
+      "material": "Meshesroadpitroadpit1Mtl",
+      "seed": [
+        2850,
+        6260
+      ],
+      "reason": "Road piece at the bottom right that runs to a dead end; not part of the lap."
+    },
+    {
+      "id": "paddock-main",
+      "action": "exclude",
+      "type": "piece",
+      "material": "Meshesroadroadrold0021Mtl",
+      "seed": [
+        4400,
+        -3300
+      ],
+      "reason": "Paved paddock area beside the main straight."
+    },
+    {
+      "id": "paddock-south",
+      "action": "exclude",
+      "type": "piece",
+      "material": "Meshesroadroadrold20051Mtl",
+      "seed": [
+        4500,
+        -2200
+      ],
+      "reason": "Paved area south of the paddock."
+    },
+    {
+      "id": "pit-lane",
+      "action": "group",
+      "group": "pit-lane",
+      "type": "polygon",
+      "reason": "The real pit lane with its entry arc and pit boxes, kept as its own surface group.",
+      "polygon": [
+        [
+          3840,
+          -5200
+        ],
+        [
+          4075,
+          -5200
+        ],
+        [
+          4075,
+          -5035
+        ],
+        [
+          4010,
+          -5035
+        ],
+        [
+          4010,
+          -3369
+        ],
+        [
+          3815,
+          -3369
+        ],
+        [
+          3815,
+          -4000
+        ],
+        [
+          3840,
+          -4000
+        ]
+      ]
+    }
+  ]
+}

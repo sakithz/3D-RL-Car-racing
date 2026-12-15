@@ -9,6 +9,15 @@ export const WORLD = Object.freeze({
   upAxis: 'y',
 });
 
+/**
+ * Track scale, decided from the measurements in assets/processed/track-measurements.json.
+ * The lap length and the height range agree on 0.174; the road is then about 9.7 m wide.
+ * This is the only place the scale lives. The processing pipeline applies it once.
+ */
+export const TRACK = Object.freeze({
+  metresPerSourceUnit: 0.174,
+});
+
 /** Fixed physics step. Training and the browser demo must both use it. */
 export const PHYSICS = Object.freeze({
   timeStepSeconds: 1 / 60,
