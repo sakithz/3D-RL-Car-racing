@@ -9,6 +9,16 @@ const STEERING_WHEEL = {
   g63: ['Object_455'],
 };
 const STEERING_RATIO = 1;
+// Visual body roll: the body leans out of a corner in proportion to lateral acceleration
+// (speed times yaw rate). It is drawn only; the physics never reads it.
+const BODY_ROLL = Object.freeze({ radPerAccel: 0.006, maxRad: 0.06 });
+const ROLL_AXIS = new Vector3(0, 0, 1);
+
+/** Lean angle in radians for a planar speed (m/s) and yaw rate (rad/s). Positive leans the left side up. */
+export function bodyRollRadians(speed, yawRate) {
+  const lateral = speed * yawRate;
+  return Math.max(-BODY_ROLL.maxRad, Math.min(BODY_ROLL.maxRad, lateral * BODY_ROLL.radPerAccel));
+}
 const STEERING_AXIS = new Vector3(0, 0, -1);
 
 export async function loadCarScene(id) {
@@ -88,6 +98,7 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
   const previousPosition = new Vector3();
   const previousRotation = new Quaternion();
   const previousWheels = wheels.map(() => new Vector3());
+  const rollQuaternion = new Quaternion();
   function capture() {
     previousPosition.copy(body.translation());
     previousRotation.copy(body.rotation());
@@ -99,6 +110,9 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
   function sync(alpha = 1) {
     root.position.copy(body.translation()).lerp(previousPosition, 1 - alpha);
     root.quaternion.copy(body.rotation()).slerp(previousRotation, 1 - alpha);
+    const velocity = body.linvel();
+    rollQuaternion.setFromAxisAngle(ROLL_AXIS, bodyRollRadians(Math.hypot(velocity.x, velocity.z), body.angvel().y));
+    root.quaternion.multiply(rollQuaternion);
     wheels.forEach((wheel, i) => {
       const previous = previousWheels[i];
       const length = previous.z + alpha * (controller.wheelSuspensionLength(i) - previous.z);
