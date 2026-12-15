@@ -1,3 +1,6 @@
+import { createDial } from './dial.js';
+import { DIAL, ENGINE, engineRpm, gearFor } from '../car/gearbox.js';
+
 /** Formats seconds as m:ss.mmm, or a dash when there is no time yet. */
 export function formatLapTime(seconds) {
   if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return '-';
@@ -25,13 +28,30 @@ export function createHud() {
   const lastLap = element('hud-last-lap-value');
   const bestLap = element('hud-best-lap-value');
   const warning = element('hud-wrong-way');
+  const gear = element('hud-gear');
+  const speedDial = element('hud-speedo')
+    ? createDial(element('hud-speedo'), { max: DIAL.maxSpeedKmh, minor: 10, major: 50, label: 'km/h' })
+    : null;
+  const rpmDial = element('hud-tacho')
+    ? createDial(element('hud-tacho'), {
+        max: DIAL.maxRpm,
+        minor: 250,
+        major: 1000,
+        label: 'rpm x1000',
+        format: (value) => String(value / 1000),
+        redFrom: ENGINE.redlineRpm,
+      })
+    : null;
 
   return {
     show() {
       if (root) root.hidden = false;
     },
-    update({ speedKmh, lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay }) {
+    update({ speedKmh, throttle = 0, lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay }) {
       if (speed) speed.textContent = String(Math.round(Math.abs(speedKmh)));
+      speedDial?.set(Math.abs(speedKmh));
+      rpmDial?.set(engineRpm(speedKmh, throttle));
+      if (gear) gear.textContent = String(gearFor(speedKmh));
       if (lap) lap.textContent = String(lapNumber);
       if (lapTime) lapTime.textContent = formatLapTime(currentLapTime);
       if (lastLap) lastLap.textContent = formatLapTime(lastLapTime);
