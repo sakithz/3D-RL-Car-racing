@@ -93,7 +93,7 @@ These are not fixed. They need a decision.
 
 ## Off-road ground
 
-**Status: held, not on main.** The collision file, the build naming, `carSurfaces.js` and `tests/offroad.test.js` wait for a decision (below). The helpers they use are on main.
+**Status: on main.**
 
 - **Groups.** Terrain and kerbs are group `offroad`, one surface per node: `offroad/grass/…`, `offroad/gravel/…`, `offroad/kerb/…`. Grass is the hill and grass meshes. Gravel is the gravel terrain and the run-off strips (`gbrmgbrmbx`, assumed to be gravel, to check). Kerb is the rumble strips. Road and pit lane are `asphalt`; walls are `wall`.
 - **Size.** Limited to 15 m (plan distance from the drivable road) by the existing near-road rule. Kept 9,928 of 11,652 source triangles. No simplification: a decimator would need a new dependency, which was not added. The biggest piece, `Object_21` (grass), keeps 4,887 of 4,936.
@@ -104,7 +104,9 @@ These are not fixed. They need a decision.
 - **Respawn rule.** `src/track/respawnRule.js`: `isLost` (below the catch-all, no ground under the car, or more than 15 m from the road), and `respawnIfLost(tracker, car)`, which calls the tracker's own `resetToLastCheckpoint()`. The limits are in `SAFETY`; a test checks that the off-road limit in the manifest matches.
 - **Tests.** `tests/offroad.test.js` (11 tests): surface names, grip table, manifest limit, respawn rule, at least 20 off-road drops (24, grass and gravel), balls and boxes on all 24 do not fall through (24/24 each), six flat 60 m/s grass runs (all pass, clearance 13 to 15 cm, slowest 49.8 m/s), and a ball on road, kerb and grass reports the right surface.
 
-**Blocked: the existing recovery check.** `src/physics/drivingPhysics.js` resets the car only when there is no fixed collider within 3 m below it. Grass is now ground, so a car that steers onto the hill stays on it. The test `Spa hill hold, moving car switch and off-road recovery` then fails. The catch-all also counts as ground for that check, so a car that falls through a low spot would be treated as on the ground. The fix belongs to the car owner: replace the check with `isLost` (using the `groundSurfaces` map), and update that test's scenario. Not done here, because those files are the car owner's.
+**Recovery check (resolved).** `src/physics/drivingPhysics.js` now recovers the car when `isLost` says so: below the catch-all, with no ground surface under it (which includes resting on the catch-all), or more than `SAFETY.maxRoadDistanceMetres` (15 m) from the road. Driving on grass does not recover. The catch-all is not in the ground-surface map, so it never counts as ground.
+
+**Racing-line re-check with grass.** Including the off-road meshes, the 851 hole still measures 29.5 cm around (851.0, -411.5). It is a kerb-height step, not grass-covered. The pit hole at (669.2, -902.4) is still 45 cm.
 
 ## Remaining gap list
 
