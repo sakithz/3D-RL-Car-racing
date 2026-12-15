@@ -53,6 +53,7 @@ function isRevving(controls, car) {
 function toVehicleControls(controls, car) {
   const state = { steering: controls.steer, throttle: 0, brake: 0 };
   state.burnout = burnoutLevel({ speedKmh: forwardSpeed(car) * 3.6, throttle: controls.throttle, brake: controls.brake, handbrake: controls.handbrake });
+  state.handbrake = Boolean(controls.handbrake);
   // A burnout needs the drive step to run: the physics skips a parked car with no throttle.
   if (state.burnout > 0) state.throttle = controls.throttle;
   if (controls.handbrake || isRevving(controls, car)) {
