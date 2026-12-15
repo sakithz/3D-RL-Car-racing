@@ -157,5 +157,5 @@ test('selection: a missing clip or a file outside the manifest is reported', () 
   const manifest = { clips: [{ name: 'x', file: 'assets/audio/raw/a.mp3' }] };
   const problems = validateSelection({ clips: { 'shared/wind_loop': { selected: 'assets/audio/raw/b.mp3', override: null } } }, manifest);
   assert.ok(problems.some((p) => p.includes('shared/wind_loop: picked file is not in the manifest')));
-  assert.ok(problems.some((p) => p.includes('r34/engine_idle: no pick')));
+  assert.ok(problems.some((p) => p.includes('g63/engine_idle: no pick')));
 });
