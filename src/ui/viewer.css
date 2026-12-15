@@ -485,6 +485,47 @@ body.cockpit.cockpit-away #hud-cluster {
   border: 0;
 }
 
+/* Throttle and brake bars beside the dials, filled from the bottom. */
+#hud-pedals {
+  order: 3;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.pedal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.pedal-bar {
+  position: relative;
+  width: 12px;
+  height: 84px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.pedal-bar i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: #6ee07a;
+}
+
+.pedal-bar.brake i {
+  background: #ff6b5b;
+}
+
 /* Transparent meters: numbers get a dark outline so they read over the scene. */
 .dial-number,
 .dial-label {
