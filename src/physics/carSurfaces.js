@@ -1,24 +1,21 @@
 import { BufferAttribute } from 'three';
 import R from '@dimforge/rapier3d-compat';
-import { COLLISION_SURFACES, SURFACE } from '../track/surfaceTypes.js';
-import { classifySurface } from '../track/surfaceClassifier.js';
-import measurements from '../../assets/processed/track-measurements.json' with { type: 'json' };
+import { TRACK } from '../config.js';
 
 export function addPlane(world) {
   world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0));
   return { x: 0, y: 0, z: 0, yaw: 0 };
 }
 
-// Temporary raw Spa adapter until the team's processed collision GLB arrives.
+// Collision vertices are already in metres. Only the spawn coordinates use source units.
 export function addSpa(world, track) {
-  const scale = measurements.metresPerSourceUnit.fromLapLength;
-  track.scale.multiplyScalar(scale);
+  const scale = TRACK.metresPerSourceUnit;
   track.updateMatrixWorld(true);
   const roads = new Set();
   track.traverse((mesh) => {
     if (!mesh.isMesh) return;
-    const type = classifySurface(mesh.material.name);
-    if (!COLLISION_SURFACES.includes(type)) return;
+    const name = mesh.userData.name ?? mesh.name;
+    if (!name.startsWith('road') && !name.startsWith('pit-lane')) return;
     const geometry = mesh.geometry;
     const positions = new BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
     for (let i = 0; i < positions.count; i++)
@@ -33,7 +30,7 @@ export function addSpa(world, track) {
       ? new Uint32Array(geometry.index.array)
       : Uint32Array.from({ length: positions.count }, (_, i) => i);
     const collider = world.createCollider(R.ColliderDesc.trimesh(positions.array, indices));
-    if (type === SURFACE.ROAD) roads.add(collider.handle);
+    if (name.startsWith('road')) roads.add(collider.handle);
   });
   world.step();
   const x = 4024 * scale,

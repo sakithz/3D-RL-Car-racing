@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync } from 'node:fs';
 import { Box3, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { NodeIO } from '@gltf-transform/core';
@@ -60,9 +59,9 @@ for (const id of ['r34', 'g63']) {
     drive(world, car, 120, { throttle: 1, steering: -1 });
     assert.ok(car.body.translation().x > 1);
   });
-  test(id + ' climbs the Spa straight', { skip: !existsSync(ASSET_PATHS.rawTrack) }, async (t) => {
+  test(id + ' climbs the Spa straight', async (t) => {
     const world = makeWorld(t);
-    const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.rawTrack));
+    const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
     const car = createVehicle(world, id, spawn);
     drive(world, car, 60, {});
     drive(world, car, 300, { throttle: 1 });

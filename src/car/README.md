@@ -1,6 +1,6 @@
 # Part 4 · Car physics
 
-Use one car at a time. Run `npm run dev` and open the local URL for the parked R34. Use `?car=g63` for the G63, `?overview` for the original viewer or `?plane` for the flat surface. The preview runs two seconds of braked physics before displaying the resting pose. Run `npm run car:measure` from the repository root to rebuild [car-measurements.json](../../assets/processed/car-measurements.json). Run `npm test` for the flat-plane tests and the Spa straight. The two Spa tests skip when the ignored raw track is absent.
+Use one car at a time. Run `npm run dev` and open the local URL for the parked R34. Use `?car=g63` for the G63, `?overview` for the original viewer or `?plane` for the flat surface. The preview runs two seconds of braked physics before displaying the resting pose. Run `npm run car:measure` from the repository root to rebuild [car-measurements.json](../../assets/processed/car-measurements.json). Run `npm test` for the flat-plane tests and the Spa straight. The Spa tests use the committed collision model.
 
 ## Dimensions in metres
 
@@ -31,7 +31,7 @@ world.step();
 view.sync();
 ```
 
-Steering ranges from −1 left to +1 right. Throttle ranges from −1 reverse to +1 forward. Brake ranges from 0 to 1 and overrides throttle. Call `car.reset()` for the original pose or pass a new ground pose. Headless users can omit the view. The Spa test uses lap-length scale and provisional test geometry only. It verifies the opening straight, not a complete lap.
+Steering ranges from −1 left to +1 right. Throttle ranges from −1 reverse to +1 forward. Brake ranges from 0 to 1 and overrides throttle. Call `car.reset()` for the original pose or pass a new ground pose. Headless users can omit the view. The Spa test uses the processed road mesh in metres. It verifies the opening straight, not a complete lap.
 
 ## Supplied assets
 
