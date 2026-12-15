@@ -78,16 +78,17 @@ test('headlight beams are separate from the modelled lamp lenses', () => {
   const { root, model } = buildModel('r34');
   const lights = createCarLights('r34', specs.r34, coms.r34, root, model);
   assert.equal(lights.group.children.filter((child) => child.isSpotLight).length, 2);
-  assert.ok(lights.group.children.every((child) => !child.isMesh));
+  const cones = lights.group.children.filter((child) => child.name === 'headlight-cone');
+  assert.equal(cones.length, 2);
+  assert.ok(cones.every((cone) => cone.isMesh));
 });
 
-test('r34 uses its real tail lenses, brake lenses and front amber lenses', () => {
+test('r34 uses its real tail lenses and brake lenses, and hides the front side lamps', () => {
   const { root, model } = buildModel('r34');
   const lights = createCarLights('r34', specs.r34, coms.r34, root, model);
   const brake = model.getObjectByName('Object_36');
   const [outer, innerLeft, innerRight] = brake.material;
   const front = model.getObjectByName('Object_38');
-  const [frontLeft, frontRight] = front.material;
   const headlights = model.getObjectByName('Object_51');
   const [headlight] = headlights.material;
 
@@ -105,14 +106,11 @@ test('r34 uses its real tail lenses, brake lenses and front amber lenses', () =>
   lights.update({ speed: 10, yawRate: 0.2 }, 0.05);
   assert.equal(emissive(innerLeft), 0xff8a00);
   assert.equal(emissive(innerRight), 0x240000);
-  assert.equal(emissive(frontLeft), 0xff8a00);
-  assert.equal(emissive(frontRight), 0);
 
   lights.update({ speed: 10, yawRate: -0.2 }, 0.05);
   assert.equal(emissive(innerLeft), 0x240000);
   assert.equal(emissive(innerRight), 0xff8a00);
-  assert.equal(emissive(frontLeft), 0);
-  assert.equal(emissive(frontRight), 0xff8a00);
+  assert.equal(front.visible, false);
 });
 
 test('g63 lights its real rear lamp strips and headlamp lenses', () => {
