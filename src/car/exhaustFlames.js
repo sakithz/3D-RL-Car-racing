@@ -15,8 +15,15 @@ import {
   Vector3,
 } from 'three';
 import { backfireKind, flameProfileFor } from './flameProfile.js';
+import { layeredNoise } from './noise.js';
 
 const DEFAULT_CAPACITY = 160;
+/** Each flame flickers at its own rate, in radians per second, and by this fraction of its brightness. */
+const FLICKER_RATE_RADIANS_PER_SEC = [16, 26];
+const FLICKER_DEPTH = 0.3;
+/** Flame texture size in pixels, and the noise cells across it. */
+const TEXTURE_SIZE = 96;
+const TEXTURE_NOISE_CELLS = 4;
 const ZERO_VELOCITY = Object.freeze({ x: 0, y: 0, z: 0 });
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -26,9 +33,13 @@ function particleValues(particle) {
   const progress = clamp01(particle.age / particle.life);
   const fadeIn = Math.min(1, progress / 0.08);
   const fadeOut = Math.pow(1 - progress, 1.2);
+  // Two sine waves give an irregular, fire-like flicker.
+  const wave = Math.sin(particle.age * particle.flickerRate + particle.flickerPhase)
+    + 0.5 * Math.sin(particle.age * particle.flickerRate * 1.7 + particle.flickerPhase * 2.3);
+  const flicker = 1 - FLICKER_DEPTH * (0.5 + 0.25 * wave);
   particle.progress = progress;
-  particle.alpha = particle.baseAlpha * fadeIn * fadeOut;
-  particle.size = lerp(particle.startSize, particle.endSize, Math.pow(progress, 0.55));
+  particle.alpha = particle.baseAlpha * fadeIn * fadeOut * flicker;
+  particle.size = lerp(particle.startSize, particle.endSize, Math.pow(progress, 0.55)) * (1 + 0.08 * wave);
 }
 
 /**
@@ -96,6 +107,8 @@ export function createFlameSimulation({ capacity = DEFAULT_CAPACITY, random = Ma
       life,
       angle: random() * Math.PI * 2,
       spin: (random() - 0.5) * 2.4,
+      flickerPhase: random() * Math.PI * 2,
+      flickerRate: lerp(FLICKER_RATE_RADIANS_PER_SEC[0], FLICKER_RATE_RADIANS_PER_SEC[1], random()),
       baseAlpha: profile.opacity * (0.7 + 0.3 * random()),
       startSize: profile.startSize * (0.8 + 0.4 * random()),
       endSize: profile.endSize * (0.75 + 0.5 * random()),
@@ -185,17 +198,21 @@ export function createFlameSimulation({ capacity = DEFAULT_CAPACITY, random = Ma
   };
 }
 
-/** Soft radial hot-spot texture built in memory (no DOM/canvas needed). */
-function createFlameTexture(size = 64) {
+/**
+ * Flame puff texture built in memory: a tongue-shaped blob with a noisy, ragged edge.
+ * The hot core is added in the shader.
+ */
+function createFlameTexture(size = TEXTURE_SIZE) {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const u = ((x + 0.5) / size) * 2 - 1;
       const v = ((y + 0.5) / size) * 2 - 1;
-      const radius = Math.hypot(u, v);
-      const edge = Math.max(0, 1 - radius);
-      const lumpy = 0.86 + 0.14 * Math.sin(u * 6 + v * 4 + 0.7) * Math.cos(v * 7 - u * 3 + 1.1);
-      const alpha = clamp01(Math.pow(edge, 2.0) * lumpy * 1.25);
+      // Narrow toward +v so the blob tapers into a tongue.
+      const taper = 1 - 0.35 * Math.max(0, v);
+      const edge = clamp01(1 - Math.hypot(u / taper, v * 0.9));
+      const noise = layeredNoise((x / size) * TEXTURE_NOISE_CELLS, (y / size) * TEXTURE_NOISE_CELLS);
+      const alpha = clamp01(Math.pow(edge, 1.4) * (0.35 + 0.95 * noise));
       const offset = (y * size + x) * 4;
       data[offset] = 255;
       data[offset + 1] = 255;
