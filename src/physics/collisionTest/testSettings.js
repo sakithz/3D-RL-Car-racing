@@ -50,3 +50,16 @@ export const FAST_TEST = Object.freeze({
   /** Smaller step used to check whether a finer step fixes tunnelling. */
   fineTimeStepDivisor: 2,
 });
+
+/** Off-road tests: drops on grass and gravel, and fast runs over flat grass. Metres and m/s. */
+export const OFFROAD_TEST = Object.freeze({
+  dropsPerSurface: 12,
+  minSpacing: 6,
+  runCount: 6,
+  /** Half the run-up length, measured to check the ground is flat (m). */
+  runHalfLength: 12,
+  /** Largest height difference over the run for it to count as flat (m). */
+  maxRunRise: 2,
+  /** Speed of the fast off-road runs (m/s). */
+  speed: 60,
+});
