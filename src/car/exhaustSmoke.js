@@ -241,7 +241,7 @@ export function createExhaustSmoke(viewer, { capacity = DEFAULT_CAPACITY } = {})
 
   const texture = createSmokeTexture();
   const color = new Color();
-  const defaultColor = smokeProfileFor('r34').color;
+  const defaultColor = smokeProfileFor('porsche').color;
   color.setRGB(defaultColor[0], defaultColor[1], defaultColor[2], SRGBColorSpace);
   const material = new ShaderMaterial({
     uniforms: {
