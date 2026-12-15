@@ -128,3 +128,26 @@ test('chase framing stays fixed in reverse and through turns at different refres
     }
   }
 });
+
+test('cockpit look can turn all the way round and pitch up or down', async () => {
+  const { setDriverPose } = await import('../src/ui/drivingCamera.js');
+  const camera = new PerspectiveCamera();
+  const root = new PerspectiveCamera();
+  root.rotation.y = Math.PI / 2;
+  root.position.set(10, 0.5, 20);
+  const car = { root, com: 0.5, id: 'r34' };
+  setDriverPose(camera, car, { yaw: 0, pitch: 0 });
+  const forward = camera.getWorldDirection(new Vector3());
+  setDriverPose(camera, car, { yaw: Math.PI, pitch: 0 });
+  const behind = camera.getWorldDirection(new Vector3());
+  assert.ok(behind.dot(forward) < -0.98, 'a half turn looks straight back');
+  setDriverPose(camera, car, { yaw: 2 * Math.PI, pitch: 0 });
+  assert.ok(camera.getWorldDirection(new Vector3()).dot(forward) > 0.999, 'a full turn is back to forward');
+  setDriverPose(camera, car, { yaw: 0, pitch: 0.5 });
+  const levelY = (() => {
+    setDriverPose(camera, car, { yaw: 0, pitch: 0 });
+    return camera.getWorldDirection(new Vector3()).y;
+  })();
+  setDriverPose(camera, car, { yaw: 0, pitch: 0.5 });
+  assert.ok(camera.getWorldDirection(new Vector3()).y > levelY + 0.3, 'pitch up looks up');
+});
