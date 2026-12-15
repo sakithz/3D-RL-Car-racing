@@ -16,7 +16,14 @@ import {
 } from 'three';
 import { smokeLoad, smokeProfileFor } from './smokeProfile.js';
 
-const DEFAULT_CAPACITY = 240;
+const DEFAULT_CAPACITY = 360;
+/** Sideways drift of a puff, in metres per second at birth. It eases off as the puff spreads. */
+const SWAY_METRES_PER_SEC = 0.35;
+/** Each puff sways at its own rate, in radians per second. */
+const SWAY_RATE_RADIANS_PER_SEC = [0.8, 1.6];
+/** Texture size in pixels, and the noise cells across it. */
+const TEXTURE_SIZE = 128;
+const TEXTURE_NOISE_CELLS = 5;
 const ZERO_VELOCITY = Object.freeze({ x: 0, y: 0, z: 0 });
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -78,6 +85,8 @@ export function createSmokeSimulation({ capacity = DEFAULT_CAPACITY, random = Ma
       life,
       angle: random() * Math.PI * 2,
       spin: (random() - 0.5) * 0.9,
+      swayPhase: random() * Math.PI * 2,
+      swayRate: lerp(SWAY_RATE_RADIANS_PER_SEC[0], SWAY_RATE_RADIANS_PER_SEC[1], random()),
       baseAlpha: profile.opacity * (0.55 + 0.45 * lastLoad),
       startSize: profile.startSize * (0.85 + 0.3 * random()),
       endSize: profile.endSize * (0.8 + 0.4 * random()),
@@ -106,6 +115,9 @@ export function createSmokeSimulation({ capacity = DEFAULT_CAPACITY, random = Ma
       particle.velocity.z *= drag;
       particle.velocity.y = particle.velocity.y * drag + profile.rise * dt;
       particle.position.addScaledVector(particle.velocity, dt);
+      const sway = SWAY_METRES_PER_SEC * (1 - particle.progress) * Math.sin(particle.age * particle.swayRate + particle.swayPhase);
+      particle.position.x += sway * dt;
+      particle.position.z += sway * 0.5 * dt;
       particle.angle += particle.spin * dt;
       particleValues(particle);
     }
@@ -139,17 +151,54 @@ export function createSmokeSimulation({ capacity = DEFAULT_CAPACITY, random = Ma
   };
 }
 
-/** Soft, slightly lumpy cloud texture built in memory (no DOM/canvas needed). */
-function createSmokeTexture(size = 64) {
+/** Hash of two integers to [0, 1). Used for the noise lattice. */
+function lattice(x, y) {
+  const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** Smooth value noise in [0, 1). */
+function valueNoise(x, y) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = yf * yf * (3 - 2 * yf);
+  const a = lattice(xi, yi);
+  const b = lattice(xi + 1, yi);
+  const c = lattice(xi, yi + 1);
+  const d = lattice(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/** Four octaves of value noise: wispy edges at several scales. */
+function layeredNoise(x, y) {
+  let sum = 0;
+  let amplitude = 0.5;
+  let frequency = 1;
+  for (let octave = 0; octave < 4; octave++) {
+    sum += amplitude * valueNoise(x * frequency, y * frequency);
+    frequency *= 2;
+    amplitude *= 0.5;
+  }
+  return sum;
+}
+
+/**
+ * Soft puff texture built in memory (no DOM or canvas needed). Dense in the middle, with
+ * layered noise breaking up the edge so the puffs read as smoke rather than blobs.
+ */
+function createSmokeTexture(size = TEXTURE_SIZE) {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const u = ((x + 0.5) / size) * 2 - 1;
       const v = ((y + 0.5) / size) * 2 - 1;
-      const radius = Math.hypot(u, v);
-      const edge = Math.max(0, 1 - radius);
-      const lumpy = 0.78 + 0.22 * Math.sin(u * 7 + v * 3 + 1.2) * Math.cos(v * 8 - u * 2 + 0.4);
-      const alpha = clamp01(Math.pow(edge, 1.6) * lumpy * 1.1);
+      const edge = clamp01(1 - Math.hypot(u, v));
+      const soft = edge * edge * (3 - 2 * edge);
+      const noise = layeredNoise((x / size) * TEXTURE_NOISE_CELLS, (y / size) * TEXTURE_NOISE_CELLS);
+      const alpha = clamp01(Math.pow(soft, 1.3) * (0.45 + 0.9 * noise));
       const offset = (y * size + x) * 4;
       data[offset] = 255;
       data[offset + 1] = 255;
