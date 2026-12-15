@@ -45,21 +45,9 @@ function buildModel(id) {
   const model = new Group();
   root.add(model);
   if (id === 'porsche') {
-    addPart(model, 'Object_36', [
-      [0.656, -2.153, 0.196, 0.072],
-      [0.462, -2.204, 0.148, 0.038],
-      [-0.462, -2.204, 0.148, 0.038],
-      [-0.656, -2.153, 0.196, 0.072],
-    ]);
-    addPart(model, 'Object_51', [
-      [0.574, 2.03, 0.392, 0.296],
-      [-0.574, 2.03, 0.392, 0.296],
-      [0.656, -2.153, 0.196, 0.072],
-      [-0.656, -2.153, 0.196, 0.072],
-    ]);
-    addPart(model, 'Object_38', [
-      [0.628, 2.119, 0.102, 0.045],
-      [-0.628, 2.119, 0.102, 0.045],
+    addPart(model, 'Window_Geo_lodA_RED_GLASS_0', [
+      [-0.387, -2.018, 0.774, 0.388],
+      [0.387, -2.018, 0.774, 0.388],
     ]);
   } else {
     addPart(model, 'Object_335', [
@@ -104,4 +92,18 @@ test('g63 lights its real rear lamp strips and headlamp lenses', () => {
   lights.update({ speed: 10, yawRate: 0.2 }, 0.05);
   assert.equal(emissive(left), 0xff8a00);
   assert.equal(emissive(right), 0x240000);
+});
+
+test('porsche lights its rear glass strip for brakes and indicators', () => {
+  const { root, model } = buildModel('porsche');
+  const lights = createCarLights('porsche', specs.porsche, coms.porsche, root, model);
+  const [left, right] = model.getObjectByName('Window_Geo_lodA_RED_GLASS_0').material;
+
+  lights.update({ brake: true }, 1 / 60);
+  assert.equal(emissive(left), 0xff0505);
+  assert.equal(emissive(right), 0xff0505);
+
+  lights.update({ speed: 10, yawRate: -0.2 }, 0.05);
+  assert.equal(emissive(left), 0x240000);
+  assert.equal(emissive(right), 0xff8a00);
 });
