@@ -1,5 +1,6 @@
 import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { createCarLights } from './lights.js';
 
 // Interior steering-wheel meshes per car. The wheel spins in its own plane, whose normal is the car's
 // Z axis. A positive turn of the front wheels (steering left) turns the rim the same way.
@@ -44,6 +45,7 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
     part.applyMatrix4(node.matrixWorld);
     model.add(part);
   });
+  const lights = createCarLights(id, spec, com, root, model);
   const wheels = spec.wheels.map(({ centre, meshes }) => {
     const pivot = new Group();
     pivot.position.fromArray(centre);
@@ -100,5 +102,5 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
   function setCockpit(enabled) {
     for (const panel of glass) panel.visible = !enabled;
   }
-  return { id, com, root, wheels, steeringWheel, capture, sync, setCockpit };
+  return { id, com, root, wheels, steeringWheel, lights, capture, sync, setCockpit };
 }
