@@ -179,3 +179,39 @@ test('parked vehicle swaps keep all four tyres visible and grounded after reset'
     check();
   }
 });
+
+test('loose surfaces reduce acceleration and grip and increase coasting losses', t => {
+  const results = [];
+  for (const surface of ['asphalt', 'kerb', 'grass', 'gravel']) {
+    const world = makeWorld(t);
+    const spawn = addPlane(world);
+    for (const handle of spawn.groundSurfaces.keys()) spawn.groundSurfaces.set(handle, surface);
+    const car = createVehicle(world, 'r34', spawn);
+    drive(world, car, 60, {});
+    assert.deepEqual(car.surfaces, Array(4).fill(surface));
+    drive(world, car, 90, { throttle: 1 });
+    const speed = car.body.linvel().z;
+    car.body.setLinvel({ x: 0, y: 0, z: 10 }, true);
+    drive(world, car, 30, {});
+    results.push([speed, car.body.linvel().z, car.controller.wheelFrictionSlip(0)]);
+  }
+  for (let i = 1; i < results.length; i++) {
+    assert.ok(results[i].every((value, j) => value < results[i-1][j]), JSON.stringify(results));
+  }
+});
+
+test('steering eases into turns and limits lock at speed', t => {
+  const world = makeWorld(t);
+  const car = createVehicle(world, 'g63', addPlane(world));
+  drive(world, car, 60, {});
+  drive(world, car, 1, { steering: 1 });
+  const initial = Math.abs(car.controller.wheelSteering(1));
+  drive(world, car, 45, { steering: 1 });
+  const low = Math.abs(car.controller.wheelSteering(1));
+  assert.ok(initial < 0.04 && low > 0.45);
+  car.reset();
+  drive(world, car, 60, {});
+  car.body.setLinvel({ x: 0, y: 0, z: 35 }, true);
+  drive(world, car, 15, { steering: 1 });
+  assert.ok(Math.abs(car.controller.wheelSteering(1)) < low / 5);
+});

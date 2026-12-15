@@ -1,12 +1,14 @@
 import R from '@dimforge/rapier3d-compat';
 import dimensions from '../../assets/processed/car-measurements.json' with { type: 'json' };
-import { PHYSICS } from '../config.js';
+import { GRIP, PHYSICS } from '../config.js';
 
 // Simulation tuning. Body origin is at the mass centre above the axle midpoint.
 export const tuning = {
-  r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 1.25 },
-  g63: { mass: 2550, com: 0.64, acceleration: 5, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64 },
+  r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 1.25, lateralLimit: 11.8, steeringRate: 1.7 },
+  g63: { mass: 2550, com: 0.64, acceleration: 5, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64, lateralLimit: 8.7, steeringRate: 1.25 },
 };
+// Additional rolling deceleration in m/s² on loose or uneven ground.
+const resistance = { asphalt: 0, kerb: 0.25, grass: 1.2, gravel: 1.9 };
 const dt = PHYSICS.timeStepSeconds;
 const stiffness = 42;
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -60,6 +62,13 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }) {
     controller.setWheelMaxSuspensionForce(i, mass * 10);
     controller.setWheelFrictionSlip(i, 1.6);
   });
+  const surfaces = Array(4).fill(null);
+  function sampleSurfaces() {
+    for (let i = 0; i < 4; i++) {
+      const ground = controller.wheelIsInContact(i) && controller.wheelGroundObject(i);
+      surfaces[i] = ground ? (spawn.groundSurfaces?.get(ground.handle) ?? 'asphalt') : null;
+    }
+  }
   let angle = 0;
   function reset({ x, y, z, yaw = 0 } = spawn) {
     angle = 0;
@@ -72,24 +81,39 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }) {
   // Call once before each world.step(). Positive steering turns right.
   function update({ steering = 0, throttle = 0, brake = 0 } = {}) {
     const speed = Math.abs(controller.currentVehicleSpeed());
-    const target = (-clamp(steering, -1, 1) * 0.54) / (1 + 0.006 * speed * speed);
-    angle += clamp(target - angle, -2 * dt, 2 * dt);
+    // Bicycle model: lateral acceleration = speed² * tan(angle) / wheelbase.
+    // Ramp keyboard inputs and allow finer gamepad adjustments near centre.
+    const { lateralLimit, steeringRate } = tuning[id];
+    const maxAngle = Math.min(0.54, Math.atan2(lateralLimit * spec.wheelbase, speed * speed));
+    const input = clamp(steering, -1, 1);
+    const target = -input * (0.72 + 0.28 * input * input) * maxAngle;
+    const rate = target === 0 ? 9 : 6;
+    const change = (target - angle) * (1 - Math.exp(-rate * dt));
+    angle += clamp(change, -steeringRate * dt, steeringRate * dt);
     // Ackermann geometry: both front wheels turn around a common point on the rear axle.
     const curvature = Math.tan(angle) / spec.wheelbase;
     const brakeImpulse = clamp(brake, 0, 1) * mass * 10 * brakeStrength * dt;
+    let rolling = 0;
     for (let i = 0; i < 4; i++) {
+      const grip = GRIP[surfaces[i]] ?? 1;
+      rolling += (resistance[surfaces[i]] ?? 0) / 4;
+      controller.setWheelFrictionSlip(i, 1.6 * grip);
+      controller.setWheelSideFrictionStiffness(i, grip);
       const lateralOffset = spec.wheels[i].centre[0];
       const wheelAngle = Math.atan2(spec.wheelbase * curvature, 1 - lateralOffset * curvature);
       controller.setWheelSteering(i, i < 2 ? wheelAngle : 0);
-      controller.setWheelEngineForce(i, brake > 0 ? 0 : (clamp(throttle, -1, 1) * mass * acceleration) / 4);
+      controller.setWheelEngineForce(i, brake > 0 ? 0 : (clamp(throttle, -1, 1) * mass * acceleration * grip) / 4);
       const axleShare = i < 2 ? frontBrakeShare : 1 - frontBrakeShare;
-      controller.setWheelBrake(i, brakeImpulse * axleShare / 2);
+      controller.setWheelBrake(i, brakeImpulse * axleShare * grip / 2);
     }
     // Quadratic air resistance, applied at the centre of mass. No persistent forces on reset.
     const velocity = body.linvel();
-    const drag = -0.5 * 1.225 * dragArea * Math.hypot(velocity.x, velocity.z) * dt;
+    const planarSpeed = Math.hypot(velocity.x, velocity.z);
+    const rollingDrag = mass * rolling / Math.max(1, planarSpeed);
+    const drag = -(0.5 * 1.225 * dragArea * planarSpeed + rollingDrag) * dt;
     body.applyImpulse({ x: drag * velocity.x, y: 0, z: drag * velocity.z }, true);
     controller.updateVehicle(dt);
+    sampleSurfaces();
   }
-  return { id, body, controller, collider, update, reset, spec, com, loadedLength };
+  return { id, body, controller, collider, update, reset, surfaces, sampleSurfaces, spec, com, loadedLength };
 }
