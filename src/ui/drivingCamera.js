@@ -1,8 +1,23 @@
-import { Vector3 } from 'three';
+import { Euler, Quaternion, Vector3 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createChaseCamera } from './chaseCamera.js';
 
-export function createDrivingCamera(camera, canvas) {
+// Eye offsets in metres above the axle midpoint, aligned with each model's steering wheel.
+const seats = {
+  r34: new Vector3(-0.36, 1.055, -0.16),
+  g63: new Vector3(0.43, 1.65, -0.17),
+};
+const lookForward = new Quaternion().setFromEuler(new Euler(-0.105, Math.PI, 0, 'YXZ'));
+
+export function setDriverPose(camera, car) {
+  camera.quaternion.copy(car.root.quaternion);
+  camera.position.copy(seats[car.id]);
+  camera.position.y -= car.com;
+  camera.position.applyQuaternion(camera.quaternion).add(car.root.position);
+  camera.quaternion.multiply(lookForward);
+}
+
+export function createDrivingCamera(camera, canvas, getCar) {
   const chase = createChaseCamera(camera);
   const orbit = new OrbitControls(camera, canvas);
   orbit.enablePan = false;
@@ -12,13 +27,33 @@ export function createDrivingCamera(camera, canvas) {
   const centre = new Vector3();
   const delta = new Vector3();
   let inspecting = false;
+  let cockpit = false;
+  let snapNext = false;
+  const button = document.getElementById('camera-toggle');
+  button.hidden = false;
+  function setCockpit(enabled) {
+    cockpit = enabled;
+    inspecting = false;
+    orbit.enabled = !enabled;
+    camera.near = enabled ? 0.025 : 0.1;
+    camera.fov = enabled ? 76 : 58;
+    camera.updateProjectionMatrix();
+    button.textContent = enabled ? 'Chase (F)' : 'Cockpit (I)';
+    snapNext = true;
+  }
+  button.addEventListener('click', () => setCockpit(!cockpit));
   orbit.addEventListener('start', () => {
     inspecting = true;
   });
   window.addEventListener('keydown', (event) => {
-    if (event.code === 'KeyF' && !event.metaKey && !event.ctrlKey) inspecting = false;
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.code === 'KeyF') setCockpit(false);
+    if (event.code === 'KeyI') setCockpit(!cockpit);
   });
   return function update(pose, dt, snap = false) {
+    const view = getCar();
+    view.setCockpit(cockpit);
+    if (cockpit) return setDriverPose(camera, view);
     centre.set(pose.x, pose.y, pose.z);
     if (inspecting) {
       camera.position.add(delta.subVectors(centre, orbit.target));
@@ -27,8 +62,9 @@ export function createDrivingCamera(camera, canvas) {
     } else {
       orbit.target.copy(centre);
       const target = { position: centre, yaw: pose.yaw };
-      if (snap) chase.snap(target);
+      if (snap || snapNext) chase.snap(target);
       else chase.update(target, dt);
+      snapNext = false;
     }
   };
 }

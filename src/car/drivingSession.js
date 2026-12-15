@@ -120,7 +120,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   const checkpoints = createCheckpoints(centreline, CHECKPOINT_COUNT);
   const tracker = collision ? createLapTracker(centreline, checkpoints) : null;
   const updateSun = viewer.enableDrivingShadows();
-  const updateCamera = createDrivingCamera(viewer.camera, viewer.renderer.domElement);
+  const updateCamera = createDrivingCamera(viewer.camera, viewer.renderer.domElement, () => carView);
   const input = createDrivingInput();
   const hud = createHud();
   hud.show();

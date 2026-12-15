@@ -13,7 +13,8 @@ export async function loadCarModel(vehicle) {
 
 // Use the exported rest geometry for rigid parts. The R34 has a skeletal rig
 // whose bone transforms would otherwise override the wheel pivots.
-export function bindCarModel(scene, { spec, com, body, controller, loadedLength }) {
+export function bindCarModel(scene, { id, spec, com, body, controller, loadedLength }) {
+  const glass = [];
   const root = new Group();
   const model = new Group();
   root.add(model);
@@ -26,6 +27,9 @@ export function bindCarModel(scene, { spec, com, body, controller, loadedLength 
     if (!node.isMesh) return;
     const part = new Mesh(node.geometry, node.material);
     part.name = node.name;
+    // The windshield overlays are tinted for exterior viewing and obscure the road inside.
+    if (/^(GlassLivery|IntWindows|ExtWindowsGlass_0)/.test(part.material.name)) glass.push(part);
+    if (part.material.transparent) part.material.depthWrite = false;
     part.castShadow = !node.material.transparent;
     part.receiveShadow = true;
     part.applyMatrix4(node.matrixWorld);
@@ -51,5 +55,8 @@ export function bindCarModel(scene, { spec, com, body, controller, loadedLength 
       wheel.rotation.set(controller.wheelRotation(i), controller.wheelSteering(i), 0, 'YXZ');
     });
   }
-  return { root, wheels, sync };
+  function setCockpit(enabled) {
+    for (const panel of glass) panel.visible = !enabled;
+  }
+  return { id, com, root, wheels, sync, setCockpit };
 }

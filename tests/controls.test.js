@@ -95,3 +95,17 @@ test('tiny gamepad trigger noise does not start a parked car', () => {
   assert.equal(input.poll().throttle, 0);
   assert.equal(input.poll().brake, 0);
 });
+
+test('driver camera follows the seat and looks down the car forward axis', async () => {
+  const { setDriverPose } = await import('../src/ui/drivingCamera.js');
+  const camera = new PerspectiveCamera();
+  for (const id of ['g63', 'r34']) {
+    const root = new PerspectiveCamera();
+    root.rotation.y = Math.PI / 2;
+    root.position.set(10, 0.5, 20);
+    setDriverPose(camera, { root, com: 0.5, id });
+    assert.ok(camera.getWorldDirection(new Vector3()).x > 0.98);
+    assert.ok(camera.position.y > 1 && camera.position.y < 1.8);
+    assert.equal(camera.position.z > 20, id === 'r34');
+  }
+});
