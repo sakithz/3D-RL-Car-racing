@@ -3,6 +3,8 @@ import { createHeadlightBeam } from './headlightBeam.js';
 
 const COLOURS = Object.freeze({
   headlight: 0xfff6dd,
+  // The beam is warmer than the lens so it does not wash the white body out.
+  beam: 0xffc977,
   headlightGlow: 0xffe9b8,
   brakeOff: 0x920000,
   brakeOffGlow: 0x240000,
@@ -115,7 +117,7 @@ export function createCarLights(id, spec, com, root, model) {
     const target = new Object3D();
     target.position.set(x, -com, z + 18);
     beam.target = target;
-    const cone = createHeadlightBeam(COLOURS.headlight);
+    const cone = createHeadlightBeam(COLOURS.beam);
     cone.position.set(x, y, z);
     group.add(beam, target, cone);
   });
