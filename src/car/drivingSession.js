@@ -63,6 +63,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
 
   if (!collision) {
     const floor = new Mesh(new PlaneGeometry(500, 500), new MeshStandardMaterial({ color: 0x46505b }));
+    floor.receiveShadow = true;
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.005;
     viewer.scene.add(floor, new GridHelper(500, 200, 0x8494a7, 0x596877));
@@ -118,6 +119,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   );
   const checkpoints = createCheckpoints(centreline, CHECKPOINT_COUNT);
   const tracker = collision ? createLapTracker(centreline, checkpoints) : null;
+  const updateSun = viewer.enableDrivingShadows();
   const updateCamera = createDrivingCamera(viewer.camera, viewer.renderer.domElement);
   const input = createDrivingInput();
   const hud = createHud();
@@ -197,6 +199,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
 
     carView.sync();
+    updateSun(carView.root.position);
     updateCamera(pose, dt);
     hud.update({
       speedKmh: Math.abs(forwardSpeed(car)) * 3.6,

@@ -50,6 +50,9 @@ async function start() {
     return;
   }
 
+  track?.traverse((node) => {
+    if (node.isMesh) node.receiveShadow = true;
+  });
   status.textContent = 'Loading car…';
   const collision = track ? await loadTrackModel(collisionUrl) : null;
   if (collision) {

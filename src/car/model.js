@@ -26,6 +26,8 @@ export function bindCarModel(scene, { spec, com, body, controller, loadedLength 
     if (!node.isMesh) return;
     const part = new Mesh(node.geometry, node.material);
     part.name = node.name;
+    part.castShadow = !node.material.transparent;
+    part.receiveShadow = true;
     part.applyMatrix4(node.matrixWorld);
     model.add(part);
   });

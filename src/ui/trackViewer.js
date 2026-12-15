@@ -1,4 +1,4 @@
-import { Box3, Color, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
+import { Box3, Color, DirectionalLight, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 const SKY_COLOUR = 0x9fc4e8;
@@ -21,7 +21,7 @@ export function createTrackViewer(container, { orbit = true } = {}) {
   scene.add(new HemisphereLight(0xffffff, 0x556655, 1.4));
   const sun = new DirectionalLight(0xffffff, 2);
   sun.position.set(0.4, 1, 0.3);
-  scene.add(sun);
+  scene.add(sun, sun.target);
 
   const renderer = new WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(window.devicePixelRatio);
@@ -53,6 +53,22 @@ export function createTrackViewer(container, { orbit = true } = {}) {
     scene,
     camera,
     renderer,
+    // Keep a small shadow map around the moving vehicle instead of covering all of Spa.
+    enableDrivingShadows() {
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = PCFShadowMap;
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      Object.assign(sun.shadow.camera, { left: -12, right: 12, bottom: -12, top: 12, near: 1, far: 80 });
+      sun.shadow.camera.updateProjectionMatrix();
+      sun.shadow.normalBias = 0.018;
+      sun.shadow.bias = -0.0002;
+      const offset = sun.position.clone().normalize().multiplyScalar(40);
+      return (position) => {
+        sun.target.position.copy(position);
+        sun.position.copy(position).add(offset);
+      };
+    },
     focusCar(car) {
       camera.near = 0.05;
       camera.far = 5000;
