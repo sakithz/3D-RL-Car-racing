@@ -1,5 +1,5 @@
 import { TRACK } from '../../config.js';
-import { COLLISION_GROUP } from '../../track/collisionGroups.js';
+import { COLLISION_GROUP, drivableTriangles } from '../../track/collisionGroups.js';
 import { LAP_WAYPOINTS } from '../../../tools/lib/lapWaypoints.js';
 import { DROP_POINTS } from './testSettings.js';
 
@@ -40,7 +40,7 @@ const toPoint = (name, triangle) => {
  * @returns {{ name: string, x: number, y: number, z: number, group: string }[]}
  */
 export function selectDropPoints(triangles) {
-  const solid = triangles.filter((triangle) => areaOf(triangle) >= DROP_POINTS.minTriangleArea);
+  const solid = drivableTriangles(triangles).filter((triangle) => areaOf(triangle) >= DROP_POINTS.minTriangleArea);
   const scale = TRACK.metresPerSourceUnit;
 
   const lap = LAP_WAYPOINTS.map(([x, z], index) => toPoint(`lap ${index}`, nearestTriangle(solid, x * scale, z * scale)));
@@ -61,7 +61,7 @@ export function selectDropPoints(triangles) {
 
   const special = [
     toPoint(`steepest lap grade (${(steepest.grade * 100).toFixed(0)}%)`, gradeMiddle),
-    toPoint('start line', nearestTriangle(solid, DROP_POINTS.startLineSource[0] * scale, DROP_POINTS.startLineSource[1] * scale)),
+    toPoint('start line', nearestTriangle(solid, TRACK.startLineSource[0] * scale, TRACK.startLineSource[1] * scale)),
     toPoint('hairpin spur', solid.reduce((north, triangle) => (centreOf(triangle)[2] < centreOf(north)[2] ? triangle : north))),
     toPoint('pit lane', nearestTriangle(pitLane, pitCentre[0], pitCentre[2])),
   ];
