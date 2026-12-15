@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+
+# Raw source model (21 MB, CC-BY, re-downloadable from Sketchfab).
+# Only the processed outputs in assets/processed are committed.
+assets/raw/*
+!assets/raw/.gitkeep
