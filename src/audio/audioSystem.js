@@ -80,12 +80,15 @@ export function createAudioSystem({ doc = document, win = window, storage = win.
     master.connect(ctx.destination);
     applyMaster();
     const buffers = new Map();
+    // Clips that share a file and a crossfade (the R34 and G63 engine loops use the same takes)
+    // are decoded once and shared, which halves their memory.
+    const loading = new Map();
     await Promise.all(
       REQUIRED_CLIPS.map(async (key) => {
-        const oneShot = ONE_SHOT_CLIPS.has(key);
-        const buffer = await loadClip(ctx, CLIP_URLS[key], key, {
-          crossfadeSec: oneShot ? 0 : AUDIO.loopCrossfadeSec,
-        });
+        const crossfadeSec = ONE_SHOT_CLIPS.has(key) ? 0 : AUDIO.loopCrossfadeSec;
+        const shareKey = CLIP_URLS[key] + '|' + crossfadeSec;
+        if (!loading.has(shareKey)) loading.set(shareKey, loadClip(ctx, CLIP_URLS[key], key, { crossfadeSec }));
+        const buffer = await loading.get(shareKey);
         if (buffer) buffers.set(key, buffer);
       }),
     );
