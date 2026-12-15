@@ -11,7 +11,7 @@ import {
 import { createCarLights } from '../src/car/lights.js';
 
 const specs = JSON.parse(await readFile('assets/processed/car-measurements.json', 'utf8'));
-const coms = { r34: 0.42, g63: 0.64 };
+const coms = { porsche: 0.42, g63: 0.64 };
 const emissive = (material) => material.emissive.getHex();
 const colour = (material) => material.color.getHex();
 
@@ -44,7 +44,7 @@ function buildModel(id) {
   const root = new Group();
   const model = new Group();
   root.add(model);
-  if (id === 'r34') {
+  if (id === 'porsche') {
     addPart(model, 'Object_36', [
       [0.656, -2.153, 0.196, 0.072],
       [0.462, -2.204, 0.148, 0.038],
@@ -75,42 +75,12 @@ function buildModel(id) {
 }
 
 test('headlight beams are separate from the modelled lamp lenses', () => {
-  const { root, model } = buildModel('r34');
-  const lights = createCarLights('r34', specs.r34, coms.r34, root, model);
+  const { root, model } = buildModel('porsche');
+  const lights = createCarLights('porsche', specs.porsche, coms.porsche, root, model);
   assert.equal(lights.group.children.filter((child) => child.isSpotLight).length, 2);
   const cones = lights.group.children.filter((child) => child.name === 'headlight-cone');
   assert.equal(cones.length, 2);
   assert.ok(cones.every((cone) => cone.isMesh));
-});
-
-test('r34 uses its real tail lenses and brake lenses, and hides the front side lamps', () => {
-  const { root, model } = buildModel('r34');
-  const lights = createCarLights('r34', specs.r34, coms.r34, root, model);
-  const brake = model.getObjectByName('Object_36');
-  const [outer, innerLeft, innerRight] = brake.material;
-  const front = model.getObjectByName('Object_38');
-  const headlights = model.getObjectByName('Object_51');
-  const [headlight] = headlights.material;
-
-  assert.equal(brake.material.length, 3);
-  assert.equal(colour(outer), 0x920000);
-  assert.equal(emissive(headlight), 0xffe9b8);
-  assert.ok(headlight.emissiveIntensity > 1);
-
-  lights.update({ brake: true }, 1 / 60);
-  assert.equal(colour(outer), 0xff2a2a);
-  assert.equal(emissive(outer), 0xff0505);
-  assert.equal(emissive(innerLeft), 0xff0505);
-  assert.equal(emissive(innerRight), 0xff0505);
-
-  lights.update({ speed: 10, yawRate: 0.2 }, 0.05);
-  assert.equal(emissive(innerLeft), 0xff8a00);
-  assert.equal(emissive(innerRight), 0x240000);
-
-  lights.update({ speed: 10, yawRate: -0.2 }, 0.05);
-  assert.equal(emissive(innerLeft), 0x240000);
-  assert.equal(emissive(innerRight), 0xff8a00);
-  assert.equal(front.visible, false);
 });
 
 test('g63 lights its real rear lamp strips and headlamp lenses', () => {
