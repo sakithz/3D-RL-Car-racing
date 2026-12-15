@@ -16,6 +16,8 @@ export function createTyreTracks(capacity = 4096) {
     depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
   }));
   mesh.frustumCulled = false;
+  // Spa grass and gravel use BLEND, so draw tracks after the terrain but still depth-test them.
+  mesh.renderOrder = 1;
   const last = Array(4).fill(null);
   let count = 0;
 
