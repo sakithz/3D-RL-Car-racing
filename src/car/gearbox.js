@@ -1,5 +1,5 @@
 /**
- * Automatic gearbox used only for the dashboard. Engine speed (RPM) is worked out
+ * Fallback gauge estimates for callers without a physics powertrain. Engine speed (RPM) is worked out
  * from road speed and gear, so the dials move with the car. It does not feed back
  * into the physics.
  */

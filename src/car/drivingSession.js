@@ -1,3 +1,4 @@
+import { createWeather, initialConditions } from '../ui/weather.js';
 import R from '@dimforge/rapier3d-compat';
 import { GridHelper, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
 import { PHYSICS, TRACK } from '../config.js';
@@ -5,11 +6,9 @@ import { createDrivingInput } from '../input/drivingInput.js';
 import { addPlane, addSpa } from '../physics/carSurfaces.js';
 import { createDrivingPhysics } from '../physics/drivingPhysics.js';
 import { createCentreline, createCheckpoints, createLapTracker } from '../track/checkpoints.js';
-import { createStartLightGantry } from '../track/startLights.js';
-import { createStartSequence } from '../track/startSequence.js';
 import { createDrivingCamera } from '../ui/drivingCamera.js';
 import { createHud } from '../ui/hud.js';
-import { engineRpm, revRpm } from './gearbox.js';
+import { revRpm } from './gearbox.js';
 import { createTyreTracks } from './tyreTracks.js';
 import { createExhaustSmoke } from './exhaustSmoke.js';
 import { createExhaustFlames } from './exhaustFlames.js';
@@ -75,12 +74,14 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   if (!collision) {
     const floor = new Mesh(new PlaneGeometry(500, 500), new MeshStandardMaterial({ color: 0x46505b }));
     floor.receiveShadow = true;
+    floor.name = 'test-ground';
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.005;
     viewer.scene.add(floor, new GridHelper(500, 200, 0x8494a7, 0x596877));
   }
 
-  const physics = createDrivingPhysics(world, carId, spawn);
+  const physics = createDrivingPhysics(world, carId, spawn, initialConditions(new URLSearchParams(location.search)));
+  const weather = createWeather(viewer, physics, Boolean(collision));
   let car = physics.car;
   const models = new Map([[carId, await loadCarScene(carId)]]);
   const panels = new Map();
@@ -120,6 +121,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         carView.sync();
         smoke.clear();
         flames.clear();
+        weather.clearSpray();
         tracks.disconnect();
         viewer.scene.add(carView.root);
         const url = new URL(location.href);
@@ -141,17 +143,6 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   );
   const checkpoints = createCheckpoints(centreline, CHECKPOINT_COUNT);
   const tracker = collision ? createLapTracker(centreline, checkpoints) : null;
-  let startSequence = null;
-  let startLights = null;
-  if (collision) {
-    const line = checkpoints[0];
-    const lead = 4;
-    startSequence = createStartSequence();
-    startLights = createStartLightGantry(viewer.scene, {
-      position: [line.position[0] + line.heading[0] * lead, spawn.y, line.position[1] + line.heading[1] * lead],
-      yaw: Math.atan2(line.heading[0], line.heading[1]),
-    });
-  }
   const updateSun = viewer.enableDrivingShadows();
   const updateCamera = createDrivingCamera(viewer.camera, viewer.renderer.domElement, () => carView);
   const input = createDrivingInput();
@@ -182,6 +173,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     carView.sync();
     smoke.clear();
     flames.clear();
+    weather.clearSpray();
     tracks.disconnect();
     tracker?.resetToLastCheckpoint();
     wrongWay = false;
@@ -192,20 +184,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   updateCamera(0, true);
 
   viewer.setFrameCallback((dt) => {
-    const rawControls = input.poll();
-    let controls = rawControls;
-    if (startSequence) {
-      const wasLocked = startSequence.state.locked;
-      const state = startSequence.update(dt);
-      startLights.update(state);
-      if (state.locked) {
-        // Hold the car on the grid while the lights are red; revving in place is still allowed.
-        const revving = rawControls.throttle > 0 && rawControls.brake > 0;
-        if (!revving) controls = { ...rawControls, throttle: 0, brake: 0 };
-      } else if (wasLocked) {
-        notify('Lights out \u2014 go!');
-      }
-    }
+    const controls = input.poll();
     if (controls.reset) {
       if (controls.repair) {
         physics.repair();
@@ -239,6 +218,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         notify(label[type] + ' · ' + Math.round(speed * 3.6) + ' km/h impact · Shift+R to repair');
       }
       tracks.update(car);
+      weather.sampleWater();
       simTime += stepSeconds;
       const pose = carPose(car);
       if (tracker) {
@@ -264,9 +244,10 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     carView.sync(accumulator / stepSeconds);
     const forward = forwardSpeed(car);
     const speedKmh = Math.abs(forward) * 3.6;
-    const rpm = isRevving(controls, car) ? revRpm(controls.throttle) : engineRpm(speedKmh, controls.throttle);
+    const rpm = isRevving(controls, car) ? revRpm(controls.throttle) : car.powertrain.state.rpm;
     audio?.update({
       carId: car.id,
+      rpm,
       speedKmh,
       throttle: controls.throttle,
       surfaces: car.surfaces,
@@ -295,8 +276,12 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     );
     updateSun(carView.root.position);
     updateCamera(dt);
+    weather.update(dt, carView);
     hud.update({
       damage: physics.damage,
+      gearNumber: car.powertrain.state.gear,
+      tyres: car.tyres,
+      wetness: weather.wetness,
       surfaces: car.surfaces,
       speedKmh,
       throttle: controls.throttle,

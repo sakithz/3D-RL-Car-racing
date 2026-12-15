@@ -1,5 +1,5 @@
 import { distanceToEmpty } from './distanceTransform.js';
-import { createRasterGrid, planBounds, rasterizeTriangle, worldToCell } from './rasterGrid.js';
+import { cellToWorld, createRasterGrid, planBounds, rasterizeTriangle, worldToCell } from './rasterGrid.js';
 import { routeAlongCentre, snapToNearestRoad } from './centreRoute.js';
 import { LAP_WAYPOINTS } from './lapWaypoints.js';
 
@@ -34,7 +34,7 @@ function percentile(sortedValues, fraction) {
  * Measures road width and lap length in source-file units.
  * @param {number[][][]} roadTriangles world-space road triangles
  */
-export function measureRoadScale(roadTriangles) {
+export function measureRoadScale(roadTriangles, { includeRoute = false } = {}) {
   const grid = createRasterGrid(planBounds(roadTriangles), CELL_SIZE);
   for (const triangle of roadTriangles) rasterizeTriangle(grid, triangle);
   const edgeDistance = distanceToEmpty(grid.cells, grid.columns, grid.rows);
@@ -58,6 +58,8 @@ export function measureRoadScale(roadTriangles) {
     .sort((a, b) => a - b);
 
   return {
+    ...(includeRoute && { route: legs.flatMap(leg => leg.slice(0, -1).filter((_, i) => i % CHORD_STEP_CELLS === 0)
+      .map(index => cellToWorld(grid, ...cellColumnRow(grid, index)))) }),
     cellSize: CELL_SIZE,
     legCount: legs.length,
     lapLengthChord: legs.reduce((sum, leg) => sum + pathLength(grid, leg, CHORD_STEP_CELLS), 0),

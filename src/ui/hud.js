@@ -33,6 +33,7 @@ export function createHud() {
   const gear = element('hud-gear');
   const throttleBar = element('hud-throttle');
   const brakeBar = element('hud-brake');
+  const tyreValue = element('hud-tyres');
   const speedDial = element('hud-speedo')
     ? createDial(element('hud-speedo'), { max: DIAL.maxSpeedKmh, minor: 10, major: 50, label: 'km/h' })
     : null;
@@ -51,7 +52,7 @@ export function createHud() {
     show() {
       if (root) root.hidden = false;
     },
-    update({ speedKmh, damage = 0, surfaces = [], throttle = 0, brake = 0, rpm = engineRpm(speedKmh, throttle), lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay }) {
+    update({ speedKmh, gearNumber, tyres, wetness, damage = 0, surfaces = [], throttle = 0, brake = 0, rpm = engineRpm(speedKmh, throttle), lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay }) {
       if (damageValue) {
         damageValue.textContent = Math.round(damage) + '%';
         damageValue.style.color = damage >= 60 ? '#ff887a' : damage > 0 ? '#ffd079' : '';
@@ -63,9 +64,14 @@ export function createHud() {
       if (speed) speed.textContent = String(Math.round(Math.abs(speedKmh)));
       speedDial?.set(Math.abs(speedKmh));
       rpmDial?.set(rpm);
-      if (gear) gear.textContent = String(gearFor(speedKmh));
       if (throttleBar) throttleBar.style.height = Math.round(throttle * 100) + '%';
       if (brakeBar) brakeBar.style.height = Math.round(brake * 100) + '%';
+      if (gear) gear.textContent = gearNumber === -1 ? 'R' : String(gearNumber ?? gearFor(speedKmh));
+      if (tyreValue && tyres) {
+        const hottest = Math.max(...tyres.map(t => t.temperatureC));
+        const wear = Math.max(...tyres.map(t => t.wear));
+        tyreValue.textContent = (wetness ? 'Wet' : 'Dry') + ' · ' + Math.round(hottest) + '°C · ' + Math.round(wear * 100) + '% worn';
+      }
       if (lap) lap.textContent = String(lapNumber);
       if (lapTime) lapTime.textContent = formatLapTime(currentLapTime);
       if (lastLap) lastLap.textContent = formatLapTime(lastLapTime);

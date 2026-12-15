@@ -1,6 +1,6 @@
 # Part 4 · Car physics
 
-Use one car at a time. Run `npm run dev` and open the local URL for the parked R34. Use `?car=g63` for the G63, `?overview` for the original viewer or `?plane` for the flat surface. The car stays parked until throttle or reverse is pressed. Releasing the pedals applies gentle braking. Grass and gravel are drivable. Going beyond the recovery limit or tipping over returns the car to its last checkpoint. Release the pedals before driving again.
+Use the Weather and Time menus while driving, or open `?weather=rain&time=night`. The vehicle responds immediately after loading. There is no starting light countdown. Run `npm run dev` and open the local URL for the parked R34. Use `?car=g63` for the G63, `?overview` for the original viewer or `?plane` for the flat surface. The car stays parked until throttle or reverse is pressed. Releasing the pedals applies gentle braking. Grass and gravel are drivable. Going beyond the recovery limit or tipping over returns the car to its last checkpoint. Release the pedals before driving again.
 
 Press I to toggle the driver’s seat in either vehicle. Drag to orbit the moving car, scroll to zoom, and press F to resume the chase camera. Select either car while driving to switch models without restarting the lap. Run `npm run car:measure` from the repository root to rebuild [car-measurements.json](../../assets/processed/car-measurements.json). Run `npm test` for the flat-plane tests and the Spa straight. The Spa tests use the committed collision model.
 
@@ -34,6 +34,29 @@ view.sync();
 ```
 
 Steering ranges from −1 left to +1 right. Throttle ranges from −1 reverse to +1 forward. Brake ranges from 0 to 1 and overrides throttle. Call `car.reset()` for the original pose or pass a new ground pose. Headless users can omit the view. The Spa test uses the processed road mesh in metres. It verifies the opening straight, not a complete lap.
+
+## Headless reinforcement learning
+
+Use a dedicated Rapier world per episode environment. Set its timestep to PHYSICS.timeStepSeconds and add the plane or Spa colliders first.
+
+```js
+import { createDrivingPhysics } from './physics/drivingPhysics.js';
+
+const sim = createDrivingPhysics(world, 'r34', spawn, { training: true });
+const status = sim.step({ steering: 0, throttle: 0.4, brake: 0 });
+// Read sim.car.body, sim.car.surfaces, sim.impact and sim.damage after each step.
+// When status === 'terminated', record sim.termination and the final pose before sim.reset().
+```
+
+Each step advances the world once. Training disables automatic parking, pedal-release braking, speed-based steering limits, joystick shaping and extra angular damping. Steering still takes time to move. Leaving the mapped area, tipping past the recovery threshold or reaching 100% damage ends the episode. The final state stays available until reset. Training resets clear damage and settle the suspension at the starting pose or last recorded checkpoint. The browser retains driving assists and checkpoint recovery.
+
+### Calibration and limits
+
+Run `node tools/benchmarkPhysics.js` for flat-ground 0–100 km/h times, speed after five seconds of coasting from 100 km/h, and full braking distance from 100 km/h to below 0.1 m/s. Each surface uses a uniform plane. Compare these outputs against measured runs for the same vehicle, tyres, surface and conditions before tuning. Reserve separate runs to evaluate the fit.
+
+The nominal wheel power limits (183.34 kW and 453.2 kW), asphalt friction estimate (1.25), surface ratios and rolling losses are provisional. Each tyre uses the previous suspension sample to cap longitudinal force. Rapier handles lateral response. The model uses estimated thermal and wear rates, longitudinal slip inferred from demand, lateral slip angles and a torque-driven automatic shift model. Measured combined-slip curves are unavailable. The impact field `energyLostJ` estimates the decrease in translational kinetic energy along the contact normal. Damage scores scale with energy loss per kilogram and obstacle type. They do not estimate structural failure or occupant injury.
+
+Spa uses a scaled historical mesh. Verify the centreline, widths, elevations, banking and barrier positions against surveyed data before using it for transfer. Compare logged steering, yaw rate and acceleration through corners as well as straight-line results. The current tests cover selected sections and simulated crashes. See [calibration and telemetry](../../docs/calibration.md) for published comparisons, weather options, data limitations and repeatable checks.
 
 ## Supplied assets
 

@@ -128,7 +128,7 @@ export function createAudioSystem({ doc = document, win = window, storage = win.
       const gearing = CAR_GEARS[carId];
       if (!gearing) return;
       const estimated = estimateRpm(speedKmh, throttle, gearing);
-      const rpm = rpmOverride ?? estimated;
+      const rpm = rpmOverride ?? frame.rpm ?? estimated;
       const now = ctx.currentTime;
 
       engines.update({ carId, rpm, throttle });
@@ -150,7 +150,7 @@ export function createAudioSystem({ doc = document, win = window, storage = win.
       effects.update(levels);
 
       lastMix = engineMix(rpm, ENGINE_LOOPS[carId] ? Object.entries(ENGINE_LOOPS[carId]).map(([id, l]) => ({ id, referenceRpm: l.referenceRpm })) : [], ENGINE_MIX);
-      lastState = { carId, rpm, rpmSource: rpmOverride == null ? 'estimated' : 'override', throttle, levels, mix: lastMix, audioState: settings.get().muted ? 'muted' : 'playing' };
+      lastState = { carId, rpm, rpmSource: rpmOverride != null ? 'override' : frame.rpm != null ? 'physics' : 'estimated', throttle, levels, mix: lastMix, audioState: settings.get().muted ? 'muted' : 'playing' };
       panel.render(lastState);
     }),
     /** Called when the car hits something (physics.impact: { type, speed in m/s }). */

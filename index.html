@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23101822' d='M0 0h32v32H0z'/%3E%3Cpath fill='white' d='M0 0h16v16H0zM16 16h16v16H16z'/%3E%3C/svg%3E" />
     <title>3D RL Car Racing</title>
     <link rel="stylesheet" href="/src/ui/viewer.css" />
   </head>
@@ -16,6 +17,7 @@
         <div><dt>Last</dt><dd id="hud-last-lap-value">-</dd></div>
         <div><dt>Best</dt><dd id="hud-best-lap-value">-</dd></div>
         <div><dt>Surface</dt><dd id="hud-surface">Asphalt</dd></div>
+        <div><dt>Tyres</dt><dd id="hud-tyres"></dd></div>
         <div><dt>Damage</dt><dd id="hud-damage">0%</dd></div>
       </dl>
       <div id="hud-cluster">
@@ -37,6 +39,19 @@
       <label><input id="debug-toggle" type="checkbox" /> Colour surfaces (V)</label>
       <label><input id="collider-toggle" type="checkbox" /> Colliders (C)</label>
     </div>
+    <section id="conditions" aria-label="Driving conditions" hidden>
+      <label>Weather
+        <select id="weather">
+          <option value="clear">Clear</option><option value="overcast">Overcast</option>
+          <option value="fog">Fog</option><option value="rain">Rain</option><option value="storm">Storm</option>
+        </select>
+      </label>
+      <label>Time
+        <select id="time-of-day">
+          <option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option>
+        </select>
+      </label>
+    </section>
     <div id="drive-message" role="status" hidden></div>
     <div id="controls-hint" hidden>
       WASD / arrows drive · Space brake · R reset · Shift+R repair · Drag to orbit · Scroll to zoom · F chase
