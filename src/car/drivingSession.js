@@ -64,7 +64,7 @@ function toVehicleControls(controls, car) {
  * Interactive driving session: Rapier vehicle, keyboard/gamepad input,
  * chase camera, HUD and lap timing.
  */
-export async function startDrivingSession(viewer, { collision = null, carId = 'r34' } = {}) {
+export async function startDrivingSession(viewer, { collision = null, carId = 'r34', audio = null } = {}) {
   await R.init();
   const world = new R.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS.timeStepSeconds;
@@ -196,6 +196,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
       carView.capture();
       const result = physics.step(toVehicleControls(controls, car));
       if (physics.impact) carView.bodyDamage.dent(physics.impact);
+      if (physics.impact) audio?.impact(physics.impact);
       if (result === 'recovered') {
         resetSession();
         notify('Back on track · Release and press the accelerator');
@@ -238,6 +239,13 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     const forward = forwardSpeed(car);
     const speedKmh = Math.abs(forward) * 3.6;
     const rpm = isRevving(controls, car) ? revRpm(controls.throttle) : engineRpm(speedKmh, controls.throttle);
+    audio?.update({
+      carId: car.id,
+      speedKmh,
+      throttle: controls.throttle,
+      surfaces: car.surfaces,
+      sideImpulses: [0, 1, 2, 3].map((i) => car.controller.wheelSideImpulse(i)),
+    });
     const exhaustState = {
       id: car.id,
       position: carView.root.position,
