@@ -106,3 +106,4 @@ In week 1, person 4 builds the link against a simple stand-in car, while persons
 ## Credits
 
 - Track: "Circuit de Spa-Francorchamps 1992 layout" by Dave Love, licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Sketchfab](https://sketchfab.com/3d-models/circuit-de-spa-francorchamps-1992-layout-a1223a21df954b9ebf8eb3b7c682eb99). Changes made: scaled to metres, split into a visual model and a collision model, and processed for the web (see `docs/track-assets.md`).
+- Sound effects generated with ElevenLabs (elevenlabs.io). Generated on the free plan; not licensed for commercial use.
