@@ -17,8 +17,11 @@ const burnoutDrive = {
   r34: { driveTorqueNm: 2200, frontBrakeN: 60000 },
   g63: { driveTorqueNm: 3000, frontBrakeN: 60000 },
 };
+// Hardcore handling: tyres give less grip before they break away, and the steering responds more
+// slowly. Each value scales the baseline above (1 = unchanged).
+const HARDCORE = Object.freeze({ grip: 0.9, steering: 0.85 });
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
-const peakFriction = 1.25;
+const peakFriction = 1.25 * HARDCORE.grip;
 // Drive efficiency and rolling deceleration (m/s²).
 const terrain = {
   asphalt: { drive: 1, resistance: 0.14 },
@@ -116,7 +119,8 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const { ambientC, wetness } = weather;
     const { forward, lateral } = longitudinal(body);
     const speed = Math.abs(forward);
-    const { lateralLimit, steeringRate } = tuning[id];
+    const lateralLimit = tuning[id].lateralLimit * HARDCORE.steering;
+    const steeringRate = tuning[id].steeringRate * HARDCORE.steering;
     // The bicycle angle assumes no tyre slip. Allow extra lock for slip and
     // countersteering, keeping the full mechanical range for training.
     const geometric = Math.atan2(lateralLimit * spec.wheelbase, speed * speed);
@@ -148,7 +152,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
       controller.setWheelSuspensionStiffness(i, stiffness * (1 - 0.55 * tyre.suspensionDamage));
       const surface = terrain[surfaces[i]] ?? terrain.asphalt;
       if (surfaces[i]) rolling += (surface.resistance + 1.2 * tyre.wheelDamage + wetness * 0.08) / 4;
-      controller.setWheelFrictionSlip(i, frictionSlip * grip);
+      controller.setWheelFrictionSlip(i, frictionSlip * grip * HARDCORE.grip);
       controller.setWheelSideFrictionStiffness(i, grip);
       const [lateralOffset, , axle] = spec.wheels[i].centre;
       const wheelAngle = Math.atan2(spec.wheelbase * curvature, 1 - lateralOffset * curvature);
