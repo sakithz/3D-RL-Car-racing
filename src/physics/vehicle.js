@@ -4,7 +4,7 @@ import { PHYSICS } from '../config.js';
 
 // Simulation tuning. Body origin is at the mass centre above the axle midpoint.
 export const tuning = {
-  r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 0.8 },
+  r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 1.25 },
   g63: { mass: 2550, com: 0.64, acceleration: 5, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64 },
 };
 const dt = PHYSICS.timeStepSeconds;
