@@ -4,7 +4,7 @@ import { BUMPER_CAMERA, createChaseCamera } from './chaseCamera.js';
 
 // Eye offsets in metres above the axle midpoint, aligned with each model's steering wheel.
 const seats = {
-  r34: new Vector3(-0.36, 1.055, -0.16),
+  porsche: new Vector3(-0.36, 1.1, -0.16),
   g63: new Vector3(0.43, 1.65, -0.17),
 };
 const lookForward = new Quaternion().setFromEuler(new Euler(-0.105, Math.PI, 0, 'YXZ'));
