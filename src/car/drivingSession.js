@@ -7,7 +7,7 @@ import { createDrivingPhysics } from '../physics/drivingPhysics.js';
 import { createCentreline, createCheckpoints, createLapTracker } from '../track/checkpoints.js';
 import { createDrivingCamera } from '../ui/drivingCamera.js';
 import { createHud } from '../ui/hud.js';
-import { engineRpm } from './gearbox.js';
+import { engineRpm, revRpm } from './gearbox.js';
 import { createTyreTracks } from './tyreTracks.js';
 import { createExhaustSmoke } from './exhaustSmoke.js';
 import { loadCarScene, bindCarModel } from './model.js';
@@ -41,9 +41,14 @@ function forwardSpeed(car) {
   return velocity.x * forward.x + velocity.z * forward.z;
 }
 
+/** Accelerator and brake held together while stopped: hold the car and rev the engine. */
+function isRevving(controls, car) {
+  return controls.throttle > 0 && controls.brake > 0 && Math.abs(forwardSpeed(car)) < 0.5;
+}
+
 function toVehicleControls(controls, car) {
   const state = { steering: controls.steer, throttle: 0, brake: 0 };
-  if (controls.handbrake) {
+  if (controls.handbrake || isRevving(controls, car)) {
     state.brake = 1;
   } else if (controls.brake > 0) {
     if (forwardSpeed(car) > 0.5) state.brake = controls.brake;
@@ -228,7 +233,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     carView.sync(accumulator / stepSeconds);
     const forward = forwardSpeed(car);
     const speedKmh = Math.abs(forward) * 3.6;
-    const rpm = engineRpm(speedKmh, controls.throttle);
+    const rpm = isRevving(controls, car) ? revRpm(controls.throttle) : engineRpm(speedKmh, controls.throttle);
     smoke.update(dt, {
       id: car.id,
       position: carView.root.position,
