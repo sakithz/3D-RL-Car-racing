@@ -5,6 +5,8 @@ import { createDrivingInput } from '../input/drivingInput.js';
 import { addPlane, addSpa } from '../physics/carSurfaces.js';
 import { createDrivingPhysics } from '../physics/drivingPhysics.js';
 import { createCentreline, createCheckpoints, createLapTracker } from '../track/checkpoints.js';
+import { createStartLightGantry } from '../track/startLights.js';
+import { createStartSequence } from '../track/startSequence.js';
 import { createDrivingCamera } from '../ui/drivingCamera.js';
 import { createHud } from '../ui/hud.js';
 import { engineRpm, revRpm } from './gearbox.js';
@@ -139,6 +141,17 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   );
   const checkpoints = createCheckpoints(centreline, CHECKPOINT_COUNT);
   const tracker = collision ? createLapTracker(centreline, checkpoints) : null;
+  let startSequence = null;
+  let startLights = null;
+  if (collision) {
+    const line = checkpoints[0];
+    const lead = 4;
+    startSequence = createStartSequence();
+    startLights = createStartLightGantry(viewer.scene, {
+      position: [line.position[0] + line.heading[0] * lead, spawn.y, line.position[1] + line.heading[1] * lead],
+      yaw: Math.atan2(line.heading[0], line.heading[1]),
+    });
+  }
   const updateSun = viewer.enableDrivingShadows();
   const updateCamera = createDrivingCamera(viewer.camera, viewer.renderer.domElement, () => carView);
   const input = createDrivingInput();
@@ -179,7 +192,20 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   updateCamera(0, true);
 
   viewer.setFrameCallback((dt) => {
-    const controls = input.poll();
+    const rawControls = input.poll();
+    let controls = rawControls;
+    if (startSequence) {
+      const wasLocked = startSequence.state.locked;
+      const state = startSequence.update(dt);
+      startLights.update(state);
+      if (state.locked) {
+        // Hold the car on the grid while the lights are red; revving in place is still allowed.
+        const revving = rawControls.throttle > 0 && rawControls.brake > 0;
+        if (!revving) controls = { ...rawControls, throttle: 0, brake: 0 };
+      } else if (wasLocked) {
+        notify('Lights out \u2014 go!');
+      }
+    }
     if (controls.reset) {
       if (controls.repair) {
         physics.repair();
