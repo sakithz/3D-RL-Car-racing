@@ -10,8 +10,11 @@ const NEAR_PLANE_FACTOR = 0.0005;
 const CAMERA_HEIGHT_FACTOR = 1.05;
 const CAMERA_BACK_FACTOR = 0.6;
 
-/** A free-orbit viewer for inspecting the track model. */
-export function createTrackViewer(container) {
+/**
+ * Viewer scene, lights and render loop.
+ * Orbit controls are optional so the same viewer can host the driving camera.
+ */
+export function createTrackViewer(container, { orbit = true } = {}) {
   const scene = new Scene();
   scene.background = new Color(SKY_COLOUR);
 
@@ -25,7 +28,7 @@ export function createTrackViewer(container) {
   container.appendChild(renderer.domElement);
 
   const camera = new PerspectiveCamera(CAMERA_FIELD_OF_VIEW, 1, 1, 1000);
-  const controls = new OrbitControls(camera, renderer.domElement);
+  const controls = orbit ? new OrbitControls(camera, renderer.domElement) : null;
 
   function resize() {
     const { clientWidth, clientHeight } = container;
@@ -36,21 +39,32 @@ export function createTrackViewer(container) {
   window.addEventListener('resize', resize);
   resize();
 
-  renderer.setAnimationLoop(() => {
-    controls.update();
+  let frameCallback = null;
+  let lastFrameTime = null;
+  renderer.setAnimationLoop((time) => {
+    const dt = lastFrameTime === null ? 0 : Math.min((time - lastFrameTime) / 1000, 0.1);
+    lastFrameTime = time;
+    controls?.update();
+    frameCallback?.(dt, time);
     renderer.render(scene, camera);
   });
 
   return {
     scene,
+    camera,
+    renderer,
     focusCar(car) {
       camera.near = 0.05;
       camera.far = 5000;
       camera.position.set(-5, 2.2, 6).applyQuaternion(car.quaternion).add(car.position);
       camera.updateProjectionMatrix();
-      controls.target.copy(car.position);
-      controls.target.y += 0.35;
-      controls.update();
+      if (controls) {
+        controls.target.copy(car.position);
+        controls.target.y += 0.35;
+        controls.update();
+      } else {
+        camera.lookAt(car.position);
+      }
     },
     /** Points the camera at an object from above so all of it is in view. */
     frame(object) {
@@ -62,8 +76,15 @@ export function createTrackViewer(container) {
       camera.far = largest * FAR_PLANE_FACTOR;
       camera.position.copy(centre).add(new Vector3(0, largest * CAMERA_HEIGHT_FACTOR, largest * CAMERA_BACK_FACTOR));
       camera.updateProjectionMatrix();
-      controls.target.copy(centre);
-      controls.update();
+      if (controls) {
+        controls.target.copy(centre);
+        controls.update();
+      } else {
+        camera.lookAt(centre);
+      }
+    },
+    setFrameCallback(callback) {
+      frameCallback = callback;
     },
   };
 }
