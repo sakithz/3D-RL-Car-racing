@@ -47,13 +47,14 @@ export const GRIP = Object.freeze({
  * Off-road safety net. The catch-all ground sits this far (metres) below the lowest terrain.
  * A car below the catch-all's top, or further than maxRoadDistanceMetres from the road,
  * is reset to the last checkpoint. maxRoadDistanceMetres must equal the offroad
- * nearRoadMetres in tools/config/collisionManifest.json (a test checks this).
+ * nearRoadMetres in tools/config/collisionManifest.json (a test checks this). It is the reach of the
+ * off-road ground: beyond it there is no collision, so a car would fall to the catch-all.
  */
 export const SAFETY = Object.freeze({
   catchAllDepthMetres: 5,
   /** The catch-all reaches this far (metres) beyond the track's bounding box. */
   catchAllMarginMetres: 50,
-  maxRoadDistanceMetres: 15,
+  maxRoadDistanceMetres: 120,
 });
 
 /**
