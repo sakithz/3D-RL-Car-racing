@@ -4,7 +4,7 @@ import { PHYSICS } from '../config.js';
 
 // Simulation tuning. Body origin is at the mass centre above the axle midpoint.
 export const tuning = {
-  r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60 },
+  r34: { mass: 1550, com: 0.42, acceleration: 7, rest: 0.24, dragArea: 0.72, frontBrakeShare: 0.60, brakeStrength: 0.8 },
   g63: { mass: 2550, com: 0.64, acceleration: 5, rest: 0.32, dragArea: 1.38, frontBrakeShare: 0.64 },
 };
 const dt = PHYSICS.timeStepSeconds;
@@ -13,7 +13,7 @@ const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
 export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }) {
   const spec = dimensions[id];
-  const { mass, com, acceleration, rest, dragArea, frontBrakeShare } = tuning[id];
+  const { mass, com, acceleration, rest, dragArea, frontBrakeShare, brakeStrength = 1 } = tuning[id];
   const body = world.createRigidBody(
     R.RigidBodyDesc.dynamic()
       .setCanSleep(false)
@@ -73,7 +73,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }) {
     angle += clamp(target - angle, -2 * dt, 2 * dt);
     // Ackermann geometry: both front wheels turn around a common point on the rear axle.
     const curvature = Math.tan(angle) / spec.wheelbase;
-    const brakeImpulse = clamp(brake, 0, 1) * mass * 10 * dt;
+    const brakeImpulse = clamp(brake, 0, 1) * mass * 10 * brakeStrength * dt;
     for (let i = 0; i < 4; i++) {
       const lateralOffset = spec.wheels[i].centre[0];
       const wheelAngle = Math.atan2(spec.wheelbase * curvature, 1 - lateralOffset * curvature);
