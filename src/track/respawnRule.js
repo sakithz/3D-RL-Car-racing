@@ -4,8 +4,9 @@ import { createPlanIndex } from '../../tools/lib/planIndex.js';
 /**
  * Off-road safety net. A car is lost when:
  * - it is below the catch-all (its y is under the catch-all's top),
- * - there is no ground surface under it (it has fallen onto the catch-all, or is in the air), or
+ * - it is resting on the catch-all (the ground under it is the catch-all, not a ground surface), or
  * - it is further than SAFETY.maxRoadDistanceMetres from the road.
+ * Being in the air over the road or the grass is not lost.
  *
  * Pure rule: the caller measures the car and passes the numbers in. It is also the only place
  * that decides a respawn; checkpoint code calls respawnIfLost, which uses the tracker's own reset.
@@ -17,12 +18,13 @@ export function catchAllTop(lowestY) {
 }
 
 /**
- * @param {{ y: number, floorY: number, groundSurface: string | null, roadDistance: number }} car
- *   floorY is catchAllTop(lowestY); roadDistance is plan metres to the road, Infinity when far away
+ * @param {{ y: number, floorY: number, onCatchAll: boolean, roadDistance: number }} car
+ *   floorY is catchAllTop(lowestY); onCatchAll is true when the ground under the car is the catch-all;
+ *   roadDistance is plan metres to the road, Infinity when far away
  * @returns {boolean}
  */
-export function isLost({ y, floorY, groundSurface, roadDistance }) {
-  return y < floorY || groundSurface === null || roadDistance > SAFETY.maxRoadDistanceMetres;
+export function isLost({ y, floorY, onCatchAll, roadDistance }) {
+  return y < floorY || onCatchAll || roadDistance > SAFETY.maxRoadDistanceMetres;
 }
 
 /**
