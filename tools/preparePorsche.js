@@ -140,6 +140,13 @@ for (const child of scene.listChildren()) {
 }
 scene.addChild(car);
 
+// Window glass is see-through: blended, with the source tint kept but at a low opacity.
+const WINDOW_OPACITY = 0.3;
+for (const material of doc.getRoot().listMaterials()) {
+  if (!/Window/.test(material.getName())) continue;
+  const [r, g, b] = material.getBaseColorFactor();
+  material.setAlphaMode("BLEND").setBaseColorFactor([r, g, b, WINDOW_OPACITY]);
+}
 await doc.transform(prune());
 await io.write(out, doc);
 console.log(JSON.stringify({ out, metresPerUnit: +metresPerUnit.toFixed(5), frontSign, sourceWheelbase: +sourceWheelbase.toFixed(5) }));
