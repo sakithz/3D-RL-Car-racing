@@ -58,14 +58,14 @@ export function createDrivingPhysics(world, id, spawn) {
     const q = car.body.rotation();
     down.origin = { x: p.x, y: p.y + 0.5, z: p.z };
     const hit = world.castRay(down, 3, true, R.QueryFilterFlags.ONLY_FIXED);
-    // The catch-all is not in groundSurfaces, so a car that has fallen onto it has no ground surface.
-    const groundSurface = hit ? (spawn.groundSurfaces.get(hit.collider.handle) ?? null) : null;
-    const lost = isLost({ y: p.y, floorY: spawn.floorY, groundSurface, roadDistance: spawn.roadDistance(p.x, p.z) });
+    // The catch-all is the only ground that is not in groundSurfaces. Air with no ground below is not lost.
+    const onCatchAll = Boolean(hit) && !spawn.groundSurfaces.has(hit.collider.handle);
+    const lost = isLost({ y: p.y, floorY: spawn.floorY, onCatchAll, roadDistance: spawn.roadDistance(p.x, p.z) });
     if (lost || 1 - 2 * (q.x * q.x + q.z * q.z) < 0.45) {
       reset(true);
       return 'recovered';
     }
-    if ([0, 1, 2, 3].every((i) => car.controller.wheelIsInContact(i))) {
+    if (hit && [0, 1, 2, 3].every((i) => car.controller.wheelIsInContact(i))) {
       safe = {
         x: p.x,
         y: down.origin.y - hit.timeOfImpact,
