@@ -1,4 +1,5 @@
 import { Group, Object3D, SpotLight, Vector3 } from 'three';
+import { createHeadlightBeam } from './headlightBeam.js';
 
 const COLOURS = Object.freeze({
   headlight: 0xfff6dd,
@@ -7,7 +8,6 @@ const COLOURS = Object.freeze({
   brakeOffGlow: 0x240000,
   brakeOn: 0xff2a2a,
   brakeGlow: 0xff0505,
-  indicatorOff: 0x3a2400,
   indicatorOn: 0xffa51f,
   indicatorGlow: 0xff8a00,
 });
@@ -26,7 +26,8 @@ const HEADLIGHT_POSITIONS = Object.freeze({
 // Lamp meshes already modelled into each car, so the lights use the real lens
 // shapes instead of boxes or discs sitting on the body.
 const LAMP_PARTS = Object.freeze({
-  r34: { headlights: 'Object_51', brake: 'Object_36', frontIndicators: 'Object_38' },
+  // Front amber side lamps on the R34 are hidden: the car has no sidelights.
+  r34: { headlights: 'Object_51', brake: 'Object_36', sidelights: 'Object_38' },
   g63: { headlights: 'Object_345', brake: 'Object_335' },
 });
 
@@ -114,7 +115,9 @@ export function createCarLights(id, spec, com, root, model) {
     const target = new Object3D();
     target.position.set(x, -com, z + 18);
     beam.target = target;
-    group.add(beam, target);
+    const cone = createHeadlightBeam(COLOURS.headlight);
+    cone.position.set(x, y, z);
+    group.add(beam, target, cone);
   });
   root.add(group);
 
@@ -130,11 +133,10 @@ export function createCarLights(id, spec, com, root, model) {
 
   let brakeMaterial = null;
   const rearLamps = [];
-  const frontIndicators = [];
 
   const brake = names.brake ? find(names.brake) : null;
   const headlights = names.headlights ? find(names.headlights) : null;
-  const front = names.frontIndicators ? find(names.frontIndicators) : null;
+  if (names.sidelights) find(names.sidelights).visible = false;
 
   if (id === 'r34') {
     const stock = brake.material;
@@ -150,10 +152,6 @@ export function createCarLights(id, spec, com, root, model) {
     const head = lampMaterial(headlights.material);
     setLamp(head, COLOURS.headlight, COLOURS.headlightGlow, 1.6);
     setMaterialGroups(headlights, (p) => (p.z > 0.5 ? 0 : 1), [head, lampMaterial(headlights.material)]);
-
-    const [leftAmber, rightAmber] = sideMaterials(front.material, null, null, COLOURS.indicatorOff, 0x000000, 0);
-    frontIndicators.push(leftAmber, rightAmber);
-    setMaterialGroups(front, (p) => (p.x < 0 ? 0 : 1), [leftAmber, rightAmber]);
   } else if (id === 'g63') {
     const [left, right] = sideMaterials(brake.material);
     rearLamps.push(left, right);
@@ -201,11 +199,6 @@ export function createCarLights(id, spec, com, root, model) {
       if (blinking) setLamp(rearLamps[side], COLOURS.indicatorOn, COLOURS.indicatorGlow, 2.8);
       else if (braking) setLamp(rearLamps[side], COLOURS.brakeOn, COLOURS.brakeGlow, 2.4);
       else setLamp(rearLamps[side], COLOURS.brakeOff, COLOURS.brakeOffGlow, 0.45);
-    }
-    for (let side = 0; side < frontIndicators.length; side++) {
-      const blinking = side === 0 ? leftBlinks : rightBlinks;
-      if (blinking) setLamp(frontIndicators[side], COLOURS.indicatorOn, COLOURS.indicatorGlow, 2.8);
-      else setLamp(frontIndicators[side], COLOURS.indicatorOff);
     }
   }
 
