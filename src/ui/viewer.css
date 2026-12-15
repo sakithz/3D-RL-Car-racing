@@ -12,7 +12,9 @@ body {
 }
 
 #status,
-#debug-panel {
+#debug-panel,
+#hud,
+#controls-hint {
   position: fixed;
   padding: 6px 10px;
   background: rgba(0, 0, 0, 0.6);
@@ -29,8 +31,90 @@ body {
 #debug-panel {
   top: 12px;
   right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#debug-panel label {
   cursor: pointer;
   user-select: none;
+}
+
+#hud {
+  top: 12px;
+  left: 12px;
+  min-width: 190px;
+  padding: 10px 14px;
+  background: rgba(8, 12, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+#hud[hidden] {
+  display: none;
+}
+
+#hud-speed {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+#hud-speed-value {
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.hud-unit {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+#hud-timing {
+  margin: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+
+#hud-timing > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+#hud-timing dt {
+  opacity: 0.7;
+}
+
+#hud-timing dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#hud-wrong-way {
+  margin-top: 8px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: #c62828;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+#hud-wrong-way[hidden] {
+  display: none;
+}
+
+#controls-hint {
+  left: 12px;
+  bottom: 12px;
+  font-size: 12px;
+  opacity: 0.85;
+  background: rgba(0, 0, 0, 0.45);
 }
 
 #views {
