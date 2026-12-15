@@ -13,24 +13,24 @@ const POSE = Object.freeze({
 });
 
 test('each vehicle has its own exhaust ports and smoke level', () => {
-  assert.ok(SMOKE_PROFILES.r34 && SMOKE_PROFILES.g63);
-  assert.equal(EXHAUST_PORTS.r34.length, 2, 'R34 twin rear tips');
+  assert.ok(SMOKE_PROFILES.porsche && SMOKE_PROFILES.g63);
+  assert.equal(EXHAUST_PORTS.porsche.length, 2, 'R34 twin rear tips');
   assert.equal(EXHAUST_PORTS.g63.length, 4, 'G63 twin side exits each side');
-  for (const id of ['r34', 'g63']) {
+  for (const id of ['porsche', 'g63']) {
     assert.equal(SMOKE_PROFILES[id].ports, EXHAUST_PORTS[id]);
     for (const port of EXHAUST_PORTS[id]) {
       assert.ok(port.position.every(Number.isFinite));
       assert.ok(Math.hypot(...port.direction) > 0.9);
     }
   }
-  const r34 = SMOKE_PROFILES.r34;
+  const porsche = SMOKE_PROFILES.porsche;
   const g63 = SMOKE_PROFILES.g63;
-  assert.ok(g63.level > r34.level, 'G63 has a higher smoke level');
-  assert.ok(g63.ratePerSecond > r34.ratePerSecond);
-  assert.ok(g63.opacity > r34.opacity);
-  assert.ok(g63.endSize > r34.endSize);
-  assert.ok(g63.lifeSeconds[0] > r34.lifeSeconds[0]);
-  assert.equal(smokeProfileFor('unknown'), r34);
+  assert.ok(g63.level > porsche.level, 'G63 has a higher smoke level');
+  assert.ok(g63.ratePerSecond > porsche.ratePerSecond);
+  assert.ok(g63.opacity > porsche.opacity);
+  assert.ok(g63.endSize > porsche.endSize);
+  assert.ok(g63.lifeSeconds[0] > porsche.lifeSeconds[0]);
+  assert.equal(smokeProfileFor('unknown'), porsche);
 });
 
 test('smoke load is zero at stationary idle and rises with revs and throttle', () => {
@@ -52,19 +52,19 @@ test('smoke load is zero at stationary idle and rises with revs and throttle', (
 
 test('smoke only emits while the engine is loaded or the car is moving', () => {
   const simulation = createSmokeSimulation({ random: () => 0.5 });
-  const idle = { id: 'r34', ...POSE, speedKmh: 0, throttle: 0, rpm: ENGINE.idleRpm };
+  const idle = { id: 'porsche', ...POSE, speedKmh: 0, throttle: 0, rpm: ENGINE.idleRpm };
   for (let i = 0; i < 180; i++) simulation.update(1 / 60, idle);
   assert.equal(simulation.particles.length, 0);
   assert.equal(simulation.load, 0);
 
-  const racing = { id: 'r34', ...POSE, velocity: new Vector3(), ...GOING };
+  const racing = { id: 'porsche', ...POSE, velocity: new Vector3(), ...GOING };
   for (let i = 0; i < 30; i++) simulation.update(1 / 60, racing);
   assert.ok(simulation.particles.length > 0);
   for (const particle of simulation.particles) {
     assert.ok(particle.age < particle.life);
     assert.ok(particle.size >= particle.startSize - 1e-9);
     const nearest = Math.min(
-      ...EXHAUST_PORTS.r34.map((port) =>
+      ...EXHAUST_PORTS.porsche.map((port) =>
         new Vector3(...port.position).add(POSE.position).distanceTo(particle.position),
       ),
     );
@@ -74,15 +74,15 @@ test('smoke only emits while the engine is loaded or the car is moving', () => {
 });
 
 test('the heavier vehicle makes more smoke under the same driving', () => {
-  const r34 = createSmokeSimulation({ random: () => 0.5 });
+  const porsche = createSmokeSimulation({ random: () => 0.5 });
   const g63 = createSmokeSimulation({ random: () => 0.5 });
   for (let i = 0; i < 45; i++) {
-    r34.update(1 / 60, { id: 'r34', ...POSE, ...GOING });
+    porsche.update(1 / 60, { id: 'porsche', ...POSE, ...GOING });
     g63.update(1 / 60, { id: 'g63', ...POSE, ...GOING });
   }
-  assert.ok(g63.particles.length > r34.particles.length);
+  assert.ok(g63.particles.length > porsche.particles.length);
   const meanAlpha = (sim) => sim.particles.reduce((sum, p) => sum + p.baseAlpha, 0) / sim.particles.length;
-  assert.ok(meanAlpha(g63) > meanAlpha(r34));
+  assert.ok(meanAlpha(g63) > meanAlpha(porsche));
 });
 
 test('smoke puffs age, drift and expire; clear removes the trail', () => {
@@ -107,7 +107,7 @@ test('smoke puffs age, drift and expire; clear removes the trail', () => {
 test('exhaust ports follow the car pose and exhaust direction', () => {
   const simulation = createSmokeSimulation({ random: () => 0.5 });
   const rotated = {
-    id: 'r34',
+    id: 'porsche',
     position: new Vector3(100, 5, 100),
     quaternion: new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI),
     velocity: new Vector3(0, 0, 0),
