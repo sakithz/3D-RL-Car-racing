@@ -19,7 +19,9 @@ const burnoutDrive = {
 };
 // Hardcore handling: tyres give less grip before they break away, and the steering responds more
 // slowly. Each value scales the baseline above (1 = unchanged).
-const HARDCORE = Object.freeze({ grip: 0.9, steering: 0.85 });
+// Weight transfer: softer suspension lets the car pitch more under braking and power, so load
+// moves between the axles. The handbrake locks the rear wheels with a brake grip does not limit.
+const HARDCORE = Object.freeze({ grip: 0.9, steering: 0.85, transfer: 0.8, handbrakeN: 6000 });
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
 const peakFriction = 1.25 * HARDCORE.grip;
 // Drive efficiency and rolling deceleration (m/s²).
@@ -30,7 +32,7 @@ const terrain = {
   gravel: { drive: 0.82, resistance: 0.65 },
 };
 const dt = PHYSICS.timeStepSeconds;
-const stiffness = 42;
+const stiffness = 42 * HARDCORE.transfer;
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
 export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, options = {}) {
@@ -114,7 +116,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
   // Call once before each world.step(). Positive steering turns right.
   // burnout (0 to 1) spins the rear wheels in their own model and holds the front wheels with a
   // brake that grip does not limit. At 0 the normal driving path is unchanged.
-  function update({ steering = 0, throttle = 0, brake = 0, burnout = 0 } = {}) {
+  function update({ steering = 0, throttle = 0, brake = 0, burnout = 0, handbrake = false } = {}) {
     const burn = clamp(burnout, 0, 1);
     const { ambientC, wetness } = weather;
     const { forward, lateral } = longitudinal(body);
@@ -175,6 +177,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
       // Allow braking to take priority over lateral force when the tyre is
       // saturated. Rapier resolves their combined impulse in the current step.
       if (burn > 0) controller.setWheelBrake(i, i < 2 ? burn * burnoutDrive[id].frontBrakeN : 0);
+      else if (handbrake && i >= 2) controller.setWheelBrake(i, HARDCORE.handbrakeN);
       else controller.setWheelBrake(i, Math.min(braking, traction * dt));
       const vx = lateral + yawRate * axle;
       const vz = forward - yawRate * lateralOffset;
