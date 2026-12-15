@@ -64,6 +64,7 @@ async function start() {
   }
 
   await startDrivingSession(viewer, { collision, carId: id });
+  document.getElementById("controls-hint").hidden = false;
   document.getElementById('views').hidden = false;
   status.hidden = true;
 }

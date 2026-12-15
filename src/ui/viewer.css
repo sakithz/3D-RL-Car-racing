@@ -149,3 +149,30 @@ body {
 }
 
 #track-credit a { color: #8ae9ff; }
+
+#viewer canvas { touch-action: none; }
+#views a[aria-current="true"] { color: #8ae9ff; font-weight: 600; }
+#views a[aria-busy="true"]::after { content: ' …'; }
+#controls-hint, #drive-message {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  text-align: center;
+  pointer-events: none;
+}
+#controls-hint { bottom: 66px; }
+#drive-message {
+  top: 30%;
+  background: #101822e6;
+  color: white;
+  padding: 10px;
+  border-radius: 6px;
+}
+@media (max-width: 900px) {
+  #track-credit { bottom: 0; font-size: 10px; }
+  #views a { font-size: 12px; padding: 6px; }
+  #views { bottom: 24px; }
+  #controls-hint { bottom: 72px; }
+}

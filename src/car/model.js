@@ -1,10 +1,14 @@
 import { Group, Mesh } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-export async function loadCarModel(vehicle) {
-  const url = new URL(`../../assets/cars/${vehicle.id}.glb`, import.meta.url);
+export async function loadCarScene(id) {
+  const url = new URL(`../../assets/cars/${id}.glb`, import.meta.url);
   const { scene } = await new GLTFLoader().loadAsync(url.href);
-  return bindCarModel(scene, vehicle);
+  return scene;
+}
+
+export async function loadCarModel(vehicle) {
+  return bindCarModel(await loadCarScene(vehicle.id), vehicle);
 }
 
 // Use the exported rest geometry for rigid parts. The R34 has a skeletal rig

@@ -1,19 +1,17 @@
 import R from '@dimforge/rapier3d-compat';
-import { GridHelper, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3 } from 'three';
+import { GridHelper, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
 import { PHYSICS, TRACK } from '../config.js';
 import { createDrivingInput } from '../input/drivingInput.js';
 import { addPlane, addSpa } from '../physics/carSurfaces.js';
-import { createVehicle } from '../physics/vehicle.js';
+import { createDrivingPhysics } from '../physics/drivingPhysics.js';
 import { createCentreline, createCheckpoints, createLapTracker } from '../track/checkpoints.js';
-import { createGroundSampler } from '../track/groundSampler.js';
-import { createChaseCamera } from '../ui/chaseCamera.js';
+import { createDrivingCamera } from '../ui/drivingCamera.js';
 import { createHud } from '../ui/hud.js';
-import { loadCarModel } from './model.js';
+import { loadCarScene, bindCarModel } from './model.js';
 import { LAP_WAYPOINTS } from '../../tools/lib/lapWaypoints.js';
 
 const CHECKPOINT_COUNT = 16;
 const MAX_STEPS_PER_FRAME = 5;
-const SETTLE_STEPS = 120;
 
 function forwardOf(car) {
   const q = car.body.rotation();
@@ -70,29 +68,61 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     viewer.scene.add(floor, new GridHelper(500, 200, 0x8494a7, 0x596877));
   }
 
-  const car = createVehicle(world, carId, spawn);
-  const carView = await loadCarModel(car);
+  const physics = createDrivingPhysics(world, carId, spawn);
+  let car = physics.car;
+  const models = new Map([[carId, await loadCarScene(carId)]]);
+  let carView = bindCarModel(models.get(carId), car);
+  carView.sync();
   viewer.scene.add(carView.root);
 
-  for (let i = 0; i < SETTLE_STEPS; i++) {
-    car.update({ brake: 1 });
-    world.step();
+  const links = document.querySelectorAll('#views a[href^="?car="]');
+  function markSelected() {
+    for (const link of links) {
+      link.setAttribute('aria-current', String(new URL(link.href).searchParams.get('car') === car.id));
+    }
   }
-  carView.sync();
+  markSelected();
+  let loading = false;
+  for (const link of links) {
+    link.addEventListener('click', async (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const id = new URL(link.href).searchParams.get('car');
+      if (loading || id === car.id) return;
+      loading = true;
+      link.setAttribute('aria-busy', 'true');
+      try {
+        if (!models.has(id)) models.set(id, await loadCarScene(id));
+        car = physics.changeCar(id);
+        viewer.scene.remove(carView.root);
+        carView = bindCarModel(models.get(id), car);
+        carView.sync();
+        viewer.scene.add(carView.root);
+        pose = carPose(car);
+        const url = new URL(location.href);
+        url.searchParams.set('car', id);
+        history.replaceState(null, '', url);
+        markSelected();
+      } catch (error) {
+        console.error(error);
+        notify('Could not switch cars. Try again.');
+      } finally {
+        loading = false;
+        link.removeAttribute('aria-busy');
+      }
+    });
+  }
 
   const centreline = createCentreline(
     LAP_WAYPOINTS.map(([x, z]) => [x * TRACK.metresPerSourceUnit, z * TRACK.metresPerSourceUnit]),
   );
   const checkpoints = createCheckpoints(centreline, CHECKPOINT_COUNT);
   const tracker = collision ? createLapTracker(centreline, checkpoints) : null;
-  const groundSampler = collision ? createGroundSampler(collision) : null;
-
-  const chase = createChaseCamera(viewer.camera);
+  const updateCamera = createDrivingCamera(viewer.camera, viewer.renderer.domElement);
   const input = createDrivingInput();
   const hud = createHud();
   hud.show();
 
-  const carPosition = new Vector3();
   const stepSeconds = PHYSICS.timeStepSeconds;
   let simTime = 0;
   let accumulator = 0;
@@ -101,28 +131,23 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
   let bestLapTime = null;
   let wrongWay = false;
 
-  function updateCamera(pose, dt, snap = false) {
-    carPosition.set(pose.x, pose.y, pose.z);
-    if (snap) chase.snap({ position: carPosition, yaw: pose.yaw });
-    else chase.update({ position: carPosition, yaw: pose.yaw }, dt);
+  const message = document.getElementById('drive-message');
+  let hideMessage;
+  function notify(text) {
+    message.textContent = text;
+    message.hidden = false;
+    clearTimeout(hideMessage);
+    hideMessage = setTimeout(() => {
+      message.hidden = true;
+    }, 2500);
   }
 
-  function resetCar() {
-    if (tracker) {
-      const pose = tracker.resetToLastCheckpoint();
-      const hit = groundSampler.findSpawn(pose.position[0], pose.position[1], 32, 4);
-      car.reset({
-        x: pose.position[0],
-        y: hit ? hit.point.y : spawn.y,
-        z: pose.position[1],
-        yaw: Math.atan2(pose.heading[0], pose.heading[1]),
-      });
-    } else {
-      car.reset();
-    }
+  function resetSession() {
+    tracker?.resetToLastCheckpoint();
     wrongWay = false;
     accumulator = 0;
-    updateCamera(carPose(car), 0, true);
+    pose = carPose(car);
+    updateCamera(pose, 0, true);
   }
 
   let pose = carPose(car);
@@ -130,13 +155,25 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
 
   viewer.setFrameCallback((dt) => {
     const controls = input.poll();
-    if (controls.reset) resetCar();
+    if (controls.reset) {
+      physics.reset(true);
+      resetSession();
+    }
 
     accumulator += dt;
     let steps = 0;
     while (accumulator >= stepSeconds && steps < MAX_STEPS_PER_FRAME) {
-      car.update(toVehicleControls(controls, car));
-      world.step();
+      const result = physics.step(toVehicleControls(controls, car));
+      if (result === 'recovered') {
+        resetSession();
+        notify('Back on track · Release and press the accelerator');
+        break;
+      }
+      if (result === 'parked') {
+        if (simTime > 0) simTime += accumulator;
+        accumulator = 0;
+        break;
+      }
       simTime += stepSeconds;
       pose = carPose(car);
       if (tracker) {
@@ -147,6 +184,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
         });
         wrongWay = result.wrongWay;
         for (const event of result.passed) {
+          if (event.type === 'checkpoint') physics.checkpoint();
           if (event.type !== 'lap') continue;
           lastLapTime = event.lapTime;
           bestLapTime = bestLapTime == null ? event.lapTime : Math.min(bestLapTime, event.lapTime);
