@@ -106,7 +106,8 @@ test('driver camera follows the seat and looks down the car forward axis', async
     setDriverPose(camera, { root, com: 0.5, id });
     assert.ok(camera.getWorldDirection(new Vector3()).x > 0.98);
     assert.ok(camera.position.y > 1 && camera.position.y < 1.8);
-    assert.equal(camera.position.z > 20, id === 'porsche');
+    // With the car turned 90 degrees, its forward axis is world x: the Porsche eye sits ahead of the centre.
+    assert.equal(camera.position.x > 10, id === 'porsche');
   }
 });
 
