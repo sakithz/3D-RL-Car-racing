@@ -3,7 +3,7 @@ window.AUDITION_DATA = {
   "clips": [
     {
       "clip": "r34/engine_idle",
-      "reason": "Best r34 idle-to-high combination: score 4798.67, timbre spread 463.5, step gaps -2079/988/-819 cents.",
+      "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_idle_take2.mp3.",
       "selected": {
         "file": "assets/audio/raw/r34/engine_idle_take2.mp3",
         "take": 2,
@@ -46,7 +46,7 @@ window.AUDITION_DATA = {
     },
     {
       "clip": "r34/engine_low",
-      "reason": "Best r34 idle-to-high combination: score 4798.67, timbre spread 463.5, step gaps -2079/988/-819 cents.",
+      "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_low_take2.mp3.",
       "selected": {
         "file": "assets/audio/raw/r34/engine_low_take2.mp3",
         "take": 2,
@@ -90,7 +90,7 @@ window.AUDITION_DATA = {
     },
     {
       "clip": "r34/engine_mid",
-      "reason": "Best r34 idle-to-high combination: score 4798.67, timbre spread 463.5, step gaps -2079/988/-819 cents.",
+      "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_mid_take3.mp3.",
       "selected": {
         "file": "assets/audio/raw/r34/engine_mid_take3.mp3",
         "take": 3,
@@ -129,7 +129,7 @@ window.AUDITION_DATA = {
     },
     {
       "clip": "r34/engine_high",
-      "reason": "Best r34 idle-to-high combination: score 4798.67, timbre spread 463.5, step gaps -2079/988/-819 cents.",
+      "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/engine_high_take1.mp3.",
       "selected": {
         "file": "assets/audio/raw/r34/engine_high_take1.mp3",
         "take": 1,
@@ -510,25 +510,25 @@ window.AUDITION_DATA = {
     },
     {
       "clip": "r34/turbo_blowoff",
-      "reason": "Best of 4 by onset 0.000 s, tail -7.5 dB, rise 7.0 dB.",
+      "reason": "Override set by hand. Automatic pick was assets/audio/raw/r34/turbo_blowoff_take4.mp3.",
       "selected": {
-        "file": "assets/audio/raw/r34/turbo_blowoff_take4.mp3",
-        "take": 4,
+        "file": "assets/audio/raw/r34/turbo_blowoff_take2.mp3",
+        "take": 2,
         "passesChecks": false,
         "failures": [
           "tail level (dB re peak)",
           "rise after peak (dB)"
         ],
         "durationSec": 2,
-        "rangeDb": 7.137907920192141,
-        "rampDb": 3.949182511076053,
+        "rangeDb": 8.354215381491116,
+        "rampDb": 4.6522457320957,
         "referenceHz": null,
         "driftCents": null,
         "seamScore": null,
         "onsetSec": 0,
-        "tailDb": -7.5075762423881045,
-        "centroidHz": 6314.192779661066,
-        "peakDb": -30.083778256161494
+        "tailDb": -6.073709139057904,
+        "centroidHz": 5719.473255745547,
+        "peakDb": -26.29214631309768
       },
       "runnerUp": {
         "file": "assets/audio/raw/r34/turbo_blowoff_take2.mp3",
