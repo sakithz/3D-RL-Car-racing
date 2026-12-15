@@ -2,11 +2,16 @@ import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
 import { createBodyDamage } from './bodyDamage.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createCarLights } from './lights.js';
+import { createSteeringWheel } from './steeringWheelMesh.js';
 
 // Interior steering-wheel meshes per car. The wheel spins in its own plane, whose normal is the car's
 // Z axis. A positive turn of the front wheels (steering left) turns the rim the same way.
 const STEERING_WHEEL = {
   g63: ['Object_455'],
+};
+// Cars whose model has no separate wheel get a built wheel at this hub position (car root space, metres).
+const BUILT_STEERING_WHEEL = {
+  porsche: [0.36, 0.86, 0.42],
 };
 const STEERING_RATIO = 1;
 const STEERING_AXIS = new Vector3(0, 0, -1);
@@ -83,6 +88,9 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
     steeringWheel.position.copy(bounds.getCenter(new Vector3()));
     root.add(steeringWheel);
     for (const part of steeringParts) steeringWheel.attach(part);
+  } else if (BUILT_STEERING_WHEEL[id]) {
+    steeringWheel = createSteeringWheel(BUILT_STEERING_WHEEL[id]);
+    root.add(steeringWheel);
   }
   // Interpolate from the last fixed step, never from the previous rendered frame.
   const previousPosition = new Vector3();
