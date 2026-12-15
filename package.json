@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "track:inspect": "node tools/inspectTrack.js",
-    "test": "node --test tests/checkpoints.test.js"
+    "test": "node --test tests/checkpoints.test.js",
+    "track:build": "node tools/buildTrack.js"
   },
   "dependencies": {
     "three": "^0.187.0"
