@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The raw track model is not in git, so the tools that read it cannot
+      # run here. Check that they at least parse.
+      - name: Check tool scripts parse
+        run: |
+          for file in tools/*.js tools/lib/*.js; do
+            node --check "$file"
+          done
+
+      - name: Build
+        run: npm run build
