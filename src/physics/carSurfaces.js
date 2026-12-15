@@ -4,11 +4,24 @@ import R from '@dimforge/rapier3d-compat';
 import { SAFETY, TRACK } from '../config.js';
 import { ASPHALT, COLLISION_GROUP, surfaceOf } from '../track/collisionGroups.js';
 import { catchAllTop, createRoadDistance } from '../track/respawnRule.js';
+import { addVoidBarriers, boundaryEdges, edgesNeedingBarrier } from './voidBarriers.js';
 
 const barriers = new Map(manifest.meshes.filter(entry => entry.group === 'wall').map(({ node, material }) => {
   const type = /twall/.test(material) ? 'tyres' : /grdrl/.test(material) ? 'guardrail' : /pinewall/.test(material) ? 'trees' : 'wall';
   return [node, type];
 }));
+
+/** Triangles of an indexed mesh as [a, b, c] corners, each an [x, y, z] array. */
+function trianglesOf(indices, positions) {
+  const triangles = [];
+  for (let i = 0; i < indices.length; i += 3) {
+    triangles.push([0, 1, 2].map((corner) => {
+      const v = indices[i + corner] * 3;
+      return [positions.array[v], positions.array[v + 1], positions.array[v + 2]];
+    }));
+  }
+  return triangles;
+}
 
 export function addPlane(world) {
   const plane = world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0));
@@ -39,6 +52,7 @@ export function addSpa(world, track) {
   const groundSurfaces = new Map();
   const walls = new Map();
   const roadTriangles = [];
+  const groundTriangles = [];
   const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, minZ: Infinity, maxZ: -Infinity };
   track.traverse((mesh) => {
     if (!mesh.isMesh) return;
@@ -71,18 +85,19 @@ export function addSpa(world, track) {
     );
     if (surface === COLLISION_GROUP.WALL) walls.set(collider.handle, barriers.get(name.split('/')[1]) ?? 'wall');
     else groundSurfaces.set(collider.handle, surface);
-    if (surface === ASPHALT) {
-      for (let i = 0; i < indices.length; i += 3) {
-        roadTriangles.push([0, 1, 2].map((corner) => {
-          const v = indices[i + corner] * 3;
-          return [positions.array[v], positions.array[v + 1], positions.array[v + 2]];
-        }));
-      }
-    }
+    const corners = trianglesOf(indices, positions);
+    for (const triangle of corners) if (surface !== COLLISION_GROUP.WALL) groundTriangles.push(triangle);
+    if (surface === ASPHALT) for (const triangle of corners) roadTriangles.push(triangle);
   });
   const floorY = catchAllTop(bounds.minY);
   addCatchAllGround(world, bounds);
   world.step();
+  // Invisible barriers where the ground ends, so a car stops at the edge instead of falling to the catch-all.
+  const hasGroundAt = (x, z) => {
+    const hit = world.castRay(new R.Ray({ x, y: 2000, z }, { x: 0, y: -1, z: 0 }), 4000, true);
+    return hit !== null && (groundSurfaces.has(hit.collider.handle) || walls.has(hit.collider.handle));
+  };
+  addVoidBarriers(R, world, edgesNeedingBarrier(boundaryEdges(groundTriangles), hasGroundAt));
   const x = 4024 * scale,
     z = 3370 * scale;
   const ray = new R.Ray({ x, y: 2000, z }, { x: 0, y: -1, z: 0 });
