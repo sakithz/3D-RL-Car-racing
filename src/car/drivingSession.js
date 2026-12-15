@@ -250,6 +250,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'r
     }
     if (steps === MAX_STEPS_PER_FRAME) accumulator %= stepSeconds;
 
+    carView.bodyDamage.flush();
     carView.sync(accumulator / stepSeconds);
     const forward = forwardSpeed(car);
     const speedKmh = Math.abs(forward) * 3.6;
