@@ -102,7 +102,7 @@ export function createSmokeSimulation({ capacity = DEFAULT_CAPACITY, random = Ma
 
   function update(dt, state = {}) {
     if (!(dt > 0)) return particles;
-    const profile = smokeProfileFor(state.id);
+    const profile = state.profile ?? smokeProfileFor(state.id);
     const drag = Math.exp(-profile.drag * dt);
 
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -123,7 +123,7 @@ export function createSmokeSimulation({ capacity = DEFAULT_CAPACITY, random = Ma
       particleValues(particle);
     }
 
-    lastLoad = smokeLoad({ speedKmh: state.speedKmh, throttle: state.throttle, rpm: state.rpm });
+    lastLoad = state.load ?? smokeLoad({ speedKmh: state.speedKmh, throttle: state.throttle, rpm: state.rpm });
     accumulator += profile.ratePerSecond * lastLoad * dt;
     const ports = profile.ports;
     while (accumulator >= 1) {
@@ -293,7 +293,7 @@ export function createExhaustSmoke(viewer, { capacity = DEFAULT_CAPACITY } = {})
     update(dt, state) {
       simulation.update(dt, state);
       upload();
-      const profile = smokeProfileFor(state.id);
+      const profile = state.profile ?? smokeProfileFor(state.id);
       material.uniforms.uColor.value.setRGB(
         profile.color[0],
         profile.color[1],
