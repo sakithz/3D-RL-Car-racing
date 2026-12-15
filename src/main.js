@@ -1,4 +1,6 @@
 import { ASSET_PATHS, TRACK } from './config.js';
+import { startDrivingSession } from './car/drivingSession.js';
+import { createColliderDebugView } from './track/colliderDebugView.js';
 import { createDebugSurfaceView } from './track/debugSurfaceView.js';
 import { logTrackFacts } from './track/describeLoadedTrack.js';
 import { loadTrackModel } from './track/loadTrackModel.js';
@@ -10,13 +12,13 @@ import collisionUrl from '../assets/processed/track-collision.glb?url';
 import measurements from '../assets/processed/track-measurements.json';
 
 async function start() {
-  const viewer = createTrackViewer(document.getElementById('viewer'));
-  const status = document.getElementById('status');
-
   const params = new URLSearchParams(location.search);
   const raw = params.has('raw');
   const overview = raw || params.has('overview') || params.has('debug');
   const id = params.get('car') === 'g63' ? 'g63' : 'r34';
+
+  const viewer = createTrackViewer(document.getElementById('viewer'), { orbit: overview });
+  const status = document.getElementById('status');
   let track;
   if (overview || !params.has('plane')) {
     try {
@@ -26,22 +28,40 @@ async function start() {
       console.warn('Spa unavailable. Using the flat test plane.', error);
     }
   }
+
   if (track) {
     viewer.scene.add(track);
     logTrackFacts(track, measurements, raw ? TRACK.metresPerSourceUnit : 1);
     const debugView = createDebugSurfaceView(track);
-    bindDebugToggle(document.getElementById('debug-toggle'), (enabled) => debugView.setEnabled(enabled));
+    bindDebugToggle(document.getElementById('debug-toggle'), (enabled) => debugView.setEnabled(enabled), {
+      key: 'v',
+      queryParam: 'debug',
+    });
   } else {
     document.getElementById('debug-panel').hidden = true;
   }
+
   if (overview) {
     viewer.frame(track);
-  } else {
-    status.textContent = 'Loading car…';
-    const { previewCar } = await import('./car/preview.js');
-    const collision = track ? await loadTrackModel(collisionUrl) : null;
-    await previewCar(viewer, collision, id);
+    document.getElementById('views').hidden = false;
+    status.hidden = true;
+    return;
   }
+
+  status.textContent = 'Loading car…';
+  const collision = track ? await loadTrackModel(collisionUrl) : null;
+  if (collision) {
+    const colliderView = createColliderDebugView(collision);
+    viewer.scene.add(colliderView.object);
+    bindDebugToggle(document.getElementById('collider-toggle'), (enabled) => colliderView.setEnabled(enabled), {
+      key: 'c',
+      queryParam: 'colliders',
+    });
+  } else {
+    document.getElementById('collider-toggle').closest('label').hidden = true;
+  }
+
+  await startDrivingSession(viewer, { collision, carId: id });
   document.getElementById('views').hidden = false;
   status.hidden = true;
 }
