@@ -1,0 +1,90 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { createDrivingInput } from '../src/input/drivingInput.js';
+import { createChaseCamera } from '../src/ui/chaseCamera.js';
+import { formatLapTime } from '../src/ui/hud.js';
+
+function fakeTarget() {
+  const listeners = new Map();
+  return {
+    addEventListener(type, handler) {
+      if (!listeners.has(type)) listeners.set(type, new Set());
+      listeners.get(type).add(handler);
+    },
+    removeEventListener(type, handler) {
+      listeners.get(type)?.delete(handler);
+    },
+    dispatch(type, event) {
+      for (const handler of listeners.get(type) ?? []) handler(event);
+    },
+  };
+}
+
+test('keyboard and gamepad inputs combine, with reset as a one-poll edge', () => {
+  const target = fakeTarget();
+  let pad = null;
+  const input = createDrivingInput({ target, getGamepads: () => [pad] });
+
+  target.dispatch('keydown', { code: 'ArrowUp', preventDefault() {} });
+  target.dispatch('keydown', { code: 'KeyD' });
+  let controls = input.poll();
+  assert.equal(controls.throttle, 1);
+  assert.equal(controls.steer, 1);
+
+  pad = {
+    connected: true,
+    axes: [-1, 0],
+    buttons: [
+      { pressed: false, value: 0 },
+      { pressed: false, value: 0 },
+      { pressed: false, value: 0 },
+      { pressed: false, value: 0 },
+      { pressed: false, value: 0 },
+      { pressed: false, value: 0 },
+      { pressed: false, value: 0.5 },
+      { pressed: true, value: 0.75 },
+      { pressed: false, value: 0 },
+      { pressed: true, value: 1 },
+    ],
+  };
+  controls = input.poll();
+  assert.equal(controls.steer, -1);
+  assert.equal(controls.throttle, 1);
+  assert.equal(controls.brake, 0.5);
+  assert.equal(controls.reset, true);
+  controls = input.poll();
+  assert.equal(controls.reset, false);
+
+  pad = null;
+  target.dispatch('keyup', { code: 'ArrowUp' });
+  target.dispatch('keyup', { code: 'KeyD' });
+  target.dispatch('keydown', { code: 'KeyR' });
+  controls = input.poll();
+  assert.equal(controls.reset, true);
+  assert.equal(controls.throttle, 0);
+  assert.equal(input.poll().reset, false);
+  input.dispose();
+});
+
+test('chase camera snaps behind the car and smooths towards the new pose', () => {
+  const camera = new PerspectiveCamera();
+  const chase = createChaseCamera(camera);
+  const origin = new Vector3(0, 0, 0);
+  chase.snap({ position: origin, yaw: 0 });
+  assert.ok(camera.position.z < -5);
+  assert.ok(camera.position.y > 2);
+
+  const before = camera.position.clone();
+  chase.update({ position: origin, yaw: Math.PI / 2 }, 1 / 60);
+  assert.ok(camera.position.distanceTo(before) > 0);
+  assert.ok(camera.position.distanceTo(before) < 5);
+  for (let i = 0; i < 240; i++) chase.update({ position: origin, yaw: Math.PI / 2 }, 1 / 60);
+  assert.ok(camera.position.x < -7);
+});
+
+test('lap times format as m:ss.mmm', () => {
+  assert.equal(formatLapTime(0), '0:00.000');
+  assert.equal(formatLapTime(65.4321), '1:05.432');
+  assert.equal(formatLapTime(null), '-');
+});
