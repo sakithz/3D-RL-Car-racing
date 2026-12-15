@@ -9,6 +9,7 @@ import { startCollisionTestPage } from './ui/collisionTestPage.js';
 import { createTrackViewer } from './ui/trackViewer.js';
 import { createLocalPlayer } from './ui/localPlayer.js';
 import { PLAYLIST } from './music/playlist.js';
+import { createAudioSystem } from './audio/audioSystem.js';
 
 import trackUrl from '../assets/processed/track.glb?url';
 import collisionUrl from '../assets/processed/track-collision.glb?url';
@@ -69,7 +70,7 @@ async function start() {
     document.getElementById('collider-toggle').closest('label').hidden = true;
   }
 
-  await startDrivingSession(viewer, { collision, carId: id });
+  await startDrivingSession(viewer, { collision, carId: id, audio: createAudioSystem() });
   document.getElementById("controls-hint").hidden = false;
   document.getElementById('views').hidden = false;
   status.hidden = true;
