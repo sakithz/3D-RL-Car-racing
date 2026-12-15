@@ -35,8 +35,8 @@ async function main() {
   console.log('Collision triangles by group:', report.triangles);
   console.log('Triangles removed by region:', report.removedByRegion);
   console.log('Near-road rule (kept / dropped):', report.nearRoad);
-  const { filled, steps, unresolved } = report.seams;
-  console.log(`Seams filled: ${filled.count} (${filled.length.toFixed(1)} m); height steps not filled: ${steps.length}; unresolved ends: ${unresolved.length}`);
+  const { filled, wedges, steps, unresolved } = report.seams;
+  console.log(`Seams filled: ${filled.count} (${filled.length.toFixed(1)} m); wedges closed on the racing line: ${wedges.count}; height steps not filled: ${steps.length}; unresolved ends: ${unresolved.length}`);
   console.log(`${ASSET_PATHS.processedTrack}: ${await megabytes(visualPath)}`);
   console.log(`${ASSET_PATHS.processedCollision}: ${await megabytes(collisionPath)}`);
 }
