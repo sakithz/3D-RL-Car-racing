@@ -10,13 +10,20 @@
     <div id="viewer"></div>
     <div id="status">Loading track...</div>
     <div id="hud" hidden>
-      <div id="hud-speed"><span id="hud-speed-value">0</span><span class="hud-unit">km/h</span></div>
       <dl id="hud-timing">
         <div><dt>Lap</dt><dd id="hud-lap-value">1</dd></div>
         <div><dt>Lap time</dt><dd id="hud-lap-time-value">0:00.000</dd></div>
         <div><dt>Last</dt><dd id="hud-last-lap-value">-</dd></div>
         <div><dt>Best</dt><dd id="hud-best-lap-value">-</dd></div>
       </dl>
+      <div id="hud-cluster">
+        <div id="hud-dials">
+          <div id="hud-tacho"></div>
+          <div id="hud-speedo"></div>
+        </div>
+        <div id="hud-speed"><span id="hud-speed-value">0</span><span class="hud-unit">km/h</span></div>
+        <div id="hud-gear-box"><span class="hud-unit">Gear</span> <span id="hud-gear">1</span></div>
+      </div>
       <div id="hud-wrong-way" hidden>WRONG WAY</div>
     </div>
     <div id="debug-panel">
