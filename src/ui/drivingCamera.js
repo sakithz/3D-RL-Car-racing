@@ -11,6 +11,9 @@ const lookForward = new Quaternion().setFromEuler(new Euler(-0.105, Math.PI, 0, 
 
 const LOOK_PITCH_LIMIT = 1.3;
 const LOOK_SPEED = 0.005;
+// Beyond these head angles the dash is out of view, so the on-screen meters are hidden.
+const DASH_VIEW_YAW = 0.6;
+const DASH_VIEW_PITCH = 0.35;
 
 /**
  * Places the camera in the driver's seat. `look` turns the head from the car's forward
@@ -60,6 +63,8 @@ export function createDrivingCamera(camera, canvas, getCar) {
   canvas.addEventListener('pointercancel', endDrag);
   function setCockpit(enabled) {
     cockpit = enabled;
+    document.body.classList.toggle('cockpit', enabled);
+    document.body.classList.remove('cockpit-away');
     inspecting = false;
     look.yaw = 0;
     look.pitch = 0;
@@ -87,7 +92,14 @@ export function createDrivingCamera(camera, canvas, getCar) {
   return function update(dt, snap = false) {
     const view = getCar();
     view.setCockpit(cockpit);
-    if (cockpit) return setDriverPose(camera, view, look);
+    if (cockpit) {
+      setDriverPose(camera, view, look);
+      // The meters are fixed to the screen, so only show them while the head faces the dash.
+      const turned = Math.abs(Math.atan2(Math.sin(look.yaw), Math.cos(look.yaw))) > DASH_VIEW_YAW;
+      const tilted = Math.abs(look.pitch) > DASH_VIEW_PITCH;
+      document.body.classList.toggle('cockpit-away', turned || tilted);
+      return;
+    }
     centre.copy(view.root.position);
     const q = view.root.quaternion;
     const yaw = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
