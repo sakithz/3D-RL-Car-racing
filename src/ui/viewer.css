@@ -361,3 +361,81 @@ body.cockpit #hud-cluster {
 body.cockpit.cockpit-away #hud-cluster {
   opacity: 0;
 }
+
+/* Local playlist: bottom-left panel with the track list and play/pause controls. */
+#player {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  width: 260px;
+  padding: 10px 12px;
+  background: rgba(8, 12, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 13px;
+  z-index: 2;
+}
+
+.player-title {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-artist {
+  opacity: 0.7;
+  margin-bottom: 8px;
+}
+
+.player-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.player-controls button {
+  min-width: 36px;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.player-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.player-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.player-list button {
+  width: 100%;
+  text-align: left;
+  padding: 4px 6px;
+  background: none;
+  border: 0;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+
+.player-list li.current button {
+  color: #ff7043;
+  font-weight: 700;
+}
+
+.player-status {
+  margin-top: 6px;
+  color: #ffab91;
+  font-size: 12px;
+}
