@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "track:inspect": "node tools/inspectTrack.js",
+    "track:build": "node tools/buildTrack.js",
     "test": "node --test tests/*.test.js",
     "car:measure": "node tools/measureCars.js"
   },
