@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { collisionGroupOf, collisionMeshName } from '../../track/collisionGroups.js';
+import { collisionGroupOf, collisionMeshName, drivableTriangles } from '../../track/collisionGroups.js';
 
 /** Side of a square cell in the lookup grid, in metres. */
 const CELL_SIZE = 8;
@@ -58,7 +58,9 @@ export function triangleNormal({ a, b, c }) {
  * Independent record of where the road surface is, used to judge the physics.
  * It reads the triangles directly and does not use Rapier.
  */
-export function createSurfaceIndex(triangles) {
+export function createSurfaceIndex(allTriangles) {
+  // Walls are not road: the ground height only comes from drivable surfaces.
+  const triangles = drivableTriangles(allTriangles);
   const cells = new Map();
   const cellKey = (column, row) => `${column},${row}`;
   triangles.forEach((triangle, id) => {
