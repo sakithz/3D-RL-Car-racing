@@ -1,9 +1,9 @@
 // Approximate intervening torque points and ratios. Reference peaks are documented in docs/calibration.md.
 export const engines = {
-  r34: {
-    curve: [[900,170], [2500,300], [4400,392], [5500,350], [6800,289], [8000,210]],
-    gears: [3.827, 2.36, 1.685, 1.312, 1, 0.793], reverse: 3.28, final: 3.545,
-    shift: 7300, launch: 4100, shiftSeconds: 0.18, efficiency: 0.89,
+  porsche: {
+    curve: [[900,200], [2500,330], [4500,430], [6300,470], [7500,430], [8500,355]],
+    gears: [3.72, 2.4, 1.78, 1.4, 1.13, 0.95, 0.8, 0.68], reverse: 3.5, final: 3.25,
+    shift: 8000, launch: 4500, shiftSeconds: 0.1, efficiency: 0.9,
   },
   g63: {
     curve: [[900,470], [2500,950], [3500,950], [5000,900], [6100,806], [6800,650]],
