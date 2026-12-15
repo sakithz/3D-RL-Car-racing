@@ -13,4 +13,54 @@ export const PLAYLIST = [
     artist: 'Nihal Nelson',
     src: '/music/Kawadi_Baila_Nihal_Nelson_Sarigama_lk.mp3',
   },
+  {
+    title: 'Cookin',
+    artist: '21 Savage',
+    src: '/music/21_Savage_-_Cookin_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
+  {
+    title: 'Touch & Go',
+    artist: 'Anitta',
+    src: '/music/Anitta_-_Touch_&_Go_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
+  {
+    title: 'RCKSTRL!VING',
+    artist: 'HXG, tana & Quavo',
+    src: '/music/HXG,_tana_&_Quavo_-_RCKSTRL!VING_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
+  {
+    title: 'I Just Came To Pop It',
+    artist: 'Offset',
+    src: '/music/Offset_-_I_Just_Came_To_Pop_It_[from_Grand_theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
+  {
+    title: 'Got Dat',
+    artist: 'Pooh Shiesty',
+    src: '/music/Pooh_Shiesty_-_Got_Dat_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
+  {
+    title: 'internet $tar',
+    artist: 'Slayyyter',
+    src: '/music/Slayyyter_-_internet_$tar_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
+  {
+    title: 'CASHOUT',
+    artist: 'Sofaygo',
+    src: '/music/Sofaygo_-_CASHOUT_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
+  {
+    title: 'Interesting',
+    artist: 'The Dare',
+    src: '/music/The_Dare_-_Interesting_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
+  {
+    title: 'Burn This Shit Down',
+    artist: 'Travis Scott',
+    src: '/music/Travis_Scott_-_Burn_This_Shit_Down_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
+  {
+    title: 'Don Da Da',
+    artist: 'Young Nudy',
+    src: '/music/Young_Nudy_-_Don_Da_Da_[from_Grand_Theft_Auto_VI_The_Album_(Deluxe_Edition)].mp3',
+  },
 ];
