@@ -2,11 +2,20 @@ import { BufferAttribute } from 'three';
 import R from '@dimforge/rapier3d-compat';
 import { SAFETY, TRACK } from '../config.js';
 import { ASPHALT, COLLISION_GROUP, surfaceOf } from '../track/collisionGroups.js';
-import { catchAllTop } from '../track/respawnRule.js';
+import { catchAllTop, createRoadDistance } from '../track/respawnRule.js';
 
 export function addPlane(world) {
-  world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0));
-  return { x: 0, y: 0, z: 0, yaw: 0 };
+  const plane = world.createCollider(R.ColliderDesc.cuboid(500, 1, 500).setTranslation(0, -1, 0));
+  // Same shape as addSpa's spawn: one asphalt surface, no catch-all, no distance limit.
+  return {
+    x: 0,
+    y: 0,
+    z: 0,
+    yaw: 0,
+    groundSurfaces: new Map([[plane.handle, ASPHALT]]),
+    roadDistance: () => 0,
+    floorY: -Infinity,
+  };
 }
 
 /**
@@ -22,6 +31,7 @@ export function addSpa(world, track) {
   const scale = TRACK.metresPerSourceUnit;
   track.updateMatrixWorld(true);
   const groundSurfaces = new Map();
+  const roadTriangles = [];
   const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, minZ: Infinity, maxZ: -Infinity };
   track.traverse((mesh) => {
     if (!mesh.isMesh) return;
@@ -53,7 +63,16 @@ export function addSpa(world, track) {
       R.ColliderDesc.trimesh(positions.array, indices, R.TriMeshFlags.FIX_INTERNAL_EDGES),
     );
     if (surface !== COLLISION_GROUP.WALL) groundSurfaces.set(collider.handle, surface);
+    if (surface === ASPHALT) {
+      for (let i = 0; i < indices.length; i += 3) {
+        roadTriangles.push([0, 1, 2].map((corner) => {
+          const v = indices[i + corner] * 3;
+          return [positions.array[v], positions.array[v + 1], positions.array[v + 2]];
+        }));
+      }
+    }
   });
+  const floorY = catchAllTop(bounds.minY);
   addCatchAllGround(world, bounds);
   world.step();
   const x = 4024 * scale,
@@ -63,7 +82,17 @@ export function addSpa(world, track) {
     groundSurfaces.get(collider.handle) === ASPHALT,
   );
   if (!hit) throw new Error('No road at Spa spawn');
-  return { x, y: 2000 - hit.timeOfImpact, z, yaw: Math.atan2(-0.322, 1), groundSurfaces };
+  return {
+    x,
+    y: 2000 - hit.timeOfImpact,
+    z,
+    yaw: Math.atan2(-0.322, 1),
+    groundSurfaces,
+    /** Plan metres from a point to the nearest road or pit lane; Infinity beyond the respawn limit. */
+    roadDistance: createRoadDistance(roadTriangles),
+    /** Top of the invisible catch-all. A car below it is lost. */
+    floorY,
+  };
 }
 
 /** Invisible slab under the whole track, with its top SAFETY.catchAllDepthMetres below the lowest vertex. */
