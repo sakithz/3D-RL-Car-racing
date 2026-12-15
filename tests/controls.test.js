@@ -67,7 +67,7 @@ test('keyboard and gamepad inputs combine, with reset as a one-poll edge', () =>
   input.dispose();
 });
 
-test('chase camera snaps behind the car and smooths towards the new pose', () => {
+test('chase camera snaps behind the car and stays behind it through a bend', () => {
   const camera = new PerspectiveCamera();
   const chase = createChaseCamera(camera);
   const origin = new Vector3(0, 0, 0);
@@ -78,9 +78,9 @@ test('chase camera snaps behind the car and smooths towards the new pose', () =>
   const before = camera.position.clone();
   chase.update({ position: origin, yaw: Math.PI / 2 }, 1 / 60);
   assert.ok(camera.position.distanceTo(before) > 0);
-  assert.ok(camera.position.distanceTo(before) < 5);
+  assert.ok(camera.position.distanceTo(before) < 5, 'one frame must not swing the camera far');
   for (let i = 0; i < 240; i++) chase.update({ position: origin, yaw: Math.PI / 2 }, 1 / 60);
-  assert.ok(camera.position.x < -7);
+  assert.ok(camera.position.x < -7, 'camera must end up behind the car after the bend');
 });
 
 test('lap times format as m:ss.mmm', () => {
