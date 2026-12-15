@@ -4,6 +4,7 @@ import { ROLE } from './collisionManifest.js';
 import { createIndexedMesh } from './indexedMesh.js';
 import { applyNearRoadRule } from './nearRoad.js';
 import { bridgeSeams } from './seamBridge.js';
+import { createRacingLineTest } from './lapPath.js';
 import { assignGroups } from './regionRules.js';
 import { worldTriangles } from './worldTriangles.js';
 
@@ -40,7 +41,7 @@ export function buildCollisionDocument(trackMeshes, manifest, metresPerSourceUni
   }
 
   Object.assign(report.nearRoad, applyNearRoadRule(pieces, DRIVABLE_GROUPS));
-  report.seams = bridgeSeams(pieces, DRIVABLE_GROUPS);
+  report.seams = bridgeSeams(pieces, DRIVABLE_GROUPS, { nearLap: createRacingLineTest(metresPerSourceUnit) });
 
   const document = new Document();
   const buffer = document.createBuffer();
