@@ -27,12 +27,6 @@ export const DROP_POINTS = Object.freeze({
   minTriangleArea: 4,
   /** Two drop points closer than this are merged, so objects never touch each other. */
   minSpacing: 3,
-  /**
-   * Start line, in source-file units on the main straight beside the pit boxes.
-   * This is an ASSUMPTION: the model has no start line marking. It sits next to the
-   * small Part1/Part2 meshes, which may be a start gantry. Needs confirming.
-   */
-  startLineSource: Object.freeze([3796, -4030]),
 });
 
 export const FAST_TEST = Object.freeze({
