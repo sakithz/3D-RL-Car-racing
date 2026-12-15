@@ -5,7 +5,8 @@ const CAMERA = Object.freeze({
   height: 3.4,
   lookAhead: 5,
   lookHeight: 1.1,
-  headingSmoothing: 9,
+  // How quickly the camera's heading follows the car's heading. Higher is snappier.
+  headingSmoothing: 6,
   fieldOfView: 58,
   near: 0.1,
 });
@@ -13,9 +14,9 @@ const CAMERA = Object.freeze({
 const damping = (rate, dt) => 1 - Math.exp(-rate * dt);
 
 /**
- * Smooth third-person camera that trails the car along its heading.
- * Uses frame-rate independent exponential smoothing so it feels the same at
- * any refresh rate.
+ * Third-person camera that stays behind the car on every bend.
+ * The heading follows the car with frame-rate independent smoothing, so the car
+ * stays framed from behind and the turn never jumps.
  */
 export function createChaseCamera(camera) {
   const target = new Vector3();
@@ -24,8 +25,7 @@ export function createChaseCamera(camera) {
   camera.near = CAMERA.near;
   camera.updateProjectionMatrix();
 
-  // Follow translation exactly. Smoothing world positions independently makes the
-  // camera catch up to the car in reverse and cuts through it on tight turns.
+  // dt <= 0 means a snap: jump straight to the car's heading (used when switching views).
   function follow({ position, yaw }, dt) {
     if (heading == null || dt <= 0) heading = yaw;
     const difference = Math.atan2(Math.sin(yaw - heading), Math.cos(yaw - heading));
