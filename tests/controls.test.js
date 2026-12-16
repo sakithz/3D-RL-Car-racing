@@ -166,7 +166,7 @@ test('Shift+R queues one repair and plain reset preserves damage', () => {
   input.dispose();
 });
 
-test('released orbit follows the car through a bend until F restores chase', async (t) => {
+async function cameraRig(t) {
   const { createDrivingCamera } = await import('../src/ui/drivingCamera.js');
   globalThis.window = fakeTarget();
   globalThis.document = {
@@ -184,8 +184,14 @@ test('released orbit follows the car through a bend until F restores chase', asy
   };
   const camera = new PerspectiveCamera();
   const root = new PerspectiveCamera();
-  const update = createDrivingCamera(camera, canvas, () => ({ root, setCockpit() {} }));
+  const update = createDrivingCamera(camera, canvas, () => ({ root, id: 'porsche', com: 0.4, setCockpit() {} }));
   update(0, true);
+  return { camera, root, canvas, update };
+}
+
+test('manual orbit follows the car through a bend until F restores auto chase', async t => {
+  const { camera, root, canvas, update } = await cameraRig(t);
+  window.dispatch('keydown', { code: 'KeyT' });
   const chaseOffset = camera.position.clone();
   const pointer = { pointerId: 1, button: 0, clientX: 0, clientY: 0 };
   canvas.dispatch('pointerdown', pointer);
@@ -195,7 +201,7 @@ test('released orbit follows the car through a bend until F restores chase', asy
   assert.ok(Math.abs(side.x) > 8);
   root.position.set(18, 2, 30);
   root.rotation.y = Math.PI / 2;
-  update(1 / 60);
+  for (let i = 0; i < 300; i++) update(1 / 60, false, 50);
   assert.ok(root.worldToLocal(camera.position.clone()).distanceTo(side) < 1e-6);
   window.dispatch('keydown', { code: 'KeyF' });
   update(1 / 60);
@@ -210,4 +216,96 @@ test('partial gamepad deflection cannot override a full keyboard steering input'
   target.dispatch('keyup', { code: 'KeyD' });
   assert.ok(input.poll().steer < 0);
   input.dispose();
+});
+
+test('auto holds while dragging and parked, then sweeps around the car after release', async t => {
+  const { camera, canvas, update } = await cameraRig(t);
+  const chase = camera.position.clone();
+  const pointer = { pointerId: 1, button: 0, clientX: 0, clientY: 0 };
+  canvas.dispatch('pointerdown', pointer);
+  document.dispatch('pointermove', { ...pointer, clientX: 300 });
+  const front = camera.position.clone();
+  assert.ok(front.z > 8);
+  for (let i = 0; i < 180; i++) update(1 / 60, false, 40);
+  document.dispatch('pointerup', pointer);
+  for (let i = 0; i < 180; i++) update(1 / 60, false, 0);
+  for (let i = 0; i < 60; i++) update(1 / 60, false, 40);
+  assert.ok(camera.position.distanceTo(front) < 1e-6);
+  const last = camera.position.clone();
+  for (let i = 0; i < 120; i++) {
+    update(1 / 60, false, 40);
+    assert.ok(last.distanceTo(camera.position) < 0.7);
+    assert.ok(camera.position.length() > 8);
+    last.copy(camera.position);
+  }
+  assert.ok(camera.position.distanceTo(chase) < 1e-6);
+});
+
+test('cockpit look holds in manual and returns forward in auto', async t => {
+  const { camera, canvas, update } = await cameraRig(t);
+  window.dispatch('keydown', { code: 'KeyI' });
+  window.dispatch('keydown', { code: 'KeyT' });
+  update(1 / 60);
+  const forward = camera.quaternion.clone();
+  canvas.dispatch('pointerdown', { pointerId: 1, clientX: 0, clientY: 0 });
+  canvas.dispatch('pointermove', { pointerId: 1, clientX: 300, clientY: 40 });
+  canvas.dispatch('pointerup', { pointerId: 1 });
+  for (let i = 0; i < 120; i++) update(1 / 30, false, 60);
+  assert.ok(camera.quaternion.angleTo(forward) > 1);
+  window.dispatch('keydown', { code: 'KeyT' });
+  for (let i = 0; i < 120; i++) update(1 / 30, false, 60);
+  assert.ok(camera.quaternion.angleTo(forward) < 0.001);
+});
+
+test('auto swings around in reverse, holds at rest, then returns on forward travel', async t => {
+  const { camera, root, update } = await cameraRig(t);
+  const rear = camera.position.clone();
+  for (const hz of [30, 60, 144]) {
+    const step = speed => {
+      const before = camera.position.clone().sub(root.position);
+      root.position.z += speed / (3.6 * hz);
+      update(1 / hz, false, speed);
+      const offset = camera.position.clone().sub(root.position);
+      assert.ok(offset.distanceTo(before) < 50 / hz, 'no single-frame flip');
+      assert.ok(Math.hypot(offset.x, offset.z) > 8, 'stays outside the car');
+      return offset;
+    };
+    for (let i = 0; i < hz / 10; i++) step(-5);
+    assert.ok(step(0).distanceTo(rear) < 1e-6, 'brief rollback ignored');
+    for (let i = 0; i < hz * 1.2; i++) step(-12);
+    const front = step(0);
+    assert.ok(front.z > 8 && front.y > rear.y);
+    assert.ok(camera.getWorldDirection(new Vector3()).z < -0.9);
+    for (let i = 0; i < hz; i++) step(i % 2 ? -1 : 1);
+    assert.ok(step(0).distanceTo(front) < 1e-6);
+    for (let i = 0; i < hz * 1.2; i++) step(12);
+    assert.ok(step(0).distanceTo(rear) < 1e-6);
+  }
+});
+
+test('manual holds during reverse and auto resumes facing the reversing direction', async t => {
+  const { camera, update } = await cameraRig(t);
+  window.dispatch('keydown', { code: 'KeyT' });
+  const rear = camera.position.clone();
+  for (let i = 0; i < 180; i++) update(1 / 60, false, -10);
+  assert.ok(camera.position.distanceTo(rear) < 1e-6);
+  window.dispatch('keydown', { code: 'KeyT' });
+  for (let i = 0; i < 180; i++) update(1 / 60, false, -10);
+  assert.ok(camera.position.z > 8);
+  update(0, true);
+  assert.ok(camera.position.distanceTo(rear) < 1e-6);
+});
+
+test('changing direction mid-swing returns smoothly without completing a full orbit', async t => {
+  const { camera, update } = await cameraRig(t);
+  const rear = camera.position.clone();
+  for (let i = 0; i < 24; i++) update(1 / 60, false, -8);
+  assert.ok(Math.abs(camera.position.x) > 4);
+  for (let i = 0; i < 90; i++) {
+    const last = camera.position.clone();
+    update(1 / 60, false, 8);
+    assert.ok(camera.position.distanceTo(last) < 0.85);
+    assert.ok(camera.position.z < 0);
+  }
+  assert.ok(camera.position.distanceTo(rear) < 1e-6);
 });

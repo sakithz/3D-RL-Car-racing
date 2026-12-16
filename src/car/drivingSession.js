@@ -323,7 +323,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
       dt,
     );
     updateSun(carView.root.position);
-    updateCamera(dt);
+    updateCamera(dt, false, forward * 3.6);
     weather.update(dt, carView);
     hud.update({
       damage: physics.damage,

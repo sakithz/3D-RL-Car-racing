@@ -207,7 +207,8 @@ body {
   #controls-hint { bottom: 72px; }
 }
 
-#camera-toggle {
+#camera-mode { margin-bottom: 4px; }
+#camera-mode, #camera-toggle {
   background: #27475a;
   border: 0;
   color: white;
@@ -215,7 +216,7 @@ body {
   border-radius: 4px;
   cursor: pointer;
 }
-#camera-toggle:hover { background: #386781; }
+#camera-mode:hover, #camera-toggle:hover { background: #386781; }
 @media (max-width: 540px) {
   #views { white-space: normal; width: 90vw; text-align: center; line-height: 2; }
   #controls-hint { bottom: 110px; }

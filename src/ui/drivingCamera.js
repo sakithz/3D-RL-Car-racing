@@ -13,6 +13,9 @@ const lookForward = new Quaternion().setFromEuler(new Euler(-0.105, Math.PI, 0, 
 
 const LOOK_PITCH_LIMIT = 1.3;
 const LOOK_SPEED = 0.005;
+const RETURN_DELAY = 1.25;
+const MOVING_KMH = 2;
+const DIRECTION_DELAY = 0.15;
 // Beyond these head angles the dash is out of view, so the on-screen meters are hidden.
 const DASH_VIEW_YAW = 0.6;
 const DASH_VIEW_PITCH = 0.35;
@@ -48,6 +51,11 @@ export function createDrivingCamera(camera, canvas, getCar) {
   const up = new Vector3(0, 1, 0);
   let previousYaw = 0;
   let inspecting = false;
+  let interacting = false;
+  let automatic = true;
+  let idle = 0;
+  let reversing = false;
+  let directionTime = 0;
   let cockpit = false;
   let low = false;
   let snapNext = false;
@@ -56,6 +64,23 @@ export function createDrivingCamera(camera, canvas, getCar) {
   let dragFrom = null;
   const button = document.getElementById('camera-toggle');
   button.hidden = false;
+  const mode = document.getElementById('camera-mode');
+  function setAutomatic(enabled) {
+    automatic = enabled;
+    idle = 0;
+    mode.textContent = enabled ? 'Auto camera (T)' : 'Manual camera (T)';
+    mode.title = enabled ? 'Switch to Manual to keep the angle you choose' : 'Switch to Auto to follow the direction of travel';
+  }
+  setAutomatic(true);
+  mode.hidden = false;
+  function toggleMode() {
+    if (low) setLow(false);
+    setAutomatic(!automatic);
+    // Switching mid-return freezes the current car-relative view immediately.
+    if (!automatic && !cockpit && !snapNext) inspecting = true;
+    mode.blur?.();
+  }
+  mode.addEventListener('click', toggleMode);
   canvas.addEventListener('pointerdown', (event) => {
     if (!cockpit) return;
     dragFrom = { x: event.clientX, y: event.clientY };
@@ -69,6 +94,7 @@ export function createDrivingCamera(camera, canvas, getCar) {
   });
   const endDrag = () => {
     dragFrom = null;
+    idle = 0;
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
@@ -77,7 +103,7 @@ export function createDrivingCamera(camera, canvas, getCar) {
     low = false;
     document.body.classList.toggle('cockpit', enabled);
     document.body.classList.remove('cockpit-away');
-    inspecting = false;
+    inspecting = interacting = false;
     endDrag();
     look.yaw = 0;
     look.pitch = 0;
@@ -93,33 +119,61 @@ export function createDrivingCamera(camera, canvas, getCar) {
   function setLow(enabled) {
     if (enabled && cockpit) setCockpit(false);
     low = enabled;
-    inspecting = false;
+    inspecting = interacting = false;
     orbit.enabled = !enabled;
     snapNext = true;
   }
-  // Keep the chosen view after release. A simple click leaves chase active.
+  // Only user input starts an orbit. Tracking the moving car also emits change.
+  orbit.addEventListener('start', () => { interacting = true; });
   orbit.addEventListener('change', () => {
-    inspecting = true;
+    if (interacting) inspecting = true;
+  });
+  orbit.addEventListener('end', () => {
+    interacting = false;
+    idle = 0;
   });
   window.addEventListener('keydown', (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.code === 'KeyT') toggleMode();
     if (event.code === 'KeyF') {
+      setAutomatic(true);
       setLow(false);
       setCockpit(false);
     }
     if (event.code === 'KeyI') setCockpit(!cockpit);
     if (event.code === 'KeyC') setLow(!low);
   });
-  return function update(dt, snap = false) {
+  return function update(dt, snap = false, signedKmh = 0) {
     const view = getCar();
     view.setCockpit(cockpit);
+    // Follow actual travel, not the brake key. Keep the last view at a stop
+    // and ignore brief rollbacks or velocity spikes after contact.
+    const moving = Math.abs(signedKmh) >= MOVING_KMH;
+    if (snap) reversing = false;
+    if (moving && (signedKmh < 0) !== reversing) {
+      directionTime += dt;
+      if (directionTime >= DIRECTION_DELAY) {
+        reversing = signedKmh < 0;
+        directionTime = 0;
+      }
+    } else directionTime = 0;
+    const reverseView = automatic && reversing;
+    if (snap || interacting || dragFrom || !moving) idle = 0;
+    else idle += dt;
+    const recenter = automatic && idle >= RETURN_DELAY;
     if (low && !cockpit) {
-      if (snapNext) bumper.snap({ position: view.root.position, yaw: carYaw(view) });
-      else bumper.update({ position: view.root.position, yaw: carYaw(view) }, dt);
+      const pose = { position: view.root.position, yaw: carYaw(view), reverse: reverseView };
+      if (snap || snapNext) bumper.snap(pose);
+      else bumper.update(pose, dt);
       snapNext = false;
       return;
     }
     if (cockpit) {
+      if (recenter) {
+        const decay = Math.exp(-5 * dt);
+        look.yaw = Math.atan2(Math.sin(look.yaw), Math.cos(look.yaw)) * decay;
+        look.pitch *= decay;
+      }
       setDriverPose(camera, view, look);
       // The meters are fixed to the screen, so only show them while the head faces the dash.
       const turned = Math.abs(Math.atan2(Math.sin(look.yaw), Math.cos(look.yaw))) > DASH_VIEW_YAW;
@@ -127,21 +181,28 @@ export function createDrivingCamera(camera, canvas, getCar) {
       document.body.classList.toggle('cockpit-away', turned || tilted);
       return;
     }
-    centre.copy(view.root.position);
-    const q = view.root.quaternion;
-    const yaw = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
+    const yaw = carYaw(view);
+    if (snap && automatic) inspecting = false;
     if (inspecting) {
-      // Rotate the offset with the car so a bend preserves the selected side and zoom.
-      camera.position.sub(orbit.target).applyAxisAngle(up, yaw - previousYaw).add(centre);
-      orbit.target.copy(centre);
+      // Preserve the car-relative orbit, including through bends and resets.
+      camera.position.sub(centre).applyAxisAngle(up, yaw - previousYaw).add(view.root.position);
+      // Ease toward the car centre during a drag, then hold the chosen framing.
+      const lift = (orbit.target.y - centre.y) * (interacting ? Math.exp(-5 * dt) : 1);
+      orbit.target.copy(view.root.position);
+      orbit.target.y += lift;
       orbit.update();
+      if (recenter) {
+        chase.resume(view.root.position, yaw, orbit.target, reverseView);
+        inspecting = false;
+      }
     } else {
-      orbit.target.copy(centre);
-      const target = { position: centre, yaw };
+      const target = { position: view.root.position, yaw, reverse: reverseView };
       if (snap || snapNext) chase.snap(target);
       else chase.update(target, dt);
-      snapNext = false;
+      orbit.target.copy(chase.target);
     }
+    centre.copy(view.root.position);
+    snapNext = false;
     previousYaw = yaw;
   };
 }
