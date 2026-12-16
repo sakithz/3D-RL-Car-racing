@@ -20,7 +20,7 @@ export async function createEnv(config = {}) {
       const simTime = ++ticks * dt;
       const truncated = simTime >= timeLimitS;
       state = { ...state, simTime, truncated, reason: truncated ? 'time-limit' : null,
-        yaw: state.yaw + steering * dt, yawRate: steering, steeringAngle: steering,
+        yaw: state.yaw - steering * dt, yawRate: steering, steeringAngle: steering,
         localVelocity: { forward, lateral: 0 }, progressM: state.progressM + Math.max(0, forward) * dt };
       return state;
     },
