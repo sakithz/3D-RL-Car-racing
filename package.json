@@ -11,6 +11,7 @@
     "track:build": "node tools/buildTrack.js",
     "track:centreline": "node tools/buildCentreline.js",
     "track:lapbot": "node tools/lapBot.js",
+    "env:benchmark": "node tools/benchmarkEnv.js",
     "test": "node --test tests/*.test.js",
     "car:measure": "node tools/measureCars.js"
   },
