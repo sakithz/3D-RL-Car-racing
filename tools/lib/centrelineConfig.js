@@ -1,5 +1,13 @@
 /** Settings for rebuilding the lap centreline from the road mesh. Units are in the key names. */
 export const CENTRELINE_BUILD = Object.freeze({
+  /**
+   * One entry per place in ROUTE_PLACES (tools/lib/lapWaypoints.js), naming the option to take.
+   * Switching a place is one line here, then `npm run track:centreline`.
+   */
+  routeChoices: Object.freeze({
+    busStop: 'straight',
+    lesCombes: 'straight',
+  }),
   sampleSpacingM: 2,
   spans: Object.freeze({
     cellSizeM: 10,
