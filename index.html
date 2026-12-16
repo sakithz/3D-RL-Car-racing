@@ -5,9 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23101822' d='M0 0h32v32H0z'/%3E%3Cpath fill='white' d='M0 0h16v16H0zM16 16h16v16H16z'/%3E%3C/svg%3E" />
     <title>3D RL Car Racing</title>
+    <link rel="preload" as="image" href="/loading/loading-1.webp" />
     <link rel="stylesheet" href="/src/ui/viewer.css" />
   </head>
   <body>
+    <div id="loading-screen" aria-label="Loading">
+      <div class="loading-slides" aria-hidden="true">
+        <img class="loading-slide is-active" src="/loading/loading-1.webp" alt="" />
+        <img class="loading-slide" src="/loading/loading-2.webp" alt="" />
+        <img class="loading-slide" src="/loading/loading-3.webp" alt="" />
+      </div>
+      <div class="loading-shade" aria-hidden="true"></div>
+      <div class="loading-brand">
+        <span class="loading-kicker">SPA-FRANCORCHAMPS</span>
+        <strong>3D RL <span>CAR RACING</span></strong>
+      </div>
+      <div class="loading-footer">
+        <div class="loading-status-row">
+          <div class="loading-status-group">
+            <svg class="loading-wheel" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="4" />
+              <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="3" />
+              <path d="M24 4v12M24 32v12M4 24h12M32 24h12M10 10l8 8M30 30l8 8M38 10l-8 8M18 30l-8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <div>
+              <div class="loading-status" id="loading-status" role="status">Preparing the grid…</div>
+              <div class="loading-hint">WASD to drive · F chase camera</div>
+            </div>
+          </div>
+          <div class="loading-percent" id="loading-percent">0%</div>
+        </div>
+        <div class="loading-progress" id="loading-progress" role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="loading-progress-fill" id="loading-progress-fill"></div>
+        </div>
+      </div>
+    </div>
     <div id="viewer"></div>
     <div id="status">Loading track...</div>
     <div id="hud" hidden>
