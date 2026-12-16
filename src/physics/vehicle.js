@@ -29,6 +29,8 @@ const HARDCORE = Object.freeze({
   weightLoss: 0.35, weightSpeedMs: 15, referenceMassKg: 1550, minSteeringRate: 0.3,
   // How fast the wheel follows the driver (1/s): turning in, and returning to centre.
   steerInRate: 16, steerReturnRate: 20,
+  // Seconds to wind on full lock. At speed the lock is small, so without this a key tap is a full turn.
+  lockSeconds: 0.22,
 });
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
 const peakFriction = 1.25 * HARDCORE.grip;
@@ -55,7 +57,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     R.RigidBodyDesc.dynamic()
       .setCanSleep(false)
       .setCcdEnabled(true)
-      .setAngularDamping(training ? 0 : 1.6),
+      .setAngularDamping(training ? 0 : 0.6),
   );
   // Keep the chassis above kerbs and let the suspension support the vehicle.
   const floor = Math.max(spec.clearance, 0.14);
@@ -140,9 +142,12 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const target = -input * (training ? 1 : 0.82 + 0.18 * input * input) * maxAngle;
     const rate = training
       ? (target === 0 ? 9 : 6)
-      : (target * angle < 0 ? HARDCORE.steerReturnRate : HARDCORE.steerInRate);
+      : (Math.abs(target) < Math.abs(angle) || target * angle < 0 ? HARDCORE.steerReturnRate : HARDCORE.steerInRate);
     const change = (target - angle) * (1 - Math.exp(-rate * dt));
-    angle += clamp(change, -steeringRate * dt, steeringRate * dt);
+    // Winding lock on is progressive; unwinding and countersteering keep the full rate.
+    const windingOn = !training && Math.abs(target) > Math.abs(angle) && target * angle >= 0;
+    const turnRate = windingOn ? Math.min(steeringRate, maxAngle / HARDCORE.lockSeconds) : steeringRate;
+    angle += clamp(change, -turnRate * dt, turnRate * dt);
     // Ackermann geometry: both front wheels turn around a common point on the rear axle.
     const curvature = Math.tan(angle) / spec.wheelbase;
     for (let i = 0; i < 2; i++) {
