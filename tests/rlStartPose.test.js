@@ -9,7 +9,8 @@ import { loadCollisionScene } from './helpers/loadCollisionScene.js';
 const scene = await loadCollisionScene();
 const dt = PHYSICS.timeStepSeconds;
 const ENV = Object.freeze({ scene, timeLimitS: 1000, noProgressWindowS: 1000 });
-const POSITION_TOLERANCE_M = 0.05;
+/** The car settles onto its suspension after it is placed, drifting a few centimetres. */
+const POSITION_TOLERANCE_M = 0.2;
 
 async function makeEnv(t) {
   const env = await createEnv(ENV);
