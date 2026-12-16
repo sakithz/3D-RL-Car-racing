@@ -32,6 +32,8 @@ const HARDCORE = Object.freeze({
   // Seconds to wind on full lock. At speed the lock is small, so without this a key tap is a full turn.
   lockSeconds: 0.1,
 });
+// Boost multiplies forward drive force and the engine power behind it. Tyre grip still limits it.
+const BOOST = Object.freeze({ forceScale: 1.6 });
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
 const peakFriction = 1.25 * HARDCORE.grip;
 // Drive efficiency and rolling deceleration (m/s²).
@@ -162,7 +164,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
   // Call once before each world.step(). Positive steering turns right.
   // burnout (0 to 1) spins the rear wheels in their own model and holds the front wheels with a
   // brake that grip does not limit. At 0 the normal driving path is unchanged.
-  function update({ steering = 0, throttle = 0, brake = 0, burnout = 0, handbrake = false } = {}) {
+  function update({ steering = 0, throttle = 0, brake = 0, burnout = 0, handbrake = false, boost = false } = {}) {
     const burn = clamp(burnout, 0, 1);
     const { ambientC, wetness } = weather;
     const { forward, lateral } = longitudinal(body);
@@ -175,7 +177,8 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const forceLimit = Math.min(mass * acceleration, wheelPowerW / Math.max(1, planarSpeed));
     const yawRate = body.angvel().y;
     const requested = gearbox.update(forward, brake > 0 ? 0 : clamp(throttle, -1, 1), dt);
-    const driveForce = clamp(requested, -forceLimit, forceLimit) * torqueScale;
+    const boostScale = boost && requested > 0 ? BOOST.forceScale : 1;
+    const driveForce = clamp(requested * boostScale, -forceLimit, forceLimit * boostScale) * torqueScale;
     let rolling = 0;
     const burnoutWheels = [];
     for (let i = 0; i < 4; i++) {
