@@ -6,6 +6,8 @@ import { createDrivingInput } from '../input/drivingInput.js';
 import { addPlane, addSpa } from '../physics/carSurfaces.js';
 import { createDrivingPhysics } from '../physics/drivingPhysics.js';
 import { createCentreline, createCheckpoints, createLapTracker } from '../track/checkpoints.js';
+import { createStartLightGantry } from '../track/startLights.js';
+import { createStartSequence } from '../track/startSequence.js';
 import { createDrivingCamera } from '../ui/drivingCamera.js';
 import { createHud } from '../ui/hud.js';
 import { revRpm } from './gearbox.js';
@@ -76,6 +78,16 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   const world = new R.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS.timeStepSeconds;
   const spawn = collision ? addSpa(world, collision) : addPlane(world);
+
+  const gantryAheadMetres = 7.5;
+  const startGantry = createStartLightGantry(viewer.scene, {
+    position: [
+      spawn.x + Math.sin(spawn.yaw) * gantryAheadMetres,
+      spawn.y,
+      spawn.z + Math.cos(spawn.yaw) * gantryAheadMetres,
+    ],
+    yaw: spawn.yaw,
+  });
 
   if (!collision) {
     const floor = new Mesh(new PlaneGeometry(500, 500), new MeshStandardMaterial({ color: 0x46505b }));
@@ -162,6 +174,9 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   const input = createDrivingInput();
   const hud = createHud();
   hud.show();
+  const startSequence = createStartSequence();
+  const goMessage = document.getElementById('start-go');
+  let goShown = false;
 
   const stepSeconds = PHYSICS.timeStepSeconds;
   let simTime = 0;
@@ -199,7 +214,20 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   updateCamera(0, true);
 
   viewer.setFrameCallback((dt) => {
-    const controls = input.poll();
+    const start = startSequence.update(dt);
+    startGantry.update(start);
+    if (start.phase === 'green' && !goShown) {
+      goShown = true;
+      if (goMessage) goMessage.hidden = false;
+    } else if (start.phase === 'done' && goShown) {
+      goShown = false;
+      if (goMessage) goMessage.hidden = true;
+    }
+
+    let controls = input.poll();
+    if (start.locked) {
+      controls = { ...controls, steer: 0, throttle: 0, brake: 0, handbrake: false };
+    }
     if (controls.reset) {
       if (controls.repair) {
         physics.repair();
