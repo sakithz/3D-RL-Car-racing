@@ -177,6 +177,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   const startSequence = createStartSequence();
   const goMessage = document.getElementById('start-go');
   let goShown = false;
+  let countdownStarted = false;
 
   const stepSeconds = PHYSICS.timeStepSeconds;
   let simTime = 0;
@@ -214,7 +215,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   updateCamera(0, true);
 
   viewer.setFrameCallback((dt) => {
-    const start = startSequence.update(dt);
+    const start = countdownStarted ? startSequence.update(dt) : { phase: 'red', lit: 0, locked: true };
     startGantry.update(start);
     if (start.phase === 'green' && !goShown) {
       goShown = true;
@@ -342,4 +343,10 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
       wrongWay,
     });
   });
+
+  return {
+    begin() {
+      countdownStarted = true;
+    },
+  };
 }
