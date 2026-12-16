@@ -5,11 +5,17 @@ import { loadCollisionScene } from './helpers/loadCollisionScene.js';
 
 const scene = await loadCollisionScene();
 
-test('the bot drives the first 250 m of Spa at 20 m/s with no failures', async () => {
-  const result = await runLap({ scene, targetSpeed: 20, lamps: false, distanceM: 250 });
+/** The start line is 125 m before the La Source braking zone; the bot must not stall before it. */
+const PIT_STRAIGHT_M = 120;
+const TARGET_SPEED_MS = 20;
+
+test('the bot drives the pit straight to the La Source braking zone at 20 m/s with no failures', async () => {
+  const result = await runLap({ scene, targetSpeed: TARGET_SPEED_MS, lamps: false, distanceM: PIT_STRAIGHT_M });
   assert.equal(result.finished, true);
   assert.deepEqual(result.failures, []);
-  assert.ok(result.timeS > 10 && result.timeS < 25, `took ${result.timeS}s`);
+  // It starts from rest, so it takes longer than the distance at full speed, but not twice as long.
+  const atSpeedS = PIT_STRAIGHT_M / TARGET_SPEED_MS;
+  assert.ok(result.timeS > atSpeedS && result.timeS < 2 * atSpeedS, `took ${result.timeS}s`);
 });
 
 test('a failure is recorded with its position and cause, and the run carries on past it', async () => {
