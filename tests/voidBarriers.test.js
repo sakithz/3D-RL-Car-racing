@@ -42,7 +42,7 @@ test('no barrier is needed where ground continues past every edge', () => {
   assert.deepEqual(edgesNeedingBarrier(boundaryEdges([TRIANGLE]), () => true), []);
 });
 
-test('addVoidBarriers creates one collider per edge, with the given height and depth', () => {
+test('addVoidBarriers creates one collider per edge, with the given height and depth, and registers it as a wall', () => {
   const created = [];
   const cuboidCalls = [];
   const fakeR = {
@@ -57,10 +57,21 @@ test('addVoidBarriers creates one collider per edge, with the given height and d
       },
     },
   };
-  const fakeWorld = { createCollider: (desc) => created.push(desc) };
+  const fakeWorld = {
+    createCollider: (desc) => {
+      const collider = { handle: created.length + 100 };
+      created.push({ desc, collider });
+      return collider;
+    },
+  };
+  const walls = new Map();
   const edges = boundaryEdges([TRIANGLE]);
-  addVoidBarriers(fakeR, fakeWorld, edges);
+  addVoidBarriers(fakeR, fakeWorld, edges, walls);
   assert.equal(created.length, edges.length);
+  assert.equal(walls.size, edges.length);
+  for (const { collider } of created) {
+    assert.equal(walls.get(collider.handle), VOID_BARRIER.impactType);
+  }
   for (const { halfY, halfZ } of cuboidCalls) {
     assert.ok(Math.abs(halfY - (VOID_BARRIER.heightMetres + VOID_BARRIER.belowMetres) / 2) < 1e-9);
     assert.ok(Math.abs(halfZ - VOID_BARRIER.depthMetres / 2) < 1e-9);
