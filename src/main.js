@@ -1,5 +1,6 @@
 import { ASSET_PATHS, TRACK } from './config.js';
 import { startDrivingSession } from './car/drivingSession.js';
+import { loadCarScene } from './car/model.js';
 import { createColliderDebugView } from './track/colliderDebugView.js';
 import { createDebugSurfaceView } from './track/debugSurfaceView.js';
 import { logTrackFacts } from './track/describeLoadedTrack.js';
@@ -25,6 +26,11 @@ async function start() {
 
   const viewer = createTrackViewer(document.getElementById('viewer'), { orbit: overview });
   const status = document.getElementById('status');
+  // Start these now so they download alongside the track instead of after it.
+  const carLoad = overview ? null : loadCarScene(id);
+  const collisionLoad = !overview && params.has('plane') ? null : loadTrackModel(collisionUrl);
+  carLoad?.catch(() => {});
+  collisionLoad?.catch(() => {});
   let track;
   if (overview || !params.has('plane')) {
     try {
@@ -58,7 +64,7 @@ async function start() {
     if (node.isMesh) node.receiveShadow = true;
   });
   status.textContent = 'Loading car…';
-  const collision = track ? await loadTrackModel(collisionUrl) : null;
+  const collision = track ? await collisionLoad : null;
   if (collision) {
     const colliderView = createColliderDebugView(collision);
     viewer.scene.add(colliderView.object);
@@ -70,7 +76,7 @@ async function start() {
     document.getElementById('collider-toggle').closest('label').hidden = true;
   }
 
-  await startDrivingSession(viewer, { collision, carId: id, audio: createAudioSystem() });
+  await startDrivingSession(viewer, { collision, carId: id, audio: createAudioSystem(), carScene: carLoad });
   document.getElementById("controls-hint").hidden = false;
   document.getElementById('views').hidden = false;
   status.hidden = true;
