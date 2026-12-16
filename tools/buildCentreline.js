@@ -11,7 +11,8 @@ import { buildCentreline } from './lib/buildCentreline.js';
 import { CENTRELINE_BUILD } from './lib/centrelineConfig.js';
 import { plotCentreline } from './lib/centrelinePlot.js';
 import { describeCentreline } from './lib/centrelineReport.js';
-import { LAP_WAYPOINTS } from './lib/lapWaypoints.js';
+import { LAP_WAYPOINTS, ROUTE_PLACES } from './lib/lapWaypoints.js';
+import { guideWaypoints } from './lib/routeChoices.js';
 import { createRoadSpans } from './lib/roadSpans.js';
 import { loadRoadGeometry } from './lib/loadRoadGeometry.js';
 import { resolveProjectPath } from './lib/projectPaths.js';
@@ -27,7 +28,7 @@ const scale = TRACK.metresPerSourceUnit;
 const centreline = buildCentreline({
   triangles,
   barriers,
-  guide: LAP_WAYPOINTS.map((point) => point.map((value) => value * scale)),
+  guide: guideWaypoints(LAP_WAYPOINTS, ROUTE_PLACES, CENTRELINE_BUILD.routeChoices).map((point) => point.map((value) => value * scale)),
   start: TRACK.startLine.source.map((value) => value * scale),
   config: CENTRELINE_BUILD,
 });
