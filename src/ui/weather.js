@@ -84,6 +84,7 @@ function roadLights(scene, track, lampSystem = null) {
       live.sort((a, b) => a.distanceToSquared(vehiclePosition) - b.distanceToSquared(vehiclePosition));
     }
     pool.forEach((lamp, i) => {
+      lamp.visible = lit;
       if (!lit || !live[i]) {
         lamp.intensity = 0;
         return;
@@ -150,7 +151,7 @@ export function createWeather(viewer, physics, track) {
   const url = new URL(location.href);
   weather.value = Object.hasOwn(climates, url.searchParams.get('weather')) ? url.searchParams.get('weather') : 'clear';
   time.value = ['dusk', 'night'].includes(url.searchParams.get('time')) ? url.searchParams.get('time') : 'day';
-  let climate, lit;
+  let climate, lit, precompiled = false;
   function apply() {
     climate = climates[weather.value];
     const night = time.value === 'night';
@@ -184,7 +185,15 @@ export function createWeather(viewer, physics, track) {
     },
     get wetness() { return climate.wetness; },
     update(dt, view) {
+      const canCompile = !precompiled && typeof viewer.renderer.compile === 'function';
+      precompiled = true;
+      if (canCompile) {
+        // Compile both light-count variants once up front so toggling does not hitch.
+        lamps(view.root.position, !lit);
+        viewer.renderer.compile(scene, camera);
+      }
       lamps(view.root.position, lit);
+      if (canCompile) viewer.renderer.compile(scene, camera);
       for (const beam of view.lights.group.children) {
         if (!beam.isSpotLight) continue;
         beam.intensity = lit ? 420 : 45;
