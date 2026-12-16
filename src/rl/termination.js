@@ -10,7 +10,7 @@ import { halfWidthsAt } from '../track/centreline.js';
 /** Reason names. */
 export const TERMINATION_REASON = Object.freeze({
   leftRoad: 'left-road',
-  wallHit: 'wall-hit',
+  wallHit: 'wall',
   flipped: 'flipped',
   wrongWay: 'wrong-way',
   timeLimit: 'time-limit',
