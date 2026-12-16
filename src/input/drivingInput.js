@@ -6,6 +6,7 @@
  *   throttle   0 .. 1
  *   brake      0 .. 1 (brake, then reverse once stopped)
  *   handbrake  boolean
+ *   boost      true while either Shift key is held
  *   reset      true for one poll after R or the gamepad Start button is pressed
  */
 
@@ -17,6 +18,9 @@ const KEY_BINDINGS = Object.freeze({
   handbrake: ['Space'],
   reset: ['KeyR'],
 });
+
+// A modifier on its own has no browser default worth blocking.
+const BOOST_KEYS = Object.freeze(['ShiftLeft', 'ShiftRight']);
 
 const PREVENT_DEFAULT_KEYS = new Set([
   ...Object.values(KEY_BINDINGS).flat(),
@@ -150,6 +154,7 @@ export function createDrivingInput({
         throttle: clamp01(throttle),
         brake: clamp01(brake),
         handbrake,
+        boost: isDown(BOOST_KEYS),
         reset,
         repair,
       };
