@@ -28,7 +28,7 @@ async function start() {
   const status = document.getElementById('status');
   // Start these now so they download alongside the track instead of after it.
   const carLoad = overview ? null : loadCarScene(id);
-  const collisionLoad = !overview && params.has('plane') ? null : loadTrackModel(collisionUrl);
+  const collisionLoad = overview || params.has('plane') ? null : loadTrackModel(collisionUrl);
   carLoad?.catch(() => {});
   collisionLoad?.catch(() => {});
   let track;
