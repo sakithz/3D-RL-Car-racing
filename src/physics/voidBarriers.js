@@ -4,6 +4,8 @@
  * to the catch-all and is reset. A barrier stops it on the edge instead.
  */
 
+import { COLLISION_GROUP } from '../track/collisionGroups.js';
+
 /** Barrier size (metres). It rises from just below the edge to HEIGHT above it. */
 export const VOID_BARRIER = Object.freeze({
   heightMetres: 3,
@@ -14,7 +16,7 @@ export const VOID_BARRIER = Object.freeze({
   /** Edges shorter than this (metres) are seams, not real edges. */
   minLengthMetres: 0.05,
   /** Impact-surface type recorded for each edge barrier, the same as a boundary wall. */
-  impactType: 'wall',
+  impactType: COLLISION_GROUP.WALL,
 });
 
 /** Corner key rounded to 1 cm, so shared corners of neighbouring triangles match. */
@@ -81,13 +83,12 @@ export function edgesNeedingBarrier(edges, hasGroundAt) {
 
 /**
  * Adds one fixed cuboid barrier per edge. Each barrier is aligned with its edge and sits just past it on
- * the void side, so the car is stopped at the edge and does not fall. When `walls` is given, every
- * barrier collider is registered there as a wall surface, so impacts report wallHit and wall damage.
+ * the void side, so the car is stopped at the edge and does not fall. Registers each collider in
+ * the same wall registry as Spa's guardrails so the impact detector sees it.
  * @param {object} R initialised Rapier module
  * @param {object} world Rapier world
  * @param {ReturnType<typeof boundaryEdges>} edges edges that need a barrier
- * @param {Map<number, string>} [walls] collider handle to impact surface type, from addSpa
- * @returns {Map<number, string> | undefined} the walls map that was updated, for convenience
+ * @param {Map<number, string>} walls collider handle to impact surface type, from addSpa
  */
 export function addVoidBarriers(R, world, edges, walls) {
   const { heightMetres, belowMetres, depthMetres, impactType } = VOID_BARRIER;
@@ -102,7 +103,6 @@ export function addVoidBarriers(R, world, edges, walls) {
       .setTranslation(midpoint[0] + outward.x * depthMetres / 2, centreY, midpoint[2] + outward.z * depthMetres / 2)
       .setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) });
     const collider = world.createCollider(desc);
-    walls?.set(collider.handle, impactType);
+    walls.set(collider.handle, impactType);
   }
-  return walls;
 }
