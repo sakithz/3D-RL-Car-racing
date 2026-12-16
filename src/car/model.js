@@ -3,6 +3,8 @@ import { createBodyDamage } from './bodyDamage.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createCarLights } from './lights.js';
 import { mergeStaticMeshes } from './mergeMeshes.js';
+import { dequantizeScene } from './dequantize.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // Meshes that are looked up by name after loading (wheels, brake lamp), so they must not be merged.
 const MERGE_KEEP = {
@@ -28,8 +30,10 @@ export function bodyRollRadians(speed, yawRate) {
 const STEERING_AXIS = new Vector3(0, 0, -1);
 
 export async function loadCarScene(id) {
-  const url = new URL(`../../assets/cars/${id}.glb`, import.meta.url);
-  const { scene } = await new GLTFLoader().loadAsync(url.href);
+  // The game loads meshopt-compressed copies. The originals in assets/cars/ are for the tools and tests.
+  const url = new URL(`../../assets/cars/web/${id}.glb`, import.meta.url);
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url.href);
+  dequantizeScene(scene);
   return MERGE_KEEP[id] ? mergeStaticMeshes(scene, MERGE_KEEP[id]) : scene;
 }
 
