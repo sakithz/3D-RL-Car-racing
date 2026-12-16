@@ -36,13 +36,13 @@ function make(config = {}) {
 test('every reason has its contract name and terminated/truncated classification', () => {
   assert.deepEqual(TERMINATION_REASON, {
     leftRoad: 'left-road',
-    wallHit: 'wall-hit',
+    wallHit: 'wall',
     flipped: 'flipped',
     wrongWay: 'wrong-way',
     timeLimit: 'time-limit',
     noProgress: 'no-progress',
   });
-  assert.deepEqual(TERMINATED_REASONS, ['left-road', 'wall-hit', 'flipped', 'wrong-way']);
+  assert.deepEqual(TERMINATED_REASONS, ['left-road', 'wall', 'flipped', 'wrong-way']);
   assert.deepEqual(TRUNCATED_REASONS, ['time-limit', 'no-progress']);
   for (const reason of TERMINATED_REASONS) {
     assert.equal(isTerminatedReason(reason), true);
@@ -75,7 +75,7 @@ test('isLost, wallHit and flipped map to their named reasons', () => {
   assert.equal(term.update(state({ isLost: true }), progress(), dt), 'left-road');
 
   term.reset();
-  assert.equal(term.update(state({ wallHit: true }), progress(), dt), 'wall-hit');
+  assert.equal(term.update(state({ wallHit: true }), progress(), dt), 'wall');
 
   term.reset();
   assert.equal(term.update(state({ flipped: true }), progress(), dt), 'flipped');
@@ -86,7 +86,7 @@ test('terminated reasons take precedence over wallHit, flipped and truncation', 
   term.reset();
   assert.equal(term.update(state({ isLost: true, wallHit: true, flipped: true }), progress(), 1), 'left-road');
   term.reset();
-  assert.equal(term.update(state({ wallHit: true, flipped: true }), progress(), 1), 'wall-hit');
+  assert.equal(term.update(state({ wallHit: true, flipped: true }), progress(), 1), 'wall');
   term.reset();
   assert.equal(term.update(state({ flipped: true }), progress(), 1), 'flipped');
 });
