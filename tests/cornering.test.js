@@ -109,3 +109,16 @@ for (const id of ['porsche', 'g63']) {
     assert.ok(rates[0] > rates[1]);
   });
 }
+
+test('steering at rest moves the front wheels without releasing the parked car', t => {
+  for (const id of ['porsche', 'g63']) {
+    const world = makeWorld(t);
+    const sim = createDrivingPhysics(world, id, addPlane(world));
+    const before = sim.car.body.translation();
+    for (const steering of [-1, 1]) {
+      for (let i = 0; i < 100; i++) assert.equal(sim.step({ steering }), 'parked');
+      assert.equal(Math.sign(sim.car.controller.wheelSteering(0)), -steering);
+      assert.deepEqual(sim.car.body.translation(), before);
+    }
+  }
+});

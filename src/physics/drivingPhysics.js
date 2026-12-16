@@ -86,7 +86,10 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     impact = null;
     const drive = Boolean(input.throttle);
     if (!drive) waitingForRelease = false;
-    if (!training && parked && (!drive || waitingForRelease)) return 'parked';
+    if (!training && parked && (!drive || waitingForRelease)) {
+      car.updateSteering(input.steering);
+      return 'parked';
+    }
     parked = false;
     // Only the interactive driver gets automatic braking on pedal release.
     car.update({

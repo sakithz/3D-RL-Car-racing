@@ -7,6 +7,7 @@ import {
   Group,
   Mesh,
   MeshStandardMaterial,
+  Vector3,
 } from 'three';
 import { createCarLights } from '../src/car/lights.js';
 
@@ -66,9 +67,7 @@ test('headlight beams are separate from the modelled lamp lenses', () => {
   const { root, model } = buildModel('porsche');
   const lights = createCarLights('porsche', specs.porsche, coms.porsche, root, model);
   assert.equal(lights.group.children.filter((child) => child.isSpotLight).length, 2);
-  const cones = lights.group.children.filter((child) => child.name === 'headlight-cone');
-  assert.equal(cones.length, 2);
-  assert.ok(cones.every((cone) => cone.isMesh));
+  assert.ok(lights.group.children.every(child => !child.isMesh));
 });
 
 test('g63 lights its real rear lamp strips and headlamp lenses', () => {
@@ -108,15 +107,53 @@ test('porsche lights its rear glass strip for brakes and indicators', () => {
   assert.equal(emissive(right), 0xff8a00);
 });
 
-test('headlight spotlights sit in the model with the body and aim at the road ahead', () => {
+test('headlight spotlights follow the chassis and aim at the road ahead', () => {
   const { root, model } = buildModel('porsche');
   createCarLights('porsche', specs.porsche, coms.porsche, root, model);
   const beams = [];
-  model.traverse((child) => { if (child.isSpotLight) beams.push(child); });
+  root.traverse((child) => { if (child.isSpotLight) beams.push(child); });
   assert.equal(beams.length, 2);
   for (const beam of beams) {
-    assert.equal(beam.position.y, 0.55);
+    assert.equal(beam.position.y, 0.695);
+    assert.equal(beam.parent.position.y, -coms.porsche);
     assert.equal(beam.target.position.y, 0, 'the target is on the road');
     assert.ok(beam.target.position.z > beam.position.z + 15, 'the beam points forward');
   }
 });
+
+for (const id of ['porsche', 'g63']) {
+  test(id + ' signals on the physical side selected by the driver during a direction change', () => {
+    const { root, model } = buildModel(id);
+    const lights = createCarLights(id, specs[id], coms[id], root, model);
+    const rear = model.getObjectByName(id === 'g63' ? 'Object_335' : 'Window_Geo_lodA_RED_GLASS_0');
+    const { groups, index, attributes } = rear.geometry;
+    for (const steer of [-1, 1]) {
+      lights.update({ steer, speed: 15, yawRate: steer * 0.25, brake: true }, 0.05);
+      for (const group of groups) {
+        // The Porsche strip shares vertices on the centreline. Check the triangle centre.
+        const x = [0, 1, 2].reduce((sum, i) => sum + attributes.position.getX(index.getX(group.start + i)), 0) / 3;
+        const expected = Math.sign(x) === -steer ? 0xff8a00 : 0xff0505;
+        assert.equal(emissive(rear.material[group.materialIndex]), expected);
+      }
+    }
+  });
+
+  test(id + ' projector glare follows the car and is invisible behind it and in daylight', () => {
+    const { root, model } = buildModel(id);
+    const lights = createCarLights(id, specs[id], coms[id], root, model);
+    root.rotation.y = Math.PI / 2;
+    root.position.set(40, 0, 10);
+    const halos = lights.group.children.filter(child => child.isSprite);
+    const beams = lights.group.children.filter(child => child.isSpotLight);
+    assert.equal(halos.length, 2);
+    const front = new Vector3(50, 1, 10);
+    lights.setHeadlights(true, front);
+    assert.ok(halos.every(h => h.visible && h.material.opacity > 0.9 && h.material.depthTest));
+    lights.setHeadlights(true, new Vector3(30, 1, 10));
+    assert.ok(halos.every(h => !h.visible));
+    assert.ok(beams.every(b => b.intensity > 0));
+    lights.setHeadlights(false, front);
+    assert.ok(halos.every(h => !h.visible));
+    assert.ok(beams.every(b => b.intensity === 0));
+  });
+}

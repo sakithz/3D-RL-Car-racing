@@ -251,9 +251,10 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
         break;
       }
       if (result === 'parked') {
-        if (simTime > 0) simTime += accumulator;
-        accumulator = 0;
-        break;
+        if (simTime > 0) simTime += stepSeconds;
+        accumulator -= stepSeconds;
+        steps++;
+        continue;
       }
       if (physics.impact) {
         const { type, speed } = physics.impact;

@@ -1,10 +1,9 @@
-import { Group, Object3D, SpotLight, Vector3 } from 'three';
-import { createHeadlightBeam } from './headlightBeam.js';
+import {
+  AdditiveBlending, DataTexture, Group, LinearFilter, Object3D, SpotLight, Sprite, SpriteMaterial, Vector3,
+} from 'three';
 
 const COLOURS = Object.freeze({
   headlight: 0xfff6dd,
-  // The beam is warmer than the lens so it does not wash the white body out.
-  beam: 0xffc977,
   headlightGlow: 0xffe9b8,
   brakeOff: 0x920000,
   brakeOffGlow: 0x240000,
@@ -16,12 +15,12 @@ const COLOURS = Object.freeze({
 
 const HEADLIGHT_POSITIONS = Object.freeze({
   porsche: [
-    [0.72, 0.55, 2.05],
-    [-0.72, 0.55, 2.05],
+    [0.695, 0.695, 1.79],
+    [-0.695, 0.695, 1.79],
   ],
   g63: [
-    [0.655, 0.345, 2.102],
-    [-0.639, 0.345, 2.101],
+    [0.655, 0.985, 2.145],
+    [-0.639, 0.985, 2.145],
   ],
 });
 
@@ -38,6 +37,32 @@ const TURN_HOLD_SECONDS = 0.45;
 const TURN_YAW_RATE = 0.07;
 const TURN_STEER = 0.3;
 const TURN_SPEED = 0.5;
+
+// A compact bright core with a soft optical halo around the projector.
+// Both lamps share the same radial texture, including across car swaps.
+let haloMap;
+function projectorGlow() {
+  if (!haloMap) {
+    const size = 128;
+    const pixels = new Uint8Array(size * size * 4);
+    for (let i = 0; i < size * size; i++) {
+      const x = (i % size + 0.5) * 2 / size - 1;
+      const y = (Math.floor(i / size) + 0.5) * 2 / size - 1;
+      const r = Math.hypot(x, y);
+      const light = 1.3 * Math.exp(-85 * r * r) + 0.85 * Math.exp(-4.5 * r);
+      pixels.set([255, 255, 255, Math.round(255 * Math.min(1, light) * Math.max(0, 1 - r * r))], i * 4);
+    }
+    haloMap = new DataTexture(pixels, size, size);
+    haloMap.minFilter = haloMap.magFilter = LinearFilter;
+    haloMap.needsUpdate = true;
+  }
+  const glow = new Sprite(new SpriteMaterial({
+    map: haloMap, color: 0xfff7ec, blending: AdditiveBlending, depthWrite: false, opacity: 0,
+  }));
+  glow.scale.setScalar(1.22);
+  glow.renderOrder = 3;
+  return glow;
+}
 
 function lampMaterial(source) {
   const material = source.clone();
@@ -110,23 +135,43 @@ export function createCarLights(id, spec, com, root, model) {
   const group = new Group();
   group.name = 'car-headlight-beams';
   const positions = HEADLIGHT_POSITIONS[id] ?? [[spec.width * 0.3, spec.height * 0.45, spec.length / 2 - 0.15], [-spec.width * 0.3, spec.height * 0.45, spec.length / 2 - 0.15]];
+  const lamps = [];
   positions.forEach(([x, y, z], index) => {
-    const beam = new SpotLight(0xfff1c1, 45, 40, 0.42, 0.65, 1.3);
+    const beam = new SpotLight(0xfff7ec, 0, 72, 0.32, 0.85, 0.8);
     beam.name = `headlight-beam-${index}`;
     beam.position.set(x, y, z);
     const target = new Object3D();
-    // Model space: the road is at y = 0, so the beam is aimed at the ground ahead of the nose.
-    target.position.set(x, 0, z + 18);
+    // Slight outward spread leaves the two soft pools overlapping ahead.
+    target.position.set(x * 2, 0, z + 24);
     beam.target = target;
-    const cone = createHeadlightBeam(COLOURS.beam);
-    cone.position.set(x, y, z);
-    group.add(beam, target, cone);
+    const glow = projectorGlow();
+    glow.position.copy(beam.position);
+    // Clear the curved glass, keeping depth testing against other objects.
+    glow.position.z += 0.065;
+    group.add(beam, target, glow);
+    lamps.push({ beam, glow });
   });
-  // Added to the model, not the root: the lamp positions are in model space, which is offset by the centre of mass.
-  model.add(group);
+  // Lens centres are measured in metres above the road, after GLB scaling.
+  group.position.y = -com;
+  root.add(group);
+
+  const eye = new Vector3();
+  const direction = new Vector3();
+  let lens;
+  function setHeadlights(lit, cameraPosition) {
+    group.worldToLocal(eye.copy(cameraPosition));
+    if (lens) lens.emissiveIntensity = lit ? 4 : 0.28;
+    for (const { beam, glow } of lamps) {
+      beam.intensity = lit ? 190 : 0;
+      // Looking into the projector gives glare. Fade quickly toward side views.
+      direction.subVectors(eye, beam.position).normalize();
+      glow.material.opacity = lit ? Math.max(0, direction.z) ** 6 : 0;
+      glow.visible = glow.material.opacity > 0.002;
+    }
+  }
 
   const names = LAMP_PARTS[id];
-  if (!model || !names) return { group, update() {} };
+  if (!model || !names) return { group, setHeadlights, update() {} };
   root.updateMatrixWorld(true);
 
   const find = (name) => {
@@ -135,7 +180,17 @@ export function createCarLights(id, spec, com, root, model) {
     return part;
   };
 
-  let brakeMaterial = null;
+  // The Porsche combines front projectors and rear reflectors in one mesh.
+  const optics = model.children.find(part => part.name.startsWith('Light_Geo_lodA_'));
+  if (optics) {
+    lens = lampMaterial(optics.material);
+    setLamp(lens, COLOURS.headlight, COLOURS.headlightGlow, 1.6);
+    setMaterialGroups(optics, p => {
+      const dx = Math.abs(p.x) - 0.695;
+      const dy = p.y + com - 0.695;
+      return p.z > 1.66 && dx * dx + dy * dy < 0.043 ** 2 ? 1 : 0;
+    }, [optics.material, lens]);
+  }
   const rearLamps = [];
 
   const brake = names.brake ? find(names.brake) : null;
@@ -145,12 +200,13 @@ export function createCarLights(id, spec, com, root, model) {
   if (brake) {
     const [left, right] = sideMaterials(brake.material);
     rearLamps.push(left, right);
-    setMaterialGroups(brake, (p) => (p.x < 0 ? 0 : 1), [left, right]);
+    // Facing +Z, the driver's left is chassis +X.
+    setMaterialGroups(brake, (p) => (p.x > 0 ? 0 : 1), [left, right]);
   }
   if (headlights) {
-    const head = lampMaterial(headlights.material);
-    setLamp(head, COLOURS.headlight, COLOURS.headlightGlow, 1.6);
-    headlights.material = head;
+    lens = lampMaterial(headlights.material);
+    setLamp(lens, COLOURS.headlight, COLOURS.headlightGlow, 1.6);
+    headlights.material = lens;
   }
 
   let braking = false;
@@ -160,15 +216,10 @@ export function createCarLights(id, spec, com, root, model) {
 
   function update({ brake: pedal = false, handbrake = false, steer = 0, speed = 0, yawRate = 0 } = {}, dt = 0) {
     braking = Boolean(pedal) || Boolean(handbrake);
-    if (brakeMaterial) {
-      if (braking) setLamp(brakeMaterial, COLOURS.brakeOn, COLOURS.brakeGlow, 2.4);
-      else setLamp(brakeMaterial, COLOURS.brakeOff, COLOURS.brakeOffGlow, 0.45);
-    }
-
     let requested = 0;
     if (Math.abs(speed) > TURN_SPEED) {
-      if (Math.abs(yawRate) > TURN_YAW_RATE) requested = yawRate > 0 ? -1 : 1;
-      else if (Math.abs(steer) > TURN_STEER) requested = Math.sign(steer);
+      if (Math.abs(steer) > TURN_STEER) requested = Math.sign(steer);
+      else if (Math.abs(yawRate) > TURN_YAW_RATE) requested = yawRate > 0 ? -1 : 1;
     }
     if (requested !== 0) {
       if (requested !== turning) blinkTime = 0;
@@ -193,5 +244,5 @@ export function createCarLights(id, spec, com, root, model) {
     }
   }
 
-  return { group, update };
+  return { group, update, setHeadlights };
 }

@@ -1,3 +1,4 @@
+import { prepareScenery } from './track/scenery.js';
 import { ASSET_PATHS, TRACK } from './config.js';
 import { startDrivingSession } from './car/drivingSession.js';
 import { loadCarScene } from './car/model.js';
@@ -42,6 +43,7 @@ async function start() {
   }
 
   if (track) {
+    if (!raw) prepareScenery(track);
     viewer.scene.add(track);
     logTrackFacts(track, measurements, raw ? TRACK.metresPerSourceUnit : 1);
     const debugView = createDebugSurfaceView(track);

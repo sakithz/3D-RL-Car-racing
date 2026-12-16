@@ -385,7 +385,20 @@ body.cockpit #hud-cluster #hud-gear-box {
 }
 
 body.cockpit #hud-cluster {
+  left: 14px;
+  transform: none;
+  flex-wrap: wrap;
+  width: 242px;
+  gap: 8px;
   transition: opacity 0.2s ease;
+}
+
+body.cockpit #hud-pedals {
+  order: 1;
+}
+
+body.cockpit .pedal-bar {
+  height: 30px;
 }
 
 body.cockpit.cockpit-away #hud-cluster {

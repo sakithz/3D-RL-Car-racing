@@ -57,3 +57,19 @@ test('an undamaged view keeps the original geometry and material, so lights are 
   assert.equal(panel.geometry, geometry);
   assert.equal(panel.material, material);
 });
+
+test('an impact reuses the active shader and skips untouched geometry inside broad bounds', () => {
+  const { model, panel } = makeCar();
+  panel.geometry.computeBoundingBox();
+  panel.geometry.boundingBox.expandByScalar(2);
+  const paint = panel.material;
+  const panels = new Map();
+  const damage = createBodyDamage(model, panels);
+  damage.dent({ ...hit, point: new Vector3(0, 2, 0), amount: 0.01 });
+  while (damage.flush());
+  assert.equal(panels.size, 0);
+  damage.dent(hit);
+  while (damage.flush());
+  assert.equal(panel.material, paint);
+  assert.ok(panels.has('door'));
+});

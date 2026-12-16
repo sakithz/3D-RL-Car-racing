@@ -1,22 +1,17 @@
-import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
+import { Group, Mesh, Quaternion, Vector3 } from 'three';
 import { createBodyDamage } from './bodyDamage.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createCarLights } from './lights.js';
 import { mergeStaticMeshes } from './mergeMeshes.js';
 import { dequantizeScene } from './dequantize.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { bindSteeringWheel } from './steeringWheel.js';
 
-// Meshes that are looked up by name after loading (wheels, brake lamp), so they must not be merged.
+// Keep individually controlled meshes available after batching.
 const MERGE_KEEP = {
   porsche: new Set(['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR', 'Window_Geo_lodA_RED_GLASS_0']),
 };
 
-// Interior steering-wheel meshes per car. The wheel spins in its own plane, whose normal is the car's
-// Z axis. A positive turn of the front wheels (steering left) turns the rim the same way.
-const STEERING_WHEEL = {
-  g63: ['Object_455'],
-};
-const STEERING_RATIO = 1;
 // Visual body roll: the body leans out of a corner in proportion to lateral acceleration
 // (speed times yaw rate). It is drawn only; the physics never reads it.
 const BODY_ROLL = Object.freeze({ radPerAccel: 0.006, maxRad: 0.06 });
@@ -27,14 +22,19 @@ export function bodyRollRadians(speed, yawRate) {
   const lateral = speed * yawRate;
   return Math.max(-BODY_ROLL.maxRad, Math.min(BODY_ROLL.maxRad, lateral * BODY_ROLL.radPerAccel));
 }
-const STEERING_AXIS = new Vector3(0, 0, -1);
+
 
 export async function loadCarScene(id) {
   // The game loads meshopt-compressed copies. The originals in assets/cars/ are for the tools and tests.
   const url = new URL(`../../assets/cars/web/${id}.glb`, import.meta.url);
   const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url.href);
   dequantizeScene(scene);
-  return MERGE_KEEP[id] ? mergeStaticMeshes(scene, MERGE_KEEP[id]) : scene;
+  if (!MERGE_KEEP[id]) return scene;
+  const keep = new Set(MERGE_KEEP[id]);
+  scene.traverse(part => {
+    if (/Kit1_Interior_Geo|^Badge_Geo|^Light_Geo_lodA_/.test(part.name)) keep.add(part.name);
+  });
+  return mergeStaticMeshes(scene, keep);
 }
 
 // Frees the GPU buffers and textures of a car scene that is no longer shown. The panel copies a
@@ -92,19 +92,8 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
     }
     return pivot;
   });
-  // Steering wheel: a pivot at the centre of its meshes, so it can spin in place.
-  let steeringWheel = null;
-  const steeringParts = (STEERING_WHEEL[id] ?? []).map((name) => model.getObjectByName(name)).filter(Boolean);
-  if (steeringParts.length) {
-    root.updateMatrixWorld(true);
-    const bounds = new Box3();
-    for (const part of steeringParts) bounds.expandByObject(part);
-    steeringWheel = new Group();
-    steeringWheel.position.copy(bounds.getCenter(new Vector3()));
-    root.add(steeringWheel);
-    for (const part of steeringParts) steeringWheel.attach(part);
-  }
-  // Interpolate from the last fixed step, never from the previous rendered frame.
+  const steeringWheel = bindSteeringWheel(id, root, model, com);
+  const column = new Vector3(0, id === 'porsche' ? 0.26 : 0.42, -1).normalize();
   const previousPosition = new Vector3();
   const previousRotation = new Quaternion();
   const previousWheels = wheels.map(() => new Vector3());
@@ -133,8 +122,8 @@ export function bindCarModel(scene, { id, spec, com, body, controller, loadedLen
       );
     });
     if (steeringWheel) {
-      const steer = previousWheels[0].y + alpha * (controller.wheelSteering(0) - previousWheels[0].y);
-      steeringWheel.quaternion.setFromAxisAngle(STEERING_AXIS, STEERING_RATIO * steer);
+      const steer = (wheels[0].rotation.y + wheels[1].rotation.y) / 2;
+      steeringWheel.quaternion.setFromAxisAngle(column, steer * (id === 'porsche' ? 13 : 16));
     }
   }
   function setCockpit(enabled) {

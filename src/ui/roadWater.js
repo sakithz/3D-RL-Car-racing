@@ -47,6 +47,8 @@ export function roadWater(scene, tracks) {
     if (!m?.isMeshStandardMaterial || surfaces.has(m)) return;
     if (!/^Meshesroad/.test(m.name) && node.name !== 'test-ground') return;
     surfaces.add(m);
+    // The track exports mirror-smooth asphalt. Rain lowers this dry baseline below.
+    m.roughness = Math.max(m.roughness, 0.85);
     m.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = 'varying vec3 waterPosition;\n' + shader.vertexShader.replace(

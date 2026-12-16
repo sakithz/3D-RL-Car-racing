@@ -25,10 +25,10 @@ const burnoutDrive = {
 // weightLoss is the share of turning rate lost at speed for a car of referenceMassKg; weightSpeedMs
 // is the speed at which half of that loss applies.
 const HARDCORE = Object.freeze({
-  grip: 0.9, steering: 0.85, transfer: 0.8, handbrakeN: 6000,
+  grip: 0.9, steering: 1.05, transfer: 0.8, handbrakeN: 6000,
   weightLoss: 0.35, weightSpeedMs: 15, referenceMassKg: 1550, minSteeringRate: 0.3,
   // How fast the wheel follows the driver (1/s): turning in, and returning to centre.
-  steerInRate: 14, steerReturnRate: 20,
+  steerInRate: 16, steerReturnRate: 20,
 });
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
 const peakFriction = 1.25 * HARDCORE.grip;
@@ -121,6 +121,39 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     body.setAngvel({ x: 0, y: 0, z: 0 }, true);
   }
   reset();
+  function updateSteering(steering = 0, speed = 0) {
+    const lateralLimit = tuning[id].lateralLimit * HARDCORE.steering;
+    // speedShare is 0 when parked and approaches 1 at speed. Heavier cars lose more turning rate.
+    const speedShare = speed / (speed + HARDCORE.weightSpeedMs);
+    const heaviness = mass / HARDCORE.referenceMassKg;
+    const weight = Math.max(HARDCORE.minSteeringRate, 1 - HARDCORE.weightLoss * heaviness * speedShare);
+    const steeringRate = tuning[id].steeringRate * (training ? 0.85 : HARDCORE.steering) * weight;
+    // The bicycle angle assumes no tyre slip. Allow extra lock for slip and
+    // countersteering, keeping the full mechanical range for training.
+    const geometric = Math.atan2(lateralLimit * spec.wheelbase, speed * speed);
+    const slipAllowance = 0.046 * speed / (speed + 15);
+    // A bent tie rod can pull harder than the high-speed steering limit.
+    // Preserve enough travel to let the driver counter that pull manually.
+    const alignment = Math.abs(tyres[0].toeRad + tyres[1].toeRad) / 2;
+    const maxAngle = training ? 0.54 : Math.min(0.54, geometric + slipAllowance + alignment);
+    const input = clamp(steering, -1, 1);
+    const target = -input * (training ? 1 : 0.82 + 0.18 * input * input) * maxAngle;
+    const rate = training
+      ? (target === 0 ? 9 : 6)
+      : (target * angle < 0 ? HARDCORE.steerReturnRate : HARDCORE.steerInRate);
+    const change = (target - angle) * (1 - Math.exp(-rate * dt));
+    angle += clamp(change, -steeringRate * dt, steeringRate * dt);
+    // Ackermann geometry: both front wheels turn around a common point on the rear axle.
+    const curvature = Math.tan(angle) / spec.wheelbase;
+    for (let i = 0; i < 2; i++) {
+      const tyre = tyres[i];
+      const lateralOffset = spec.wheels[i].centre[0];
+      const wheelAngle = Math.atan2(spec.wheelbase * curvature, 1 - lateralOffset * curvature);
+      const steer = wheelAngle * (1 - 0.4 * tyre.suspensionDamage) + tyre.toeRad;
+      controller.setWheelSteering(i, steer);
+    }
+  }
+
   // Call once before each world.step(). Positive steering turns right.
   // burnout (0 to 1) spins the rear wheels in their own model and holds the front wheels with a
   // brake that grip does not limit. At 0 the normal driving path is unchanged.
@@ -129,29 +162,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const { ambientC, wetness } = weather;
     const { forward, lateral } = longitudinal(body);
     const speed = Math.abs(forward);
-    const lateralLimit = tuning[id].lateralLimit * HARDCORE.steering;
-    // speedShare is 0 when parked and approaches 1 at speed. Heavier cars lose more turning rate.
-    const speedShare = speed / (speed + HARDCORE.weightSpeedMs);
-    const heaviness = mass / HARDCORE.referenceMassKg;
-    const weight = Math.max(HARDCORE.minSteeringRate, 1 - HARDCORE.weightLoss * heaviness * speedShare);
-    const steeringRate = tuning[id].steeringRate * HARDCORE.steering * weight;
-    // The bicycle angle assumes no tyre slip. Allow extra lock for slip and
-    // countersteering, keeping the full mechanical range for training.
-    const geometric = Math.atan2(lateralLimit * spec.wheelbase, speed * speed);
-    const slipAllowance = 0.035 * speed / (speed + 15);
-    // A bent tie rod can pull harder than the high-speed steering limit.
-    // Preserve enough travel to let the driver counter that pull manually.
-    const alignment = Math.abs(tyres[0].toeRad + tyres[1].toeRad) / 2;
-    const maxAngle = training ? 0.54 : Math.min(0.54, geometric + slipAllowance + alignment);
-    const input = clamp(steering, -1, 1);
-    const target = -input * (training ? 1 : 0.72 + 0.28 * input * input) * maxAngle;
-    const rate = training
-      ? (target === 0 ? 9 : 6)
-      : (target * angle < 0 ? HARDCORE.steerReturnRate : HARDCORE.steerInRate);
-    const change = (target - angle) * (1 - Math.exp(-rate * dt));
-    angle += clamp(change, -steeringRate * dt, steeringRate * dt);
-    // Ackermann geometry: both front wheels turn around a common point on the rear axle.
-    const curvature = Math.tan(angle) / spec.wheelbase;
+    updateSteering(steering, speed);
     const brakeImpulse = clamp(brake, 0, 1) * mass * 10 * brakeStrength * dt;
     const velocity = body.linvel();
     const planarSpeed = Math.hypot(velocity.x, velocity.z);
@@ -171,9 +182,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
       controller.setWheelFrictionSlip(i, frictionSlip * grip * HARDCORE.grip);
       controller.setWheelSideFrictionStiffness(i, grip);
       const [lateralOffset, , axle] = spec.wheels[i].centre;
-      const wheelAngle = Math.atan2(spec.wheelbase * curvature, 1 - lateralOffset * curvature);
-      const steer = i < 2 ? wheelAngle * (1 - 0.4 * tyre.suspensionDamage) + tyre.toeRad : 0;
-      controller.setWheelSteering(i, steer);
+      const steer = controller.wheelSteering(i);
       // Use the last suspension sample. An unloaded wheel cannot transmit force.
       const load = surfaces[i] ? Math.max(0, controller.wheelSuspensionForce(i)) : 0;
       const traction = peakFriction * grip * load;
@@ -216,5 +225,5 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     body.applyImpulse({ x: drag * velocity.x, y: 0, z: drag * velocity.z }, true);
     updateContacts();
   }
-  return { id, tyres, powertrain: gearbox, body, controller, collider, update, reset, surfaces, sampleSurfaces, updateContacts, spec, com, loadedLength, burnoutAngle: (i) => burnoutTyres.angle(i) };
+  return { id, tyres, powertrain: gearbox, body, controller, collider, update, updateSteering, reset, surfaces, sampleSurfaces, updateContacts, spec, com, loadedLength, burnoutAngle: (i) => burnoutTyres.angle(i) };
 }

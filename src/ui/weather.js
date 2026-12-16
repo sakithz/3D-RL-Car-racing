@@ -194,11 +194,7 @@ export function createWeather(viewer, physics, track) {
       }
       lamps(view.root.position, lit);
       if (canCompile) viewer.renderer.compile(scene, camera);
-      for (const beam of view.lights.group.children) {
-        if (!beam.isSpotLight) continue;
-        beam.intensity = lit ? 420 : 45;
-        beam.distance = lit ? 72 : 40;
-      }
+      view.lights.setHeadlights(lit, camera.position);
       const amount = climate.rain ? climate.wetness : 0;
       const pixelScale = viewer.renderer.domElement.height * camera.projectionMatrix.elements[5] / 2;
       tracks.update(dt, view.root.position, amount);

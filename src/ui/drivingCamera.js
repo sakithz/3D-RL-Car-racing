@@ -6,7 +6,7 @@ import { BUMPER_CAMERA, createChaseCamera } from './chaseCamera.js';
 const seats = {
   // Left-hand drive. The wheel rim sits about 0.6 m ahead of the eye and the dash top is near 0.9 m,
   // so the eye sits back from the wheel and looks over the dash.
-  porsche: new Vector3(0.36, 1.1, -0.1),
+  porsche: new Vector3(0.34, 1.075, -0.235),
   g63: new Vector3(0.43, 1.65, -0.17),
 };
 const lookForward = new Quaternion().setFromEuler(new Euler(-0.105, Math.PI, 0, 'YXZ'));
