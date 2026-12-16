@@ -35,7 +35,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     parked = true;
   }
 
-  function reset(requireRelease = false) {
+  function reset(requireRelease = false, pose = recovery) {
     if (training) {
       damageByCar.clear();
       sets.clear();
@@ -45,7 +45,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     termination = null;
     impact = null;
     cooldown = 0;
-    car.reset(recovery);
+    car.reset(pose);
     for (let i = 0; i < 120; i++) {
       car.update({ brake: 1 });
       world.step();
@@ -54,10 +54,16 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     // Suspension settling is outside the episode. Discard any startup scrub.
     if (training) car.tyres.splice(0, 4, ...newTyres(weather.ambientC));
     sensors.reset(car, damage());
-    safe = recovery;
+    safe = pose;
     waitingForRelease = requireRelease;
   }
   reset();
+
+  // Player-requested reset: stay where the car is, unlike automatic recovery, which uses the last checkpoint.
+  function relocate() {
+    const p = car.body.translation();
+    reset(true, spawn.nearestRoad?.(p.x, p.z) ?? recovery);
+  }
 
   function changeCar(nextId) {
     impact = null;
@@ -159,6 +165,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     },
     step,
     reset,
+    relocate,
     changeCar,
     // Record actual drivable ground, since interpolated gates can be off the asphalt.
     checkpoint() {
