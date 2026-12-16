@@ -9,12 +9,13 @@ import { loadCollisionScene } from './helpers/loadCollisionScene.js';
 const scene = await loadCollisionScene();
 
 /**
- * Pose aimed at the invisible edge barrier at the left road edge near s = 5516 m
+ * Pose aimed at the invisible edge barrier at the left road edge, 635.5 m along the lap (5516 m
+ * on the centreline before the start line moved to the pit straight)
  * (barrier midpoint about x = 834.5, z = -560.4, outward +X). The car reaches it while all
  * four wheels are still on asphalt, so the contract termination is wall-hit, not left-road.
  */
 const BARRIER_CHECK = Object.freeze({
-  startS: 5516,
+  startS: 635.5,
   lateralOffset: 3,
   headingOffset: 0.35,
   speed: 8,
