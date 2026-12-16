@@ -35,7 +35,8 @@ export function createWaterTracks() {
       const { x, z } = car.controller.wheelContactPoint(i);
       const last = previous[i];
       const length = last ? Math.hypot(x - last.x, z - last.z) : 0;
-      if (last && length < 0.025) return;
+      // Short pieces overlap almost completely, and every piece is redrawn each frame.
+      if (last && length < 0.25) return;
       if (last && length < 5) {
         const v = car.body.linvel();
         const speed = Math.hypot(v.x, v.z);
@@ -64,14 +65,37 @@ export function createWaterTracks() {
     const z1 = Math.min(resolution, Math.ceil(z + Math.max(0, dz) + radius));
     const clearing = 255 * s.strength * (1 - age / duration);
     const wave = 255 * s.strength * Math.exp(-age * 3.2);
+    // Nothing is drawn further than `reach` from the segment, so each row only visits the pixels
+    // near the segment's line, and the square root is skipped for the rest.
+    const tread = width + 0.65;
+    const reach = Math.max(ridge + 2, tread) + 0.001;
+    const reach2 = reach * reach;
+    const band = reach * Math.sqrt(length2);
+    const steep = Math.abs(dz) > 1e-6;
     for (let j = z0; j < z1; j++) {
-      for (let i = x0; i < x1; i++) {
-        const u = i + 0.5 - x, v = j + 0.5 - z;
+      const v = j + 0.5 - z;
+      let from = x0, to = x1;
+      if (steep) {
+        const a = (v * dx - band) / dz, b = (v * dx + band) / dz;
+        from = Math.max(x0, Math.floor(x - 0.5 + Math.min(a, b)));
+        to = Math.min(x1, Math.ceil(x - 0.5 + Math.max(a, b)) + 1);
+      }
+      for (let i = from; i < to; i++) {
+        const u = i + 0.5 - x;
         const t = clamp((u * dx + v * dz) / length2);
-        const distance = Math.sqrt((u - t * dx) ** 2 + (v - t * dz) ** 2);
+        const d2 = (u - t * dx) ** 2 + (v - t * dz) ** 2;
+        if (d2 > reach2) continue;
+        const distance = Math.sqrt(d2);
         const index = 2 * (j * resolution + i);
-        data[index] = Math.max(data[index], clearing * clamp(width + 0.65 - distance));
-        data[index + 1] = Math.max(data[index + 1], wave * clamp(1 - Math.abs(distance - ridge) / 2));
+        if (distance < tread) {
+          const red = clearing * clamp(tread - distance);
+          if (red > data[index]) data[index] = red;
+        }
+        const off = Math.abs(distance - ridge);
+        if (off < 2) {
+          const green = wave * clamp(1 - off / 2);
+          if (green > data[index + 1]) data[index + 1] = green;
+        }
       }
     }
   }
