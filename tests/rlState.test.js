@@ -36,11 +36,11 @@ test('the state has exactly the documented fields, all plain values', () => {
 });
 
 test('position, yaw and velocities are read in metres, radians and metres per second', () => {
-  const state = readState(fakeSim({ linvel: { x: 0, y: 0, z: 10 }, angvel: { x: 0, y: -0.7, z: 0 } }), CLOCK);
+  const state = readState(fakeSim({ linvel: { x: -2, y: 0, z: 10 }, angvel: { x: 0, y: -0.7, z: 0 } }), CLOCK);
   assert.deepEqual(state.position, { x: 1, y: 2, z: 3 });
   assert.equal(state.yaw, 0);
-  assert.deepEqual(state.localVelocity, { forward: 10, lateral: 0 });
-  assert.equal(state.yawRate, -0.7);
+  assert.deepEqual(state.localVelocity, { forward: 10, lateral: 2 });
+  assert.equal(state.yawRate, 0.7);
   assert.equal(state.simTime, 1.5);
   assert.equal(state.progressM, 12);
 });
