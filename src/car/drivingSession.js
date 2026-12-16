@@ -71,7 +71,7 @@ function toVehicleControls(controls, car) {
  * Interactive driving session: Rapier vehicle, keyboard/gamepad input,
  * chase camera, HUD and lap timing.
  */
-export async function startDrivingSession(viewer, { collision = null, carId = 'porsche', audio = null } = {}) {
+export async function startDrivingSession(viewer, { collision = null, carId = 'porsche', carScene = null, audio = null } = {}) {
   await R.init();
   const world = new R.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS.timeStepSeconds;
@@ -89,7 +89,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   const physics = createDrivingPhysics(world, carId, spawn, initialConditions(new URLSearchParams(location.search)));
   const weather = createWeather(viewer, physics, Boolean(collision));
   let car = physics.car;
-  const models = new Map([[carId, await loadCarScene(carId)]]);
+  const models = new Map([[carId, await (carScene ?? loadCarScene(carId))]]);
   const panels = new Map();
   function bindView(vehicle) {
     if (!panels.has(vehicle.id)) panels.set(vehicle.id, new Map());
