@@ -25,12 +25,12 @@ const burnoutDrive = {
 // weightLoss is the share of turning rate lost at speed for a car of referenceMassKg; weightSpeedMs
 // is the speed at which half of that loss applies.
 const HARDCORE = Object.freeze({
-  grip: 0.9, steering: 1.05, transfer: 0.8, handbrakeN: 6000,
-  weightLoss: 0.35, weightSpeedMs: 15, referenceMassKg: 1550, minSteeringRate: 0.3,
+  grip: 1.2, steering: 1.05, transfer: 0.8, handbrakeN: 6000,
+  weightLoss: 0.1, weightSpeedMs: 15, referenceMassKg: 1550, minSteeringRate: 0.3,
   // How fast the wheel follows the driver (1/s): turning in, and returning to centre.
-  steerInRate: 16, steerReturnRate: 20,
+  steerInRate: 24, steerReturnRate: 20,
   // Seconds to wind on full lock. At speed the lock is small, so without this a key tap is a full turn.
-  lockSeconds: 0.22,
+  lockSeconds: 0.1,
 });
 // Estimated peak longitudinal friction on asphalt, scaled by the surface ratios.
 const peakFriction = 1.25 * HARDCORE.grip;
@@ -57,7 +57,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     R.RigidBodyDesc.dynamic()
       .setCanSleep(false)
       .setCcdEnabled(true)
-      .setAngularDamping(training ? 0 : 0.6),
+      .setAngularDamping(training ? 0 : 0.2),
   );
   // Keep the chassis above kerbs and let the suspension support the vehicle.
   const floor = Math.max(spec.clearance, 0.14);
