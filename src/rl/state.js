@@ -25,14 +25,21 @@ export function readState(sim, { simTime, progressM, terminated, truncated, reas
   const local = longitudinal(body);
   const upright = 1 - 2 * (q.x * q.x + q.z * q.z);
   const impact = sim.impact;
+  const rawSteeringAngle = (controller.wheelSteering(0) + controller.wheelSteering(1)) / 2;
+  // Contract steering angle is positive to the right (docs/rl-contract.md). Rapier's wheel
+  // steering angle is positive to the left, so the mean of the two front wheels is negated here.
+  // Keep exact zero positive so the state round-trips through JSON unchanged.
+  const steeringAngle = rawSteeringAngle === 0 ? 0 : -rawSteeringAngle;
   return {
     simTime,
     position: { x: p.x, y: p.y, z: p.z },
     yaw: yawOf(q),
     localVelocity: { forward: local.forward, lateral: local.lateral },
     yawRate: w.y,
-    // The mean of the two front wheels' steering angles (rad). Positive turns right.
-    steeringAngle: (controller.wheelSteering(0) + controller.wheelSteering(1)) / 2,
+    // Contract steering angle is positive to the right (docs/rl-contract.md). Rapier's wheel
+    // steering angle is positive to the left, so the mean of the two front wheels is negated here.
+    // Keep exact zero positive so the state round-trips through JSON unchanged.
+    steeringAngle,
     wheelSlip: tyres.map((tyre) => ({ ratio: tyre.slipRatio, angleRad: tyre.slipAngleRad })),
     surfaces: surfaces.map((surface) => surface ?? AIR),
     flipped: upright < ROLLOVER.uprightMin,
