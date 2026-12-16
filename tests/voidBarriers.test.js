@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VOID_BARRIER, addVoidBarriers, boundaryEdges, edgesNeedingBarrier } from '../src/physics/voidBarriers.js';
+import { COLLISION_GROUP } from '../src/track/collisionGroups.js';
 
 // One flat triangle in the XZ plane, with its third corner on the +Z side.
 const TRIANGLE = [[0, 0, 0], [10, 0, 0], [5, 0, 10]];
@@ -70,7 +71,7 @@ test('addVoidBarriers creates one collider per edge, with the given height and d
   assert.equal(created.length, edges.length);
   assert.equal(walls.size, edges.length);
   for (const { collider } of created) {
-    assert.equal(walls.get(collider.handle), VOID_BARRIER.impactType);
+    assert.equal(walls.get(collider.handle), COLLISION_GROUP.WALL);
   }
   for (const { halfY, halfZ } of cuboidCalls) {
     assert.ok(Math.abs(halfY - (VOID_BARRIER.heightMetres + VOID_BARRIER.belowMetres) / 2) < 1e-9);
