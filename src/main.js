@@ -25,22 +25,23 @@ function nextPaint() {
 async function start() {
   const params = new URLSearchParams(location.search);
   const raw = params.has('raw');
-  const overview = raw || params.has('overview') || params.has('debug');
+  const debugMode = params.has('debug');
+  const overview = raw || params.has('overview');
   if (params.has('collisiontest')) {
     document.getElementById('loading-screen')?.remove();
     return startCollisionTestPage();
   }
   const loading = createLoadingScreen();
-  const loadsTrack = overview || !params.has('plane');
+  const loadsTrack = overview || debugMode || !params.has('plane');
   loading?.setProgress(0.06, loadsTrack ? 'Loading track…' : 'Loading vehicle…');
   createLocalPlayer(document.getElementById('player'), PLAYLIST);
   const id = params.get('car') === 'g63' ? 'g63' : 'porsche';
 
-  const viewer = createTrackViewer(document.getElementById('viewer'), { orbit: overview });
+  const viewer = createTrackViewer(document.getElementById('viewer'), { orbit: overview || debugMode });
   const status = document.getElementById('status');
   // Start these now so they download alongside the track instead of after it.
   const carLoad = overview ? null : loadCarScene(id);
-  const collisionLoad = overview || params.has('plane') ? null : loadTrackModel(collisionUrl);
+  const collisionLoad = overview || (params.has('plane') && !debugMode) ? null : loadTrackModel(collisionUrl);
   carLoad?.catch(() => {});
   collisionLoad?.catch(() => {});
   let track;
@@ -49,7 +50,7 @@ async function start() {
       track = await loadTrackModel(raw ? '/' + ASSET_PATHS.rawTrack : trackUrl);
       loading?.setProgress(0.38, 'Preparing scenery…');
     } catch (error) {
-      if (overview) throw error;
+      if (overview || debugMode) throw error;
       console.warn('Spa unavailable. Using the flat test plane.', error);
     }
   }
@@ -59,12 +60,31 @@ async function start() {
     viewer.scene.add(track);
     logTrackFacts(track, measurements, raw ? TRACK.metresPerSourceUnit : 1);
     const debugView = createDebugSurfaceView(track);
-    bindDebugToggle(document.getElementById('debug-toggle'), (enabled) => debugView.setEnabled(enabled), {
-      key: 'v',
-      queryParam: 'debug',
-    });
+    if (!debugMode) {
+      bindDebugToggle(document.getElementById('debug-toggle'), (enabled) => debugView.setEnabled(enabled), {
+        key: 'v',
+        queryParam: 'debug',
+      });
+    }
   } else {
     document.getElementById('debug-panel').hidden = true;
+  }
+
+  if (debugMode) {
+    document.getElementById('debug-panel').hidden = true;
+    loading?.setProgress(0.52, 'Loading collision…');
+    const collision = await collisionLoad;
+    loading?.setProgress(0.64, 'Loading vehicle…');
+    const carScene = await carLoad;
+    const { startDebugSession } = await import('./debug/debugSession.js');
+    await startDebugSession(viewer, { collision, carScene, carId: id });
+    loading?.setProgress(0.95, 'Starting debug viewer…');
+    await nextPaint();
+    await loading?.finish();
+    document.getElementById('debug-panel').hidden = true;
+    document.getElementById('views').hidden = true;
+    status.hidden = true;
+    return;
   }
 
   if (overview) {
