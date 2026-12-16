@@ -79,7 +79,7 @@ These are not fixed. They need a decision.
 2. **Height steps.** Four seams step by more than 6 cm, at about (678, -638), (677, -629), (772, -766) and (767, -775) in metres. The largest is about 12 cm. Pit-lane kerbs elsewhere are about 22 cm. They are not filled; a car sees them as small bumps.
 3. **Pit box separators.** The thin dark lines across the pit-box area on the plan are gaps between box pieces, about 15 to 30 cm wide. They are beside the driving lane, not on it.
 4. **The overlay pieces (`rold`, `road3x`) do not stack on the base road.** This was checked by triangle centre: no triangle sits on another at the same height. They sit beside it, so the seam between them is one of the gaps above.
-5. **Start line is unconfirmed.** The position in `src/config.js` (`TRACK.startLineSource`) is a guess beside the pit-box meshes. Owned by the checkpoints work.
+5. **Start line.** `TRACK.startLine` in `src/config.js` is the only start-line constant. It is the car's spawn point, on the Kemmel straight, and s = 0 of `assets/processed/centreline.json` is abeam it. The model has no start-line marking.
 6. **Hairpin.** The apex, at waypoint 33, is now the north-most road point in that area. The former spur drop point lands there too.
 7. **Drop points: 47.** One is on the pit-lane driving line, at (670.1, 59.4, -817.6), beside the pit-lane seams around x 666 m, so a gap there shows up in the results.
 
