@@ -17,11 +17,14 @@ export const WORLD = Object.freeze({
 export const TRACK = Object.freeze({
   metresPerSourceUnit: 0.174,
   /**
-   * Start line, in source-file X/Z units. UNCONFIRMED: the model has no start-line marking.
-   * This is a guess beside the pit-box meshes. Owned by the checkpoints work: confirm or
-   * replace it there before anything depends on it. Only the test drop point uses it now.
+   * The one start line: the car spawns here and s = 0 of the centreline is abeam this point.
+   * `source` is in source-file X/Z units; `headingRad` is yaw about +Y, with 0 facing +Z.
+   * The model has no start-line marking.
    */
-  startLineSource: Object.freeze([3796, -4030]),
+  startLine: Object.freeze({
+    source: Object.freeze([4024, 3370]),
+    headingRad: Math.atan2(-0.322, 1),
+  }),
 });
 
 /** Fixed physics step. Training and the browser demo must both use it. */
@@ -66,4 +69,5 @@ export const ASSET_PATHS = Object.freeze({
   processedTrack: 'assets/processed/track.glb',
   processedCollision: 'assets/processed/track-collision.glb',
   measurements: 'assets/processed/track-measurements.json',
+  centreline: 'assets/processed/centreline.json',
 });
