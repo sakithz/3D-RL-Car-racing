@@ -62,7 +62,8 @@ const STEPS = [
  */
 export function routeAlongCentre(grid, edgeDistance, start, goal, reference) {
   const { columns, rows, cells } = grid;
-  const cost = new Float32Array(columns * rows).fill(Infinity);
+  // Double precision: a cost that rounded up when stored would look improvable again and be re-queued forever.
+  const cost = new Float64Array(columns * rows).fill(Infinity);
   const cameFrom = new Int32Array(columns * rows).fill(-1);
   const heap = new CellHeap();
   cost[start] = 0;
