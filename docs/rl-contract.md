@@ -2,9 +2,13 @@
 
 This contract freezes the interface between the headless Node environment, the
 Python training bridge, and the observation, reward and termination code. Units
-are metres, seconds and radians unless stated. Angles are yaw about +Y with 0
-facing +Z. Forward, left, heading error and curvature are positive to the left;
-steering action and steering angle are positive to the right.
+are metres, seconds and radians unless stated. Absolute yaw is measured about
++Y with zero facing +Z and positive yaw pointing left. Forward velocity is
+positive forward. Lateral offset is positive left of the centreline, heading
+error is positive left of the tangent, and curvature is positive for a left
+turn. Steering control, steering angle, yaw rate and lateral velocity are
+right-positive. The yaw-rate sensor reports right turns as positive, using
+the negative of the physics angular velocity about +Y.
 
 ## Decision rate
 
@@ -81,7 +85,7 @@ object, `REWARD_CONFIG`, with units. On each decision:
 | New best progress | `progressScale` | `0.01` reward/m | `+0.01 * progressDeltaM` |
 | Time | `timePenaltyPerDecision` | `0.001` reward/decision | `-0.001` every decision |
 | Steering change | `steerChangePenalty` | `0.005` reward per unit steering change | `-0.005 * |steer_t - steer_{t-1}|` |
-| Crash | `crashPenalty` | `25` reward per crash | `-25` once when the episode terminates for `left-road`, `wall-hit`, `flipped` or `wrong-way` |
+| Crash | `crashPenalty` | `25` reward per crash | `-25` once when the episode terminates for `left-road`, `wall`, `flipped` or `wrong-way` |
 | Lap | `lapBonus` | `5` reward/lap | `+5` per lap completed on the transition |
 
 `progressDeltaM` is the metres of new best progress only (`progressInfo.progressDelta`
@@ -116,7 +120,7 @@ precedence over truncated reasons.
 | Reason | Rule |
 | --- | --- |
 | `left-road` | All 4 wheel contact points are beyond the road edge plus `offRoadMarginM = 0.5 m` on the same side (all beyond the left half-width plus margin, or all beyond the right half-width plus margin), or `state.isLost` is true. Wheel lateral offsets are derived from `progressInfo.lateralOffset`, `progressInfo.headingError` and the car wheel geometry (`wheelHalfBaseM = 1.226 m`, `wheelHalfTrackM = 0.804 m` for the default Porsche; the env supplies the car's geometry). |
-| `wall-hit` | `state.wallHit` is true on this decision (any impact with a wall, guardrail, tyre stack, tree or lamp post; landings do not count). |
+| `wall` | `state.wallHit` is true on this decision after an impact with a wall, guardrail, invisible edge barrier, tyre stack, tree or lamp post. Landings have a separate impact type. |
 | `flipped` | `state.flipped` is true (car upside down past the rollover limit). |
 | `wrong-way` | `progressInfo.wrongWay` is true continuously for more than `wrongWayThresholdS = 1.0 s`; the timer resets when the car points the right way again. |
 
