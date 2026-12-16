@@ -29,7 +29,8 @@ export function frictionFactor(tyre, wetness) {
 
 // Approximate longitudinal slip from force demand vs available traction.
 // Lateral slip uses the velocity at the wheel including chassis yaw.
-export function updateTyre(t, forward, lateral, demand, traction, ambientC, wetness) {
+// `wear: false` (the training profile) holds the tyre's wear at its current value.
+export function updateTyre(t, forward, lateral, demand, traction, ambientC, wetness, { wear = true } = {}) {
   const utilization = traction > 0 ? demand / traction : 0;
   const target = Math.sign(utilization) * Math.min(1, 0.08 * Math.abs(utilization) + Math.max(0, Math.abs(utilization) - 1) * 0.35);
   t.slipRatio += (target - t.slipRatio) * (1 - Math.exp(-dt * 18));
@@ -38,5 +39,5 @@ export function updateTyre(t, forward, lateral, demand, traction, ambientC, wetn
   const heatW = traction * scrub * Math.min(1, Math.abs(utilization) + 5 * Math.abs(t.slipAngleRad));
   const cooling = (t.temperatureC - ambientC) * (45 + 2 * Math.abs(forward) + 120 * wetness);
   t.temperatureC += (heatW - cooling) * dt / 14000;
-  t.wear = Math.min(1, t.wear + heatW * dt * Math.max(1, t.temperatureC / 95) / 6e7);
+  if (wear) t.wear = Math.min(1, t.wear + heatW * dt * Math.max(1, t.temperatureC / 95) / 6e7);
 }
