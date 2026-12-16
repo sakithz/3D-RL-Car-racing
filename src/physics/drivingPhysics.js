@@ -4,14 +4,19 @@ import R from '@dimforge/rapier3d-compat';
 import { createVehicle } from './vehicle.js';
 import { detectImpact } from './damage.js';
 import { isLost } from '../track/respawnRule.js';
+import { ROLLOVER } from '../config.js';
 
 const zero = { x: 0, y: 0, z: 0 };
+// Ticks the suspension is allowed to settle after a car is placed, before the episode starts.
+const SETTLE_TICKS = 120;
 
 // Keep the suspension's settled pose while parked, including on gradients.
+// options.damage (default true) is a run-profile flag: when false, impacts are still detected
+// (for wallHit) but add no damage and damage no tyres or suspension.
 export function createDrivingPhysics(world, id, spawn, options = {}) {
-  const { training = false } = options;
+  const { training = false, damage: damageEnabled = true } = options;
   const weather = conditions(options);
-  const sensors = instruments(options);
+  let sensors = instruments(options);
   const sets = new Map();
   function build(model) {
     if (!sets.has(model)) sets.set(model, newTyres(weather.ambientC));
@@ -46,16 +51,42 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     impact = null;
     cooldown = 0;
     car.reset(pose);
-    for (let i = 0; i < 120; i++) {
-      car.update({ brake: 1 });
-      world.step();
-    }
-    park();
+    settle();
     // Suspension settling is outside the episode. Discard any startup scrub.
     if (training) car.tyres.splice(0, 4, ...newTyres(weather.ambientC));
     sensors.reset(car, damage());
     safe = pose;
     waitingForRelease = requireRelease;
+  }
+
+  function settle() {
+    for (let i = 0; i < SETTLE_TICKS; i++) {
+      car.update({ brake: 1 });
+      world.step();
+    }
+    park();
+  }
+
+  // Full episode restart for the training environment. Unlike reset(), this rebuilds the car: its
+  // rigid bodies, vehicle controller, tyres, suspension, gearbox, damage and sensors. The track
+  // colliders are static and are left alone. After it, the car is in the same state as a new world's.
+  function restart(pose = recovery, sensorSeed = options.seed) {
+    world.removeVehicleController(car.controller);
+    world.removeRigidBody(car.body);
+    sets.clear();
+    damageByCar.clear();
+    car = build(id);
+    termination = null;
+    impact = null;
+    cooldown = 0;
+    car.reset(pose);
+    settle();
+    car.tyres.splice(0, 4, ...newTyres(weather.ambientC));
+    sensors = instruments({ ...options, seed: sensorSeed });
+    sensors.reset(car, 0);
+    safe = pose;
+    recovery = pose;
+    waitingForRelease = false;
   }
   reset();
 
@@ -110,9 +141,11 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     if (!cooldown) {
       impact = detectImpact(world, car, spawn, velocity);
       if (impact) {
-        damageByCar.set(car.id, Math.min(100, damage() + impact.amount));
-        damageCorners(car, impact);
-        if (impact.type === 'lamp') spawn.lamps?.hit(impact, car.body, velocity);
+        if (damageEnabled) {
+          damageByCar.set(car.id, Math.min(100, damage() + impact.amount));
+          damageCorners(car, impact);
+          if (impact.type === 'lamp') spawn.lamps?.hit(impact, car.body, velocity);
+        }
         cooldown = 0.35;
       }
     }
@@ -124,7 +157,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     // The catch-all is the only ground that is not in groundSurfaces. Air with no ground below is not lost.
     const onCatchAll = Boolean(hit) && !spawn.groundSurfaces.has(hit.collider.handle) && !spawn.walls?.has(hit.collider.handle);
     const lost = isLost({ y: p.y, floorY: spawn.floorY, onCatchAll, roadDistance: spawn.roadDistance(p.x, p.z) });
-    const tipped = 1 - 2 * (q.x * q.x + q.z * q.z) < 0.45;
+    const tipped = 1 - 2 * (q.x * q.x + q.z * q.z) < ROLLOVER.uprightMin;
     if (training && (lost || tipped || damage() >= 100)) {
       termination = lost ? 'off-map' : tipped ? 'rollover' : 'damage';
       return 'terminated';
@@ -165,6 +198,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     },
     step,
     reset,
+    restart,
     relocate,
     changeCar,
     // Record actual drivable ground, since interpolated gates can be off the asphalt.
