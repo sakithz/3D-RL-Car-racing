@@ -1,46 +1,196 @@
-# Racing bridge protocol v1
+# RL interface contract
 
-This project-local contract adapts [the headless environment](rl-env.md). It adds the
-observation encoding, reward and lap finish rule below. These are baseline choices for
-testing PPO. The underlying simulator still exposes its original state API.
+This contract freezes the interface between the headless Node environment, the
+Python training bridge, and the observation, reward and termination code. Units
+are metres, seconds and radians unless stated. Angles are yaw about +Y with 0
+facing +Z. Forward, left, heading error and curvature are positive to the left;
+steering action and steering angle are positive to the right.
 
-Start `node src/rl/worker.js` at the repository root. Use UTF-8 newline-delimited JSON,
-one request and one response per line, in order, without a request ID. Only protocol
-responses go to stdout. Diagnostics go to stderr. Responses contain either `data` or
-a string `error`. Wait for each reply before sending another request to that worker.
-An EOF from the child before a response indicates failure.
+## Decision rate
 
-## Example session
+- One decision = **4 physics ticks** (`4 / 60 s = 1 / 15 s`, about **15 Hz**).
+- The same controls are held for all 4 physics ticks of a decision.
+- A 120 s time limit is therefore **120 s x 15 decisions/s = 1,800 decisions**.
 
-```jsonl
-{"op":"init","count":2,"backend":"real","auto":true,"config":{"timeLimitS":360}}
-{"op":"reset","rows":[{"seed":42},{"seed":43}]}
-{"op":"step","rows":[[0,0.5,0],[0,0,1]]}
-{"op":"close"}
-```
+## Action
 
-- Send init once. Positive integer count selects N independent worlds. Backend defaults
-  to real. Set it to stub for the deterministic toy factory. Both expose async
-  createEnv(config), reset(options), step(controls) and dispose(). The worker loads
-  one collision scene for the real factory. The training profile and lap progress
-  are fixed. Other environment settings follow rl-env.md.
-- Init data gives version, count, ordered fields, ordered controls, action low and high
-  arrays, and lapLength in metres. Observation values are finite floats without
-  fixed bounds. Order is x, z, sinYaw, cosYaw, forward, lateral, yawRate, steeringAngle.
-  Positions are in metres, speeds in m/s and angles in radians. Action order is steering,
-  throttle, brake. Bounds are [-1,1], [-1,1], [0,1] respectively.
-- Reset takes N options objects and returns N observation arrays. Step takes N action
-  arrays, validates the whole batch and advances each slot one physics tick. Data is
-  an array of N objects with obs, reward, terminated, truncated and info. Info holds
-  progressM, simTime, lap and reason. Row order is stable, worker first then slot.
-- Reward is the increase in best centreline progress in metres. The first full lap
-  (6697.959 m on this track) terminates with reason lap. A car termination takes
-  precedence, then lap completion, then simulator truncation. Stub progress approximates
-  forward distance and is only useful for transport checks.
-- With auto false (default), reset the whole batch after any episode ends. With auto
-  true, only finished slots immediately reset with default options. Their obs is the
-  new initial observation and info.terminal_observation is the final observation.
-  The Python vector adapter adds TimeLimit.truncated for truncations without termination.
-- Malformed JSON and invalid actions return errors without ending the process. Reset
-  all slots after a simulator error since a partial batch may have advanced.
-  Close replies with null data and disposes all worlds. Closing stdin also disposes them.
+- One action is 2 continuous values in `[-1, 1]`: `[steer, throttleBrake]`.
+- `steer`: `-1` full left to `+1` full right; `0` is straight.
+- `throttleBrake`: `> 0` is throttle with magnitude `throttleBrake`; `< 0` is
+  brake with magnitude `|throttleBrake|`; `0` is coasting.
+- The action layer applies a steering rate limit:
+  `|steer_t - steer_{t-1}| <= 0.25` per decision
+  (config key `steerRateLimitPerDecision` in the action layer, owned by persons
+  2 and 4). The rate limit is applied after clipping the requested action to
+  `[-1, 1]`.
+
+## Observation
+
+The observation is a flat float vector of length **19**, with no absolute
+position. Every element is divided by its scale and clipped to its clip range.
+All elements use `[-1, 1]`, so `obsLow` is 19 copies of `-1` and `obsHigh` is 19
+copies of `1`. Non-finite inputs are treated as `0` before normalisation.
+
+Let `s` be `progressInfo.s`, `lastAction` be the previous decision's action
+(`[steer, throttleBrake]`, zero on reset), `halfWidthsAt(a)` return
+`{left, right}` (metres), and `curvatureAt(a)` return signed curvature in
+`1/m` (positive left). Look-ahead arc lengths are evaluated at `s + d` using
+the track API's wrapping.
+
+| Index | Name | Raw quantity | Unit | Scale (divide raw by) | Clip |
+| ---: | --- | --- | --- | --- | --- |
+| 0 | `forwardSpeed` | `state.localVelocity.forward` | m/s | `80` m/s | `[-1, 1]` |
+| 1 | `lateralSpeed` | `state.localVelocity.lateral` | m/s | `20` m/s | `[-1, 1]` |
+| 2 | `yawRate` | `state.yawRate` | rad/s | `2` rad/s | `[-1, 1]` |
+| 3 | `steeringAngle` | `state.steeringAngle` | rad | `0.6` rad | `[-1, 1]` |
+| 4 | `lastSteer` | `lastAction[0]` | normalised action | `1` | `[-1, 1]` |
+| 5 | `lastThrottleBrake` | `lastAction[1]` | normalised action | `1` | `[-1, 1]` |
+| 6 | `lateralOffsetRatio` | `progressInfo.lateralOffset` | m | local road half-width at `s`, mean of left and right, minimum `1` m | `[-1, 1]` |
+| 7 | `headingErrorSin` | `sin(progressInfo.headingError)` | dimensionless | `1` | `[-1, 1]` |
+| 8 | `headingErrorCos` | `cos(progressInfo.headingError)` | dimensionless | `1` | `[-1, 1]` |
+| 9 | `curvature10` | `curvatureAt(s + 10) * 10` | rad (angle ahead) | `3` rad | `[-1, 1]` |
+| 10 | `curvature20` | `curvatureAt(s + 20) * 20` | rad (angle ahead) | `3` rad | `[-1, 1]` |
+| 11 | `curvature40` | `curvatureAt(s + 40) * 40` | rad (angle ahead) | `3` rad | `[-1, 1]` |
+| 12 | `curvature80` | `curvatureAt(s + 80) * 80` | rad (angle ahead) | `3` rad | `[-1, 1]` |
+| 13 | `curvature160` | `curvatureAt(s + 160) * 160` | rad (angle ahead) | `3` rad | `[-1, 1]` |
+| 14 | `curvature300` | `curvatureAt(s + 300) * 300` | rad (angle ahead) | `3` rad | `[-1, 1]` |
+| 15 | `halfWidthLeft40` | `halfWidthsAt(s + 40).left` | m | `10` m | `[-1, 1]` |
+| 16 | `halfWidthRight40` | `halfWidthsAt(s + 40).right` | m | `10` m | `[-1, 1]` |
+| 17 | `offAsphaltFraction` | count of `state.surfaces` entries not equal to `'asphalt'` divided by the number of wheels (`4`) | fraction of wheels | `1` | `[-1, 1]` |
+| 18 | `requiredCornerSpeed` | `min(80, sqrt(9 / maxAbsCurvatureAhead))`, with `maxAbsCurvatureAhead = max(|curvatureAt(s + d)|)` over the six look-ahead distances `10, 20, 40, 80, 160, 300` m; when that maximum is `0`, use `80` | m/s | `80` m/s | `[-1, 1]` |
+
+Element 18 is included as the optional required-speed-for-the-next-corner extra:
+it is derived cleanly from the same curvature look-aheads with a lateral
+acceleration limit of `9 m/s^2` (`maxLateralAccelMps2`) and a speed cap of
+`80 m/s` (`requiredSpeedMaxMps`). It is the speed at which the largest curvature
+ahead can be taken at that lateral acceleration limit.
+
+Total observation length: **19**.
+
+The observation builder config holds every number above with units in
+`src/rl/obsBuilder.js` (`OBSERVATION_CONFIG`). The vector order and handshake
+`obsLow`/`obsHigh` must match this table.
+
+## Reward
+
+Reward is computed in Node by `src/rl/reward.js`; all weights live in one config
+object, `REWARD_CONFIG`, with units. On each decision:
+
+| Term | Config key | Value | Applied as |
+| --- | --- | --- | --- |
+| New best progress | `progressScale` | `0.01` reward/m | `+0.01 * progressDeltaM` |
+| Time | `timePenaltyPerDecision` | `0.001` reward/decision | `-0.001` every decision |
+| Steering change | `steerChangePenalty` | `0.005` reward per unit steering change | `-0.005 * |steer_t - steer_{t-1}|` |
+| Crash | `crashPenalty` | `25` reward per crash | `-25` once when the episode terminates for `left-road`, `wall-hit`, `flipped` or `wrong-way` |
+| Lap | `lapBonus` | `5` reward/lap | `+5` per lap completed on the transition |
+
+`progressDeltaM` is the metres of new best progress only (`progressInfo.progressDelta`
+from the lap tracker; old ground driven again gives 0). Time-limit and
+no-progress truncations do not take the crash penalty.
+
+### Crash penalty arithmetic
+
+A typical episode lasts the 120 s time limit, which is
+`120 s x 15 decisions/s = 1,800 decisions`.
+
+- Worst-case time penalty over a whole episode: `1,800 x 0.001 = 1.8`.
+- Maximum steering change in one decision is `|-1 - 1| = 2`, so worst-case
+  steering penalty over a whole episode: `1,800 x 0.005 x 2 = 18.0`.
+- Worst-case sum of time and steering penalties: `1.8 + 18.0 = 19.8`.
+- Crash penalty: `25.0`.
+
+`25.0 > 19.8` by `5.2`, so even a car that changes steering by the maximum
+amount every single decision for the rest of a full episode loses less by
+seeing out the episode than by crashing. With normal steering changes the gap
+is larger, and the car also forgoes any future progress and lap bonuses when it
+crashes.
+
+## Termination
+
+`src/rl/termination.js` names every reason; the reason name goes into
+`info.termination` and is `null` while the episode runs. Terminated reasons take
+precedence over truncated reasons.
+
+**Terminated** (`terminated = true`, reason in `TERMINATION_CONFIG`):
+
+| Reason | Rule |
+| --- | --- |
+| `left-road` | All 4 wheel contact points are beyond the road edge plus `offRoadMarginM = 0.5 m` on the same side (all beyond the left half-width plus margin, or all beyond the right half-width plus margin), or `state.isLost` is true. Wheel lateral offsets are derived from `progressInfo.lateralOffset`, `progressInfo.headingError` and the car wheel geometry (`wheelHalfBaseM = 1.226 m`, `wheelHalfTrackM = 0.804 m` for the default Porsche; the env supplies the car's geometry). |
+| `wall-hit` | `state.wallHit` is true on this decision (any impact with a wall, guardrail, tyre stack, tree or lamp post; landings do not count). |
+| `flipped` | `state.flipped` is true (car upside down past the rollover limit). |
+| `wrong-way` | `progressInfo.wrongWay` is true continuously for more than `wrongWayThresholdS = 1.0 s`; the timer resets when the car points the right way again. |
+
+**Truncated** (`truncated = true`):
+
+| Reason | Rule |
+| --- | --- |
+| `time-limit` | Elapsed simulated time reaches `timeLimitS = 120 s`. |
+| `no-progress` | No new best progress of at least `noProgressMetres = 1.0 m` has been made in `noProgressWindowS = 5.0 s`. Creeping forward by less than 1 m does not reset the window. |
+
+`tickSeconds = 1 / 60 s` for all tick-based counters. A symmetric race is
+avoided by checking terminated rules before truncated rules.
+
+## Bridge protocol
+
+Newline-delimited JSON, one request and one response per line, over the worker's
+stdin/stdout. Diagnostics go to stderr. `obs` is an array of observations (one
+per env, each a length-19 array). `nEnvs` is the number of parallel envs in the
+worker.
+
+- Handshake:
+  - request: `{"type":"hello"}`
+  - response: `{"type":"ready","nEnvs":N,"obsSize":19,"actionSize":2,"obsLow":[...],"obsHigh":[...]}`
+    where `obsLow` is 19 values of `-1` and `obsHigh` is 19 values of `1`.
+- Reset:
+  - request: `{"type":"reset","seeds":[...],"options":[...]}` (`seeds` and
+    `options` optional; `seeds` and `options` are per-env arrays of length
+    `nEnvs`). A seed is passed to the env's RNG; options are the env reset
+    options (`startS`, `lateralOffset`, `headingOffset`, `speed`).
+  - response: `{"type":"reset","obs":[[...]],"info":[...]}`. Each info entry is
+    `{"termination":null,"progress":0,"sMax":0,"laps":0,"lapTime":0}`.
+- Step:
+  - request: `{"type":"step","actions":[[steer,throttleBrake],...]}` with one
+    action per env, each clipped/validated to `[-1, 1]`.
+  - response: `{"type":"step","obs":[[...]],"reward":[...],"terminated":[...],"truncated":[...],"info":[{...}]}`.
+  - Each info entry is
+    `{"termination": reasonOrNull, "progress": progressDeltaM, "sMax": metres, "laps": completedLaps, "lapTime": currentLapSeconds}`.
+    `progress` is the new-best progress gained on that decision in metres;
+    `sMax` is cumulative new-best progress since reset; `laps` is completed laps
+    since reset; `lapTime` is the current lap's elapsed simulated seconds (0 on
+    reset, resets when a lap completes, and on the completing step reports the
+    completed lap's time).
+  - Auto-reset happens inside the worker for finished envs: `obs` for that env
+    is the new episode's initial observation, and the finished episode's last
+    observation is placed in `info.terminalObs`. `terminated[i]` and
+    `truncated[i]` describe the transition that just finished; `reward[i]` and
+    `info[i]` describe that finished transition, not the new episode. For an
+    env that did not finish, `info.terminalObs` is omitted.
+- Close: `{"type":"close"}` disposes all envs and exits the worker with code 0
+  (no response is required).
+
+## Ownership and track API
+
+- `src/track/*` (centreline, lapProgress) is person 6.
+- `src/rl/env.js` (`createEnv`, reset, step, stepMany, state object) is person 3.
+- `src/rl/worker.js` and `python/` is person 1.
+- This contract, `src/rl/obs*.js` and `src/rl/reward*.js` are the observation /
+  reward owner.
+- `src/debug/` and `src/rl/actionMapper.js` are persons 2 and 4.
+
+The track API relied on here (person 6):
+
+- `loadCentreline()` returning the centreline data (`lapLength`, samples).
+- `lapLength` in metres.
+- `pointAt(s)` returning `{x, y, z, headingRad}`.
+- `curvatureAt(s)` returning signed curvature in `1/m`.
+- `halfWidthsAt(s)` returning `{left, right}` in metres.
+- `edgeDistances(s, lateralOffset)` returning distance to each road edge in
+  metres (negative means beyond that edge).
+- `createLapProgress(centreline).update({x, z, headingRad, speed, dt})`
+  returning `{s, sMax, progressDelta, laps, wrongWay, lateralOffset, headingError}`
+  (plus `reset(startS)` for a new episode).
+
+`src/rl/env.js` owns the step loop and state; the observation builder is a pure
+function of `(state, progressInfo, lastAction)`, the reward is a pure function
+of `(prevInfo, info, action, terminationReason)`, and the termination rules
+take `(state, progressInfo)` plus the decision time step.
