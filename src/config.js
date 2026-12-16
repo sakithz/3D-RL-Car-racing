@@ -19,11 +19,13 @@ export const TRACK = Object.freeze({
   /**
    * The one start line: the car spawns here and s = 0 of the centreline is abeam this point.
    * `source` is in source-file X/Z units; `headingRad` is yaw about +Y, with 0 facing +Z.
-   * The model has no start-line marking.
+   * The model has no start-line marking. This point is on the pit straight, 125 m before the
+   * La Source braking zone (60 m before its corner entry at s 5066 m on the earlier centreline).
+   * It is where the 1992 start/finish line is, to the nearest few metres of the model's layout.
    */
   startLine: Object.freeze({
-    source: Object.freeze([4024, 3370]),
-    headingRad: Math.atan2(-0.322, 1),
+    source: Object.freeze([3801.7, -4325.3]),
+    headingRad: 3.06652,
   }),
 });
 
