@@ -45,6 +45,12 @@ Which source meshes are collision and which are visual lives in
 and the regions that cut pieces out (west and east stubs, north extension, dead-end pit
 road piece, paddock) or regroup them (pit lane). Mesh names appear nowhere else.
 
+## Start line and route choices
+
+The start line is `TRACK.startLine` in `src/config.js`: the car spawns there facing along the lap, and s = 0 of the centreline is abeam it. It sits on the pit straight, 125 m before the La Source braking zone.
+
+Two places on the lap can be taken either way. `ROUTE_PLACES` in `tools/lib/lapWaypoints.js` lists them, and `CENTRELINE_BUILD.routeChoices` in `tools/lib/centrelineConfig.js` picks an option for each (`busStop`: `straight` or `chicane`; `lesCombes`: `straight` or `chicane`). Change one value and run `npm run track:centreline`. `npm run track:routes` draws every option for each place in `docs/route-bus-stop.png` and `docs/route-les-combes.png` and prints its measurements.
+
 ## Rebuilding
 
 ```
