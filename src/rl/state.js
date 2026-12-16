@@ -4,6 +4,9 @@ import { longitudinal } from '../physics/telemetry.js';
 /** Surface name reported for a wheel that has no ground contact. */
 export const AIR = 'air';
 
+// Convert a left-positive physics value and keep zero stable through JSON.
+const rightPositive = (value) => (value === 0 ? 0 : -value);
+
 /** Yaw about +Y (rad), with 0 facing +Z: the same convention as the centreline heading. */
 export function yawOf(q) {
   return Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
@@ -26,25 +29,18 @@ export function readState(sim, { simTime, progressM, terminated, truncated, reas
   const upright = 1 - 2 * (q.x * q.x + q.z * q.z);
   const impact = sim.impact;
   const rawSteeringAngle = (controller.wheelSteering(0) + controller.wheelSteering(1)) / 2;
-  // Contract steering angle is positive to the right (docs/rl-contract.md). Rapier's wheel
-  // steering angle is positive to the left, so the mean of the two front wheels is negated here.
-  // Keep exact zero positive so the state round-trips through JSON unchanged.
-  const steeringAngle = rawSteeringAngle === 0 ? 0 : -rawSteeringAngle;
   return {
     simTime,
     position: { x: p.x, y: p.y, z: p.z },
     yaw: yawOf(q),
-    localVelocity: { forward: local.forward, lateral: local.lateral },
-    yawRate: w.y,
-    // Contract steering angle is positive to the right (docs/rl-contract.md). Rapier's wheel
-    // steering angle is positive to the left, so the mean of the two front wheels is negated here.
-    // Keep exact zero positive so the state round-trips through JSON unchanged.
-    steeringAngle,
+    localVelocity: { forward: local.forward, lateral: rightPositive(local.lateral) },
+    yawRate: rightPositive(w.y),
+    steeringAngle: rightPositive(rawSteeringAngle),
     wheelSlip: tyres.map((tyre) => ({ ratio: tyre.slipRatio, angleRad: tyre.slipAngleRad })),
     surfaces: surfaces.map((surface) => surface ?? AIR),
     flipped: upright < ROLLOVER.uprightMin,
     isLost: sim.termination === 'off-map',
-    // A hit on a wall, guardrail, tyre stack, tree or lamp post this step. Landings do not count.
+    // Barrier and scenery impacts count as wall hits. Landings have their own impact type.
     wallHit: Boolean(impact && impact.type !== 'landing'),
     progressM,
     terminated,
