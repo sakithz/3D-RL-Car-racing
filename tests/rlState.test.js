@@ -9,7 +9,7 @@ const DOCUMENTED_KEYS = [
 ];
 
 /** A physics stand-in with just the fields readState reads. */
-function fakeSim({ rotation = IDENTITY, linvel = { x: 0, y: 0, z: 0 }, angvel = { x: 0, y: 0, z: 0 }, surfaces = ['asphalt', 'grass', null, 'kerb'], impact = null, termination = null } = {}) {
+function fakeSim({ rotation = IDENTITY, linvel = { x: 0, y: 0, z: 0 }, angvel = { x: 0, y: 0, z: 0 }, surfaces = ['asphalt', 'grass', null, 'kerb'], impact = null, termination = null, controller = { wheelSteering: i => (i === 0 ? 0.2 : 0.4) } } = {}) {
   return {
     car: {
       body: {
@@ -20,7 +20,7 @@ function fakeSim({ rotation = IDENTITY, linvel = { x: 0, y: 0, z: 0 }, angvel = 
       },
       tyres: [0, 1, 2, 3].map(i => ({ slipRatio: i / 10, slipAngleRad: (i + 1) / 100 })),
       surfaces,
-      controller: { wheelSteering: i => (i === 0 ? 0.2 : 0.4) },
+      controller,
     },
     impact,
     termination,
@@ -52,9 +52,13 @@ test('yawOf turns a quaternion about +Y into the heading, with 0 facing +Z', () 
   }
 });
 
-test('steering is the mean of the two front wheels, and wheel slip lists all four wheels', () => {
+test('steering is the mean of the two front wheels, positive to the right per the contract', () => {
   const state = readState(fakeSim(), CLOCK);
-  assert.ok(Math.abs(state.steeringAngle - 0.3) < 1e-12, `steering ${state.steeringAngle}`);
+  // The fake controller reports raw wheel angles 0.2 and 0.4 (positive left), so the contract
+  // steering angle (positive right) is the negated mean: -0.3 rad.
+  assert.ok(Math.abs(state.steeringAngle + 0.3) < 1e-12, `steering ${state.steeringAngle}`);
+  const rightTurn = readState(fakeSim({ controller: { wheelSteering: (i) => (i === 0 ? -0.2 : -0.4) } }), CLOCK);
+  assert.ok(Math.abs(rightTurn.steeringAngle - 0.3) < 1e-12, `right steering ${rightTurn.steeringAngle}`);
   assert.equal(state.wheelSlip.length, 4);
   assert.deepEqual(state.wheelSlip[2], { ratio: 0.2, angleRad: 0.03 });
 });
