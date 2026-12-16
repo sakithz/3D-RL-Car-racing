@@ -2,6 +2,12 @@ import { Box3, Group, Mesh, Quaternion, Vector3 } from 'three';
 import { createBodyDamage } from './bodyDamage.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createCarLights } from './lights.js';
+import { mergeStaticMeshes } from './mergeMeshes.js';
+
+// Meshes that are looked up by name after loading (wheels, brake lamp), so they must not be merged.
+const MERGE_KEEP = {
+  porsche: new Set(['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR', 'Window_Geo_lodA_RED_GLASS_0']),
+};
 
 // Interior steering-wheel meshes per car. The wheel spins in its own plane, whose normal is the car's
 // Z axis. A positive turn of the front wheels (steering left) turns the rim the same way.
@@ -24,7 +30,7 @@ const STEERING_AXIS = new Vector3(0, 0, -1);
 export async function loadCarScene(id) {
   const url = new URL(`../../assets/cars/${id}.glb`, import.meta.url);
   const { scene } = await new GLTFLoader().loadAsync(url.href);
-  return scene;
+  return MERGE_KEEP[id] ? mergeStaticMeshes(scene, MERGE_KEEP[id]) : scene;
 }
 
 // Frees the GPU buffers and textures of a car scene that is no longer shown. The panel copies a
