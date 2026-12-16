@@ -5,6 +5,7 @@
  * one config object with units. The crash penalty is larger than the maximum
  * time and steering penalties over a full 120 s episode (see the contract).
  */
+import { TERMINATED_REASONS } from './termination.js';
 
 /** Every reward weight and reason list, with units. */
 export const REWARD_CONFIG = Object.freeze({
@@ -19,7 +20,7 @@ export const REWARD_CONFIG = Object.freeze({
   /** Bonus for each lap completed on the transition, reward/lap. */
   lapBonus: 5,
   /** Termination reasons that count as a crash. */
-  crashReasons: Object.freeze(['left-road', 'wall-hit', 'flipped', 'wrong-way']),
+  crashReasons: TERMINATED_REASONS,
 });
 
 const finiteOr = (value, fallback) => (Number.isFinite(value) ? value : fallback);
