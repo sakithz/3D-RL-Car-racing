@@ -48,7 +48,8 @@ const stiffness = 42 * HARDCORE.transfer;
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
 export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, options = {}) {
-  const { training = false } = options;
+  // Run-profile flags (see PROFILES in config.js). The defaults are the human profile.
+  const { training = false, fixedGrip = false, tyreWear = true } = options;
   const { torqueScale, gripScale } = conditions({ torqueScale: tuning[id].torqueScale, ...options });
   const weather = options.weather ?? conditions(options);
   const spec = dimensions[id];
@@ -183,7 +184,8 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const burnoutWheels = [];
     for (let i = 0; i < 4; i++) {
       const tyre = tyres[i];
-      const grip = (GRIP[surfaces[i]] ?? 1) * frictionFactor(tyre, wetness) * gripScale;
+      const tyreFactor = fixedGrip ? 1 : frictionFactor(tyre, wetness);
+      const grip = (GRIP[surfaces[i]] ?? 1) * tyreFactor * gripScale;
       controller.setWheelSuspensionStiffness(i, stiffness * (1 - 0.55 * tyre.suspensionDamage));
       const surface = terrain[surfaces[i]] ?? terrain.asphalt;
       if (surfaces[i]) rolling += (surface.resistance + 1.2 * tyre.wheelDamage + wetness * 0.08) / 4;
@@ -214,7 +216,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
       const vz = forward - yawRate * lateralOffset;
       const demand = driveForce * surface.drive / 4 - Math.sign(vz) * braking / dt;
       updateTyre(tyre, vz * Math.cos(steer) + vx * Math.sin(steer),
-        vx * Math.cos(steer) - vz * Math.sin(steer), demand, traction, ambientC, wetness);
+        vx * Math.cos(steer) - vz * Math.sin(steer), demand, traction, ambientC, wetness, { wear: tyreWear });
     }
     if (burn > 0) {
       // Friction of the spinning rear tyres pushes the car forward along its heading.
