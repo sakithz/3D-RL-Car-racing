@@ -6,6 +6,7 @@ import { addPlane, addSpa } from '../src/physics/carSurfaces.js';
 import { createDrivingPhysics } from '../src/physics/drivingPhysics.js';
 import { spaLamps, planeLamps, lampPost } from '../src/track/roadLamps.js';
 import { loadCollisionScene } from './helpers/loadCollisionScene.js';
+import { addSpaAtFormerStart } from './helpers/formerStart.js';
 
 await R.init();
 const scene = await loadCollisionScene();
@@ -42,7 +43,7 @@ for (const id of ['porsche', 'g63']) {
   for (const spa of [true, false]) {
     test(id + (spa ? ' breaks the first Spa post' : ' breaks a post at 180 km/h'), t => {
       const world = makeWorld(t);
-      const spawn = spa ? addSpa(world, scene) : addPlane(world);
+      const spawn = spa ? addSpaAtFormerStart(world, scene) : addPlane(world);
       const [x, baseY, z] = spa ? spaLamps[0] : planeLamps[16];
       const lampIndex = spa ? 0 : 16;
       if (!spa) Object.assign(spawn, { x, z: z - 16 });
