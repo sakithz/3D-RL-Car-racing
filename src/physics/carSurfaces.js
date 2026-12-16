@@ -107,7 +107,7 @@ export function addSpa(world, track, { lamps: withLamps = true } = {}) {
     return hit !== null && (groundSurfaces.has(hit.collider.handle)
       || (walls.has(hit.collider.handle) && walls.get(hit.collider.handle) !== 'lamp'));
   };
-  addVoidBarriers(R, world, edgesNeedingBarrier(boundaryEdges(groundTriangles), hasGroundAt));
+  addVoidBarriers(R, world, edgesNeedingBarrier(boundaryEdges(groundTriangles), hasGroundAt), walls);
   const [x, z] = TRACK.startLine.source.map((value) => value * scale);
   const ray = new R.Ray({ x, y: 2000, z }, { x: 0, y: -1, z: 0 });
   const hit = world.castRay(ray, 4000, true, undefined, undefined, undefined, undefined, (collider) =>
