@@ -26,7 +26,7 @@ test('reward config contains every weight with units', () => {
   assert.equal(REWARD_CONFIG.crashPenalty, 25);
   assert.equal(REWARD_CONFIG.lapBonus, 5);
   assert.deepEqual(REWARD_CONFIG.crashReasons,
-    ['left-road', 'wall-hit', 'flipped', 'wrong-way']);
+    ['left-road', 'wall', 'flipped', 'wrong-way']);
   assert.ok(Object.isFrozen(REWARD_CONFIG));
 });
 
@@ -50,7 +50,7 @@ test('crashing is worse than surviving a full 120 s episode even with maximum st
   const decisions = Math.round(episodeSeconds / decisionSeconds);
   assert.equal(decisions, 1800);
 
-  const crash = compute(prevInfo(), info(), ZERO_ACTION, 'wall-hit');
+  const crash = compute(prevInfo(), info(), ZERO_ACTION, 'wall');
   assert.equal(crash, -REWARD_CONFIG.timePenaltyPerDecision - REWARD_CONFIG.crashPenalty);
 
   let survivalTotal = 0;
