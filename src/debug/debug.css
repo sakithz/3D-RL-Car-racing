@@ -1,0 +1,150 @@
+/* RL debug viewer panel; loaded only in ?debug mode. */
+.rl-debug-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  width: min(360px, 42vw);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background: rgba(8, 12, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  color: #e8eef5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.rl-debug-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rl-debug-status {
+  margin-bottom: 8px;
+  padding: 3px 6px;
+  background: rgba(76, 201, 240, 0.14);
+  border-radius: 3px;
+  color: #8ae9ff;
+  word-break: break-word;
+}
+
+.rl-debug-section {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.rl-debug-section h3 {
+  margin: 0 0 5px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.rl-debug-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rl-debug-label {
+  opacity: 0.72;
+}
+
+.rl-debug-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.rl-debug-value.is-warning {
+  color: #ff6b5b;
+  font-weight: 700;
+}
+
+.rl-debug-value.is-ending {
+  color: #ffd166;
+  font-weight: 700;
+}
+
+.rl-debug-observation {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.rl-debug-observation th {
+  text-align: left;
+  font-weight: 600;
+  opacity: 0.65;
+  padding: 1px 3px;
+}
+
+.rl-debug-observation td {
+  padding: 1px 3px;
+}
+
+.rl-debug-obs-index {
+  width: 20px;
+  opacity: 0.5;
+  text-align: right;
+}
+
+.rl-debug-obs-name {
+  color: #b7e4c7;
+}
+
+.rl-debug-obs-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rl-debug-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.rl-debug-buttons button {
+  padding: 4px 8px;
+  background: #27475a;
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rl-debug-buttons button:hover:not(:disabled) {
+  background: #386781;
+}
+
+.rl-debug-buttons button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.rl-debug-load {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.rl-debug-file {
+  max-width: 180px;
+  vertical-align: middle;
+  color: #e8eef5;
+  font: inherit;
+}
+
+.rl-debug-hint {
+  opacity: 0.6;
+  font-size: 11px;
+}
