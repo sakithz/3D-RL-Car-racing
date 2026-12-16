@@ -65,7 +65,7 @@ export function selectDropPoints(triangles) {
 
   const special = [
     toPoint(`steepest lap grade (${(steepest.grade * 100).toFixed(0)}%)`, gradeMiddle),
-    toPoint('start line', nearestTriangle(solid, TRACK.startLineSource[0] * scale, TRACK.startLineSource[1] * scale)),
+    toPoint('start line', nearestTriangle(solid, TRACK.startLine.source[0] * scale, TRACK.startLine.source[1] * scale)),
     toPoint('hairpin spur', solid.reduce((north, triangle) => (centreOf(triangle)[2] < centreOf(north)[2] ? triangle : north))),
     toPoint('pit lane', nearestTriangle(pitLane, pitCentre[0], pitCentre[2])),
     toPoint('pit-lane driving line', nearestTriangle(pitLane, pitLine[0], pitLine[2])),
