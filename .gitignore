@@ -6,3 +6,9 @@ dist/
 # Only the processed outputs in assets/processed are committed.
 assets/raw/*
 !assets/raw/.gitkeep
+
+# Python training
+.venv/
+__pycache__/
+.pytest_cache/
+runs/
