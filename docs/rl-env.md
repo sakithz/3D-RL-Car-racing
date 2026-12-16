@@ -41,11 +41,12 @@ env.dispose();
   are in `src/rl/defaults.js`: `profile` ('training'), `car` ('porsche' or 'g63'), `seed` (1),
   `timeLimitS` (120), `noProgressWindowS` (5), `noProgressMetres` (1), `progress` ('lap').
 - `env.reset(options)` starts an episode and returns the first state. Options are `startS` (metres along
-  the lap), `lateralOffset` (metres, positive left), `headingOffset` (radians), `speed` (m/s along the
+  the lap), `lateralOffset` (metres, positive left), `headingOffset` (radians, positive left), `speed` (m/s along the
   heading, negative for reverse) and `seed`. Defaults are 0, and `seed` falls back to the config's.
   A reset rebuilds the car on the existing world; it does not rebuild the track.
 - `env.step(controls)` advances one tick with `{ steering, throttle, brake }` and returns the state.
-  Steering and throttle are in [-1, 1]; brake is in [0, 1]. Out-of-range values throw a `RangeError`.
+  Steering and throttle are in [-1, 1], with positive steering turning right.
+  Brake is in [0, 1]. Out-of-range values throw a `RangeError`.
 - `env.stepMany(controls, ticks)` advances up to `ticks` ticks with the same controls. It stops early when
   the episode ends. It returns `{ state, terminated, truncated, ticks }`, where `state` is the last state,
   `terminated` and `truncated` say whether anything ended in between, and `ticks` is the number run.
@@ -66,14 +67,14 @@ booleans, strings and arrays only.
 | `simTime` | number, s | Simulated time since reset (ticks × 1/60). |
 | `position` | `{x, y, z}`, m | Body origin, which is the car's centre of mass, in world coordinates. |
 | `yaw` | number, rad | Heading about +Y, with 0 facing +Z. Same convention as the centreline. |
-| `localVelocity` | `{forward, lateral}`, m/s | Velocity in the car's frame. Lateral is positive to the left. |
-| `yawRate` | number, rad/s | Yaw rate about +Y (positive to the left, like yaw). |
+| `localVelocity` | `{forward, lateral}`, m/s | Velocity in the car's frame. Positive forward and positive right. |
+| `yawRate` | number, rad/s | Turn rate, positive for right turns. |
 | `steeringAngle` | number, rad | Mean steer angle of the two front wheels. Positive to the right, the same sign as the steering input (docs/rl-contract.md): at 10 m/s, input +0.5 gave about +0.26. The lock depends on speed. |
 | `wheelSlip` | array of 4 `{ratio, angleRad}` | Longitudinal slip ratio and slip angle, per wheel (front left, front right, rear left, rear right). |
 | `surfaces` | array of 4 strings | Surface under each wheel: `asphalt`, `kerb`, `grass`, `gravel`, or `air` with no contact. |
 | `flipped` | boolean | True when the car is upside down (the upright component of its up vector is below `ROLLOVER.uprightMin`). |
 | `isLost` | boolean | True when the car is off the map (the physics ended the episode for off-map). |
-| `wallHit` | boolean | True when this tick had an impact with a wall, guardrail, tyre stack, tree or lamp post. Landings do not count. |
+| `wallHit` | boolean | True when this tick had an impact with a wall, guardrail, invisible edge barrier, tyre stack, tree or lamp post. The RL termination evaluator reports `wall`. |
 | `progressM` | number, m | Progress since reset, from the progress source. Not in the original list; added for reward design. |
 | `terminated` | boolean | The episode ended because of the car: `isLost`, `flipped`, or damage (not possible in training). |
 | `truncated` | boolean | The episode ended because of a limit: time limit or no progress. |
