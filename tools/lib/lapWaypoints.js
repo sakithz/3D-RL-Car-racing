@@ -54,3 +54,47 @@ export const LAP_WAYPOINTS = [
   [4840, -660],
   [4840, 780],
 ];
+
+/**
+ * Places where the lap can take one of two roads. The choice for each place is set in
+ * CENTRELINE_BUILD.routeChoices (tools/lib/centrelineConfig.js).
+ *
+ * `from` and `to` are indices into LAP_WAYPOINTS. Every waypoint strictly between them is replaced
+ * by the points of the chosen option, in source-file X/Z units. Each option lists all the points
+ * it travels through between the two ends, so `straight` is the route the centreline took before
+ * these options existed (the original waypoints in between).
+ */
+export const ROUTE_PLACES = Object.freeze({
+  busStop: Object.freeze({
+    from: 29,
+    to: 30,
+    options: Object.freeze({
+      straight: Object.freeze([]),
+      chicane: Object.freeze([
+        Object.freeze([2953, -2233]),
+        Object.freeze([3021, -2327]),
+        Object.freeze([3089, -2420]),
+        Object.freeze([3157, -2514]),
+        Object.freeze([3225, -2607]),
+        Object.freeze([3309, -2694]),
+      ]),
+    }),
+  }),
+  lesCombes: Object.freeze({
+    from: 1,
+    to: 4,
+    options: Object.freeze({
+      straight: Object.freeze([
+        Object.freeze([3090, 5330]),
+        Object.freeze([2890, 5460]),
+      ]),
+      chicane: Object.freeze([
+        Object.freeze([3039, 5548]),
+        Object.freeze([3020, 5557]),
+        Object.freeze([2994, 5566]),
+        Object.freeze([2943, 5571]),
+        Object.freeze([2878, 5579]),
+      ]),
+    }),
+  }),
+});
