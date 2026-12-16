@@ -10,6 +10,7 @@ import { bindDebugToggle } from './ui/debugToggle.js';
 import { startCollisionTestPage } from './ui/collisionTestPage.js';
 import { createTrackViewer } from './ui/trackViewer.js';
 import { createLocalPlayer } from './ui/localPlayer.js';
+import { createLoadingScreen } from './ui/loadingScreen.js';
 import { PLAYLIST } from './music/playlist.js';
 import { createAudioSystem } from './audio/audioSystem.js';
 
@@ -17,11 +18,21 @@ import trackUrl from '../assets/processed/track.glb?url';
 import collisionUrl from '../assets/processed/track-collision.glb?url';
 import measurements from '../assets/processed/track-measurements.json';
 
+function nextPaint() {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
+
 async function start() {
   const params = new URLSearchParams(location.search);
   const raw = params.has('raw');
   const overview = raw || params.has('overview') || params.has('debug');
-  if (params.has('collisiontest')) return startCollisionTestPage();
+  if (params.has('collisiontest')) {
+    document.getElementById('loading-screen')?.remove();
+    return startCollisionTestPage();
+  }
+  const loading = createLoadingScreen();
+  const loadsTrack = overview || !params.has('plane');
+  loading?.setProgress(0.06, loadsTrack ? 'Loading track…' : 'Loading vehicle…');
   createLocalPlayer(document.getElementById('player'), PLAYLIST);
   const id = params.get('car') === 'g63' ? 'g63' : 'porsche';
 
@@ -33,9 +44,10 @@ async function start() {
   carLoad?.catch(() => {});
   collisionLoad?.catch(() => {});
   let track;
-  if (overview || !params.has('plane')) {
+  if (loadsTrack) {
     try {
       track = await loadTrackModel(raw ? '/' + ASSET_PATHS.rawTrack : trackUrl);
+      loading?.setProgress(0.38, 'Preparing scenery…');
     } catch (error) {
       if (overview) throw error;
       console.warn('Spa unavailable. Using the flat test plane.', error);
@@ -57,6 +69,9 @@ async function start() {
 
   if (overview) {
     viewer.frame(track);
+    loading?.setProgress(0.9, 'Framing the circuit…');
+    await nextPaint();
+    await loading?.finish();
     document.getElementById('views').hidden = false;
     status.hidden = true;
     return;
@@ -65,8 +80,9 @@ async function start() {
   track?.traverse((node) => {
     if (node.isMesh) node.receiveShadow = true;
   });
-  status.textContent = 'Loading car…';
-  const collision = track ? await collisionLoad : null;
+  const hasCollision = Boolean(track) && !params.has('plane');
+  loading?.setProgress(0.52, hasCollision ? 'Loading collision…' : 'Preparing session…');
+  const collision = hasCollision ? await collisionLoad : null;
   if (collision) {
     const colliderView = createColliderDebugView(collision);
     viewer.scene.add(colliderView.object);
@@ -78,7 +94,19 @@ async function start() {
     document.getElementById('collider-toggle').closest('label').hidden = true;
   }
 
-  await startDrivingSession(viewer, { collision, carId: id, audio: createAudioSystem(), carScene: carLoad });
+  loading?.setProgress(0.64, 'Loading vehicle…');
+  const carScene = carLoad ? await carLoad : null;
+  loading?.setProgress(0.8, 'Preparing vehicle…');
+  const session = await startDrivingSession(viewer, {
+    collision,
+    carId: id,
+    audio: createAudioSystem(),
+    carScene,
+  });
+  loading?.setProgress(0.95, 'Starting lights…');
+  await nextPaint();
+  await loading?.finish();
+  session.begin();
   document.getElementById("controls-hint").hidden = false;
   document.getElementById('views').hidden = false;
   status.hidden = true;
@@ -86,5 +114,9 @@ async function start() {
 
 start().catch((error) => {
   console.error(error);
-  document.getElementById('status').textContent = `Could not load the viewer: ${error.message}`;
+  const loadingScreen = document.getElementById('loading-screen');
+  if (loadingScreen) loadingScreen.hidden = true;
+  const status = document.getElementById('status');
+  status.hidden = false;
+  status.textContent = `Could not load the viewer: ${error.message}`;
 });
