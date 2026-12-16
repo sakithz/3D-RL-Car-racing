@@ -10,6 +10,7 @@ import { ASSET_PATHS, PHYSICS, SAFETY } from '../src/config.js';
 import { createVehicle, tuning } from '../src/physics/vehicle.js';
 import { bindCarModel } from '../src/car/model.js';
 import { addPlane, addSpa } from '../src/physics/carSurfaces.js';
+import { addSpaAtFormerStart } from './helpers/formerStart.js';
 
 await R.init();
 async function geometryOnly(path) {
@@ -79,7 +80,7 @@ for (const id of ['porsche', 'g63']) {
   });
   test(id + ' climbs the Spa straight', async (t) => {
     const world = makeWorld(t);
-    const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
+    const spawn = addSpaAtFormerStart(world, await geometryOnly(ASSET_PATHS.processedCollision));
     const car = createVehicle(world, id, spawn);
     drive(world, car, 60, {});
     drive(world, car, 300, { throttle: 1 });
@@ -102,7 +103,7 @@ function findPointBeyondRoadLimit(spawn, from) {
 
 test('Spa hill hold, moving car switch and off-road recovery', async (t) => {
   const world = makeWorld(t);
-  const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
+  const spawn = addSpaAtFormerStart(world, await geometryOnly(ASSET_PATHS.processedCollision));
   const session = createDrivingPhysics(world, 'porsche', spawn);
   const idle = { throttle: 0 };
   const go = { throttle: 1 };
@@ -178,7 +179,7 @@ for (const id of ['porsche', 'g63']) {
 
 test('parked vehicle swaps keep all four tyres visible and grounded after reset', async t => {
   const world = makeWorld(t);
-  const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
+  const spawn = addSpaAtFormerStart(world, await geometryOnly(ASSET_PATHS.processedCollision));
   const session = createDrivingPhysics(world, 'porsche', spawn);
   for (const id of ['g63', 'porsche']) {
     const car = session.changeCar(id);
@@ -243,7 +244,7 @@ test('steering eases into turns and limits lock at speed', t => {
 
 test('Spa grass transition and guardrail impact register with the real collision mesh', async t => {
   const world = makeWorld(t);
-  const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
+  const spawn = addSpaAtFormerStart(world, await geometryOnly(ASSET_PATHS.processedCollision));
   const session = createDrivingPhysics(world, 'g63', spawn);
   let mixed = false;
   let impact;
@@ -352,7 +353,7 @@ for (const id of ['porsche', 'g63']) {
 
 test('training on Spa ends off-map without teleporting to a checkpoint', async t => {
   const world = makeWorld(t);
-  const spawn = addSpa(world, await geometryOnly(ASSET_PATHS.processedCollision));
+  const spawn = addSpaAtFormerStart(world, await geometryOnly(ASSET_PATHS.processedCollision));
   const sim = createDrivingPhysics(world, 'porsche', spawn, { training: true });
   for (let i = 0; i < 100; i++) assert.equal(sim.step({ throttle: 1 }), 'advanced');
   assert.ok(sim.car.body.translation().z > spawn.z + 4);
