@@ -67,8 +67,8 @@ booleans, strings and arrays only.
 | `position` | `{x, y, z}`, m | Body origin, which is the car's centre of mass, in world coordinates. |
 | `yaw` | number, rad | Heading about +Y, with 0 facing +Z. Same convention as the centreline. |
 | `localVelocity` | `{forward, lateral}`, m/s | Velocity in the car's frame. Lateral is positive to the left. |
-| `yawRate` | number, rad/s | Yaw rate about +Y. |
-| `steeringAngle` | number, rad | Mean steer angle of the two front wheels, as the controller holds it. It has the opposite sign to the steering input: at 10 m/s, input +0.5 gave about −0.26. The lock depends on speed. |
+| `yawRate` | number, rad/s | Yaw rate about +Y (positive to the left, like yaw). |
+| `steeringAngle` | number, rad | Mean steer angle of the two front wheels. Positive to the right, the same sign as the steering input (docs/rl-contract.md): at 10 m/s, input +0.5 gave about +0.26. The lock depends on speed. |
 | `wheelSlip` | array of 4 `{ratio, angleRad}` | Longitudinal slip ratio and slip angle, per wheel (front left, front right, rear left, rear right). |
 | `surfaces` | array of 4 strings | Surface under each wheel: `asphalt`, `kerb`, `grass`, `gravel`, or `air` with no contact. |
 | `flipped` | boolean | True when the car is upside down (the upright component of its up vector is below `ROLLOVER.uprightMin`). |
