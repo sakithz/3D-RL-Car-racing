@@ -7,6 +7,7 @@ import { ASPHALT, COLLISION_GROUP, surfaceOf } from '../track/collisionGroups.js
 import { catchAllTop, createRoadDistance } from '../track/respawnRule.js';
 import { addVoidBarriers, boundaryEdges, edgesNeedingBarrier } from './voidBarriers.js';
 import { addRoadLamps } from './lampSystem.js';
+import { createNearestRoad } from '../track/nearestRoad.js';
 
 const barriers = new Map(manifest.meshes.filter(entry => entry.group === 'wall').map(({ node, material }) => {
   const type = /twall/.test(material) ? 'tyres' : /grdrl/.test(material) ? 'guardrail' : /pinewall/.test(material) ? 'trees' : 'wall';
@@ -123,6 +124,8 @@ export function addSpa(world, track) {
     lamps,
     /** Plan metres from a point to the nearest road or pit lane; Infinity beyond the respawn limit. */
     roadDistance: createRoadDistance(roadTriangles),
+    /** Pose on the asphalt nearest to (x, z), for relocating the car on request. */
+    nearestRoad: createNearestRoad(roadTriangles),
     /** Top of the invisible catch-all. A car below it is lost. */
     floorY,
   };
