@@ -35,6 +35,35 @@ export const PHYSICS = Object.freeze({
 });
 
 /**
+ * Run profiles. A profile is a set of flags that the physics and the track build read.
+ * The browser app plays with `human`, which is the game as it has always been. The headless
+ * training environment (src/rl/env.js) uses `training`. Documented in docs/rl-env.md.
+ *
+ *  - training: the training driving rules (no automatic braking, episode ends on rollover or off-map).
+ *  - lamps: road lamp posts exist and can be hit and broken.
+ *  - damage: impacts add to the car's damage score and damage the tyres and suspension.
+ *  - tyreWear: tyres wear as they work.
+ *  - fixedGrip: grip is the surface ratio times the grip scale only. Tyre temperature, wear,
+ *    wetness and damage do not change it.
+ *  - timeStepSeconds: the fixed physics step. Both profiles use PHYSICS.timeStepSeconds.
+ */
+export const PROFILES = Object.freeze({
+  human: Object.freeze({
+    training: false, lamps: true, damage: true, tyreWear: true, fixedGrip: false,
+    timeStepSeconds: PHYSICS.timeStepSeconds,
+  }),
+  training: Object.freeze({
+    training: true, lamps: false, damage: false, tyreWear: false, fixedGrip: true,
+    timeStepSeconds: PHYSICS.timeStepSeconds,
+  }),
+});
+
+/** A car is upside down (flipped) when the upright component of its body's up vector is below this. */
+export const ROLLOVER = Object.freeze({
+  uprightMin: 0.45,
+});
+
+/**
  * Grip of each surface, as a ratio of asphalt grip (asphalt is 1).
  * PLACEHOLDER VALUES for the car owner. The car code only reads this table. Surface names match
  * the surfaces in src/track/collisionGroups.js.
