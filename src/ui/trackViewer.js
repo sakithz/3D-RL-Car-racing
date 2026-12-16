@@ -24,7 +24,7 @@ export function createTrackViewer(container, { orbit = true } = {}) {
   scene.add(sun, sun.target);
 
   const renderer = new WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   container.appendChild(renderer.domElement);
 
   const camera = new PerspectiveCamera(CAMERA_FIELD_OF_VIEW, 1, 1, 1000);
