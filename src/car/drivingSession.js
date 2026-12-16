@@ -235,7 +235,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
         carView.bodyDamage.repair();
         notify('Vehicle repaired');
       }
-      physics.reset(true);
+      physics.relocate();
       resetSession();
     }
 
