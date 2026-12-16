@@ -56,6 +56,7 @@ function toVehicleControls(controls, car) {
   const state = { steering: controls.steer, throttle: 0, brake: 0 };
   state.burnout = burnoutLevel({ speedKmh: forwardSpeed(car) * 3.6, throttle: controls.throttle, brake: controls.brake, handbrake: controls.handbrake });
   state.handbrake = Boolean(controls.handbrake);
+  state.boost = Boolean(controls.boost);
   // A burnout needs the drive step to run: the physics skips a parked car with no throttle.
   if (state.burnout > 0) state.throttle = controls.throttle;
   if (controls.handbrake || isRevving(controls, car)) {
@@ -227,7 +228,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
 
     let controls = input.poll();
     if (start.locked) {
-      controls = { ...controls, steer: 0, throttle: 0, brake: 0, handbrake: false };
+      controls = { ...controls, steer: 0, throttle: 0, brake: 0, handbrake: false, boost: false };
     }
     if (controls.reset) {
       if (controls.repair) {
