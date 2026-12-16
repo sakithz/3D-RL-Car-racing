@@ -53,7 +53,7 @@ export function addPlane(world) {
  * a hit. Walls are colliders but are not in the map.
  */
 // Collision vertices are already in metres. Only the spawn coordinates use source units.
-export function addSpa(world, track) {
+export function addSpa(world, track, { lamps: withLamps = true } = {}) {
   const scale = TRACK.metresPerSourceUnit;
   track.updateMatrixWorld(true);
   const groundSurfaces = new Map();
@@ -97,7 +97,8 @@ export function addSpa(world, track) {
     if (surface === ASPHALT) for (const triangle of corners) roadTriangles.push(triangle);
   });
   const floorY = catchAllTop(bounds.minY);
-  const lamps = addRoadLamps(world, spaLamps, walls);
+  // The training profile has no lamp posts: no bodies, no colliders, and no lamp state to carry over.
+  const lamps = withLamps ? addRoadLamps(world, spaLamps, walls) : null;
   addCatchAllGround(world, bounds);
   world.step();
   // Invisible barriers where the ground ends, so a car stops at the edge instead of falling to the catch-all.
