@@ -18,6 +18,7 @@ import R from '@dimforge/rapier3d-compat';
 import { PHYSICS, PROFILES } from '../config.js';
 import { addSpa } from '../physics/carSurfaces.js';
 import { createDrivingPhysics } from '../physics/drivingPhysics.js';
+import { createWorldOwner } from '../physics/worldOwner.js';
 import { CONTROL_LIMITS, ENV_DEFAULTS, RESET_DEFAULTS } from './defaults.js';
 import { createDistanceProgress, createLapSource, progressSample } from './progress.js';
 import { readState, yawOf } from './state.js';
@@ -69,8 +70,8 @@ export async function createEnv(config = {}) {
 
   await R.init();
   const dt = flags.timeStepSeconds;
-  const world = new R.World({ x: 0, y: -PHYSICS.gravity, z: 0 });
-  world.timestep = dt;
+  const owner = createWorldOwner(R, { x: 0, y: -PHYSICS.gravity, z: 0 }, { timeStepSeconds: dt });
+  const { world } = owner;
   let sim;
   let placeOnRoad;
   try {
@@ -78,7 +79,7 @@ export async function createEnv(config = {}) {
     sim = createDrivingPhysics(world, settings.car, spawn, { ...flags, seed: settings.seed });
     placeOnRoad = createStartPlacer(world, spawn.groundSurfaces);
   } catch (error) {
-    world.free();
+    owner.dispose();
     throw error;
   }
   const limits = createTruncation({
@@ -179,7 +180,7 @@ export async function createEnv(config = {}) {
   function dispose() {
     if (disposed) return;
     disposed = true;
-    world.free();
+    owner.dispose();
   }
 
   return Object.freeze({
