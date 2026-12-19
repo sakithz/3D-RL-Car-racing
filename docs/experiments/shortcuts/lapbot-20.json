@@ -1,0 +1,15 @@
+{
+  "mode": "lapbot",
+  "speed": 20,
+  "finishReason": "left-road",
+  "decisions": 196,
+  "simTimeS": 13.067,
+  "sMax": 217.244,
+  "finalS": 217.244,
+  "maxProgressDelta": 1.362,
+  "maxSpeed": 19.87,
+  "offRoadDecisions": 0,
+  "offRoadIntervals": [],
+  "offAsphaltDecisions": 7,
+  "jumpCandidates": []
+}

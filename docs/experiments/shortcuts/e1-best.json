@@ -1,0 +1,14 @@
+{
+  "mode": "replay",
+  "finishReason": "segmentDone",
+  "decisions": 388,
+  "simTimeS": 25.867,
+  "sMax": 1013.814,
+  "finalS": 2121.814,
+  "maxProgressDelta": 3.301,
+  "maxSpeed": 49.51,
+  "offRoadDecisions": 0,
+  "offRoadIntervals": [],
+  "offAsphaltDecisions": 0,
+  "jumpCandidates": []
+}

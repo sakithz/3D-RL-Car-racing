@@ -1,0 +1,64 @@
+{
+  "mode": "lapbot",
+  "speed": 16,
+  "finishReason": "lap-complete",
+  "decisions": 6195,
+  "simTimeS": 413,
+  "sMax": 6698.603,
+  "finalS": 0.644,
+  "maxProgressDelta": 1.158,
+  "maxSpeed": 17.28,
+  "offRoadDecisions": 2,
+  "offRoadIntervals": [
+    {
+      "fromDecision": 6144,
+      "toDecision": 6144,
+      "count": 1,
+      "fromS": 6644.8,
+      "toS": 6644.8,
+      "fromXZ": [
+        658.5,
+        -699.6
+      ],
+      "toXZ": [
+        658.5,
+        -699.6
+      ],
+      "firstSurfaces": [
+        "grass",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -6.55,
+      "maxProgressDeltaM": 1.05,
+      "maxRatio": 0.99
+    },
+    {
+      "fromDecision": 6146,
+      "toDecision": 6146,
+      "count": 1,
+      "fromS": 6646.9,
+      "toS": 6646.9,
+      "fromXZ": [
+        658.5,
+        -701.7
+      ],
+      "toXZ": [
+        658.5,
+        -701.7
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "asphalt",
+        "grass",
+        "grass"
+      ],
+      "maxOverEdgeM": -6.6,
+      "maxProgressDeltaM": 1.07,
+      "maxRatio": 1.01
+    }
+  ],
+  "offAsphaltDecisions": 2,
+  "jumpCandidates": []
+}
