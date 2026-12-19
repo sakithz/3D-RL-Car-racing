@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { RESET_DEFAULTS } from '../src/rl/defaults.js';
+import { START_SAMPLER_CONFIG, createStartSampler } from '../src/rl/startSampler.js';
+
+const LAP_LENGTH_M = 6000;
+const HALF_WIDTH_LEFT_M = 8;
+const HALF_WIDTH_RIGHT_M = 6;
+const DRAWS = 4000;
+const halfWidthsAt = () => ({ left: HALF_WIDTH_LEFT_M, right: HALF_WIDTH_RIGHT_M });
+const sampler = (config = {}) => createStartSampler({ config: { ...START_SAMPLER_CONFIG, ...config }, lapLength: LAP_LENGTH_M, halfWidthsAt });
+const draws = (s, n = DRAWS) => Array.from({ length: n }, () => s.next());
+
+test('the same seed gives the same starts and another seed gives different ones', () => {
+  const a = sampler(); a.seed(7);
+  const b = sampler(); b.seed(7);
+  const c = sampler(); c.seed(8);
+  assert.deepEqual(draws(a, 50), draws(b, 50));
+  assert.notDeepEqual(draws(a, 50), draws(c, 50));
+});
+
+test('random starts stay inside the configured ranges and about 20% are the real start line', () => {
+  const s = sampler(); s.seed(1);
+  const starts = draws(s);
+  const line = starts.filter((p) => p.startS === 0 && p.speed === 0 && p.lateralOffset === 0 && p.headingOffset === 0);
+  const share = line.length / DRAWS;
+  assert.ok(Math.abs(share - START_SAMPLER_CONFIG.lineProbability) < 0.03, `line share ${share}`);
+  const limitHeading = START_SAMPLER_CONFIG.headingOffsetDeg * Math.PI / 180;
+  for (const p of starts) {
+    assert.ok(p.startS >= 0 && p.startS < LAP_LENGTH_M);
+    assert.ok(p.speed >= START_SAMPLER_CONFIG.speedMinMps && p.speed <= START_SAMPLER_CONFIG.speedMaxMps);
+    assert.ok(Math.abs(p.headingOffset) <= limitHeading);
+    assert.ok(p.lateralOffset <= START_SAMPLER_CONFIG.lateralFractionOfHalfWidth * HALF_WIDTH_LEFT_M);
+    assert.ok(p.lateralOffset >= -START_SAMPLER_CONFIG.lateralFractionOfHalfWidth * HALF_WIDTH_RIGHT_M);
+  }
+  const others = starts.filter((p) => !line.includes(p));
+  assert.ok(Math.max(...others.map((p) => p.startS)) > 0.9 * LAP_LENGTH_M, 'starts cover the whole lap');
+  assert.ok(Math.min(...others.map((p) => p.startS)) < 0.1 * LAP_LENGTH_M);
+});
+
+test('fixed mode is always the real start line, standing, whatever the seed', () => {
+  const s = sampler({ mode: 'fixed' }); s.seed(99);
+  for (const p of draws(s, 20)) assert.deepEqual(p, { ...RESET_DEFAULTS });
+});
+
+test('segment mode draws startS and speed from its own ranges', () => {
+  const segment = { fromS: 1000, toS: 1500, speedMinMps: 15, speedMaxMps: 25 };
+  const s = sampler({ mode: 'segment', segment }); s.seed(3);
+  for (const p of draws(s, 500)) {
+    assert.ok(p.startS >= segment.fromS && p.startS <= segment.toS);
+    assert.ok(p.speed >= segment.speedMinMps && p.speed <= segment.speedMaxMps);
+  }
+});
+
+test('a segment without bounds, and an unknown mode, are rejected', () => {
+  assert.throws(() => sampler({ mode: 'segment' }), RangeError);
+  assert.throws(() => sampler({ mode: 'sideways' }), RangeError);
+});
