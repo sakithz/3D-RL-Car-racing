@@ -12,3 +12,7 @@ assets/raw/*
 __pycache__/
 .pytest_cache/
 runs/
+
+# Checkpoints saved by python/train.py (policy.zip, normalize.pkl) and their replays
+*.zip
+*.pkl
