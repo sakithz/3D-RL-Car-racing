@@ -5,7 +5,8 @@
  *   env.reset(options)           starts an episode and returns the first state.
  *   env.step(controls)           advances ONE physics tick with { steering, throttle, brake }; returns the state.
  *   env.stepMany(controls, n)    advances up to n ticks with the same controls; returns
- *                                { state, terminated, truncated, ticks } for the last tick run.
+ *                                { state, terminated, truncated, ticks } for the last tick run. The state's
+ *                                wallHit is true if an impact happened on any of those ticks.
  *   env.state()                  the most recent state, without stepping.
  *   env.snapshot()               raw position, rotation and both velocities, for checks and debugging.
  *   env.dispose()                frees the Rapier world.
@@ -156,6 +157,7 @@ export async function createEnv(config = {}) {
     if (!Number.isInteger(count) || count < 0) throw new RangeError(`ticks must be a whole number of 0 or more, got ${count}`);
     let terminated = false;
     let truncated = false;
+    let wallHit = false;
     let ran = 0;
     let state = currentState();
     while (ran < count && !terminated && !truncated) {
@@ -163,7 +165,10 @@ export async function createEnv(config = {}) {
       ran += 1;
       terminated = state.terminated;
       truncated = state.truncated;
+      wallHit ||= state.wallHit;
     }
+    // An impact is reported on one tick only. A decision reports it if it happened on any of its ticks.
+    if (wallHit && !state.wallHit) state = { ...state, wallHit };
     return { state, terminated, truncated, ticks: ran };
   }
 
