@@ -83,6 +83,20 @@ for (const backend of ['stub', 'real']) {
   });
 }
 
+test('real: an environment that fails on reset is restarted, and the worker keeps serving', () => {
+  const { status, stderr, replies } = runWorker({ nEnvs: 1, autoReset: false }, [
+    { type: 'hello' },
+    { type: 'reset', options: [{ startS: 0, lateralOffset: 100000, headingOffset: 0, speed: 0 }] },
+    { type: 'reset', options: [{ startS: 0, lateralOffset: 0, headingOffset: 0, speed: 0 }] },
+    { type: 'step', actions: [IDLE] },
+    { type: 'close' },
+  ]);
+  assert.equal(status, 0, stderr);
+  assert.deepEqual(replies.map((r) => r.type), ['ready', 'error', 'reset', 'step']);
+  assert.match(replies[1].message, /Environment 0 failed and was restarted/);
+  assert.match(replies[1].message, /No road at/);
+});
+
 test('real: explicit reset options override the random starts, an empty entry draws one', () => {
   const start = { startS: 1000, lateralOffset: 0, headingOffset: 0, speed: 0 };
   const { replies } = runWorker({ nEnvs: 2, autoReset: false }, [
