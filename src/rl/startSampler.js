@@ -22,6 +22,8 @@ export const START_SAMPLER_CONFIG = Object.freeze({
   /** Start speed range of 'random' starts, m/s. */
   speedMinMps: 0,
   speedMaxMps: 25,
+  /** The 'segment' mode: a key of TRAINING_SEGMENTS (src/rl/trainingSegment.js) to use instead of `segment`. */
+  segmentName: null,
   /** The 'segment' mode: lap distance range, m (from the start line), and its start speed range, m/s. */
   segment: Object.freeze({ fromS: null, toS: null, speedMinMps: 15, speedMaxMps: 25 }),
 });
