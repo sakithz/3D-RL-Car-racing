@@ -59,6 +59,22 @@
         <input id="ai-realistic" type="checkbox">
         <span>Realistic mode <small>The policy was not trained for it.</small></span>
       </label>
+      <details id="ai-options" hidden>
+      <summary>AI options</summary>
+      <label id="ai-policy-option" class="ai-option" hidden>
+        <span>Policy</span>
+        <select id="ai-policy"></select>
+      </label>
+      <label id="ai-segment-option" class="ai-option" hidden>
+        <input id="ai-start-segment" type="checkbox">
+        <span>Start at segment <small>Places the car where the policy was trained.</small></span>
+      </label>
+      <label id="ai-ghost-label" class="ai-option" hidden>
+        <span>Ghost replay <input id="ai-ghost-file" type="file" accept="application/json,.json"></span>
+      </label>
+      <small id="ai-ghost-status" hidden></small>
+      </details>
+      <small id="ai-segment-hud" hidden></small>
       <small id="ai-timings" hidden></small>
       <section id="lap-chart" aria-label="Lap history" hidden>
         <header>Lap times</header>
