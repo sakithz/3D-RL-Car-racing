@@ -3,7 +3,7 @@
  * first command-line argument. Anything not listed here is rejected, so a misspelt key cannot
  * silently change an experiment.
  */
-import { ENV_DEFAULTS } from './defaults.js';
+import { CONTRACT_ENV_DEFAULTS, ENV_DEFAULTS } from './defaults.js';
 import { REWARD_CONFIG } from './reward.js';
 import { START_MODES, START_SAMPLER_CONFIG } from './startSampler.js';
 import { TRAINING_SEGMENTS } from './trainingSegment.js';
@@ -22,11 +22,8 @@ export const WORKER_DEFAULTS = Object.freeze({
   timeLimitS: ENV_DEFAULTS.timeLimitS,
   noProgressWindowS: ENV_DEFAULTS.noProgressWindowS,
   noProgressMetres: ENV_DEFAULTS.noProgressMetres,
-  /**
-   * Experiment flag. False is the contract: a no-progress timeout is a truncation and costs nothing extra.
-   * True makes it a failure: the episode is terminated and takes the crash penalty. The reason stays 'no-progress'.
-   */
-  noProgressIsFailure: false,
+  /** True (the contract): a no-progress timeout is terminated and takes the crash penalty, reason 'no-progress'. False: the old free truncation. */
+  noProgressIsFailure: CONTRACT_ENV_DEFAULTS.noProgressIsFailure,
   /** Overrides of START_SAMPLER_CONFIG. */
   start: Object.freeze({}),
   /** Overrides of REWARD_CONFIG, for experiments. The contract file is not changed. */
