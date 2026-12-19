@@ -58,6 +58,8 @@ function progressSample(state, dt) {
  * @param {number} [settings.noProgressWindowS]
  * @param {number} [settings.noProgressMetres]
  * @param {typeof REWARD_CONFIG} [settings.rewardConfig] the reward weights; the contract's by default
+ * @param {((car: { x: number, z: number, headingRad: number, speed: number, s: number }) => number[]) | null} [settings.teacher]
+ *   a driver that labels each state: its action goes in info.teacherAction (imitation learning). None by default.
  * @param {boolean} [settings.noProgressIsFailure] true by default (the contract): a no-progress timeout is terminated and
  *   takes the crash penalty, and its reason name stays 'no-progress'. False gives the old free truncation.
  * @param {number | null} [settings.segmentEndS] lap distance at which an episode ends as a success, m; none by default.
@@ -95,6 +97,10 @@ export async function createContractEnv(settings) {
   });
   const mapper = createActionMapper();
   const defaultSegmentEndS = options.segmentEndS ?? null;
+  const teacher = options.teacher ?? null;
+  const teacherInfo = (carState, progressS) => (teacher
+    ? { teacherAction: teacher({ x: carState.position.x, z: carState.position.z, headingRad: carState.yaw, speed: carState.localVelocity.forward, s: progressS }) }
+    : {});
 
   let state = null;
   let startS = 0;
@@ -121,7 +127,7 @@ export async function createContractEnv(settings) {
     ended = false;
     return {
       obs: obsBuilder.build(state, projected, initialAction),
-      info: { termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0, surfaces: [...state.surfaces], speedMps: state.localVelocity.forward },
+      info: { termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0, surfaces: [...state.surfaces], speedMps: state.localVelocity.forward, ...teacherInfo(state, projected.s) },
     };
   }
 
@@ -169,6 +175,7 @@ export async function createContractEnv(settings) {
         surfaces: [...state.surfaces],
         // Forward speed at the end of this decision, m/s; the logs use it to tell a stall from a crash.
         speedMps: state.localVelocity.forward,
+        ...teacherInfo(state, progressInfo.s),
       },
     };
   }
