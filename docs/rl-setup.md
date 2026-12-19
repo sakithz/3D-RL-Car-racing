@@ -80,6 +80,14 @@ Additions to the contract's messages: the `ready` reply also carries `actionLow`
 reseed that environment's start draws, so the same seeds give the same starts. Evaluation (`evaluate.py`)
 sets `start.mode` to `fixed`.
 
+**How `segmentDone` is decided.** In `segment` mode an episode ends as `segmentDone` (a truncation, no crash
+penalty) when `startS + sMax` reaches the end of its segment. A start drawn from the sampler carries its own
+`segmentEndS`, the `toS` of the segment it was drawn from, so in a mixture (`start.mixture`) a Kemmel start
+ends at 2,121 m and a Combes start at 2,600 m. Before this change the end was one value per worker, the named
+`segmentName`'s `toS`, so Kemmel starts in a 70/30 mixture ran on to 2,600 m. A reset with explicit options
+(evaluation, `python/evaluate.py`) has no end of its own and uses the named segment's `toS`. A crash or a
+limit in the same decision outranks `segmentDone`.
+
 ## Continue an interrupted run
 
 For example, after 10,000 transitions, use the following command instead of starting over.
