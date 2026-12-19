@@ -1,0 +1,40 @@
+{
+  "fullLapFromStartLine": {
+    "finished": true,
+    "timeS": 169.867
+  },
+  "perturbedStarts": {
+    "count": 50,
+    "seed": 20261219,
+    "config": {
+      "lateralFractionOfHalfWidth": 0.3,
+      "headingOffsetDeg": 3,
+      "speedMinMps": 10,
+      "speedMaxMps": 25
+    }
+  },
+  "segments": {
+    "kemmel": {
+      "fromS": 1108,
+      "toS": 2121,
+      "lengthM": 1013,
+      "completed": 50,
+      "starts": 50,
+      "causesOfNonCompletion": {},
+      "meanTimeS": 21.783,
+      "minTimeS": 21.067,
+      "maxTimeS": 22.533
+    },
+    "combes": {
+      "fromS": 2000,
+      "toS": 2600,
+      "lengthM": 600,
+      "completed": 50,
+      "starts": 50,
+      "causesOfNonCompletion": {},
+      "meanTimeS": 20.396,
+      "minTimeS": 19.867,
+      "maxTimeS": 21
+    }
+  }
+}
