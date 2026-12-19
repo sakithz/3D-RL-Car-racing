@@ -101,8 +101,12 @@ class BatchEvaluator:
     def close(self):
         self.base.close()
 
-    def run(self, model, obs_rms=None):
-        """The outcomes of every entry, in order. `obs_rms` defaults to the model's own VecNormalize statistics."""
+    def run(self, model, obs_rms=None, observer=None):
+        """The outcomes of every entry, in order. `obs_rms` defaults to the model's own VecNormalize statistics.
+
+        `observer(entry_index, raw_observation, info)` is called for every decision of every running entry, with the
+        observation the decision was made from and the info of its result.
+        """
         self.env.obs_rms = deepcopy(obs_rms if obs_rms is not None else model.get_vec_normalize_env().obs_rms)
         outcomes = {}
         width = self.env.num_envs
@@ -114,14 +118,21 @@ class BatchEvaluator:
             pending = set(range(len(chunk)))
             while pending:
                 action, _ = model.predict(obs, deterministic=True)
+                raw = self.env.get_original_obs() if observer else None
                 obs, _, dones, infos = self.env.step(action)
                 for index in sorted(pending):
+                    if observer:
+                        observer(first + index, raw[index], infos[index])
                     if dones[index]:
                         pending.discard(index)
                         info = infos[index]
                         outcomes[first + index] = Outcome(chunk[index][0], info["termination"], info["lapTime"],
                                                           info["sMax"], chunk[index][1])
         return [outcomes[position] for position in range(len(self.entries))]
+
+    def evaluate(self, model):
+        began = time.perf_counter()
+        return HeldOutResult(summarise(self.run(model)), time.perf_counter() - began)
 
 
 class HeldOutEvaluator(BatchEvaluator):
@@ -130,10 +141,6 @@ class HeldOutEvaluator(BatchEvaluator):
     def __init__(self, worker, names, count, seed, workers, per_worker):
         entries = [(name, start) for name in names for start in segment_starts(worker, name, count, seed)]
         super().__init__(worker, entries, workers, per_worker)
-
-    def evaluate(self, model):
-        began = time.perf_counter()
-        return HeldOutResult(summarise(self.run(model)), time.perf_counter() - began)
 
 
 def summarise(outcomes):
