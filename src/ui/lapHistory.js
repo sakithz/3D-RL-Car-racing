@@ -10,10 +10,14 @@ const STORAGE_KEY = 'spa.laps.v1';
 const DRIVERS = new Set(['Human', 'AI', 'Human + AI']);
 
 function validLap(lap) {
-  return DRIVERS.has(lap?.driver) && Number.isFinite(lap.seconds) && lap.seconds > 0;
+  return DRIVERS.has(lap?.driver) && Number.isFinite(lap.seconds) && lap.seconds > 0
+    && (lap.assisted === undefined || typeof lap.assisted === 'boolean');
 }
 
-/** Player laps only. Older saves that also stored a reference lap load with it dropped. */
+/**
+ * Player laps only. Older saves that also stored a reference lap load with it dropped.
+ * Laps with any counted driving assist intervention are stored with `assisted: true`.
+ */
 export function createLapHistory(storage = () => window.localStorage) {
   let laps = [];
   try {
@@ -24,12 +28,16 @@ export function createLapHistory(storage = () => window.localStorage) {
   const drivers = new Set();
   return {
     get laps() { return [...laps]; },
+    /** Clean laps only, for the lap chart. */
+    get cleanLaps() { return laps.filter(lap => !lap.assisted); },
     driving(ai) { drivers.add(ai ? 'AI' : 'Human'); },
-    finish(seconds) {
+    finish(seconds, assist = false) {
       const driver = drivers.size > 1 ? 'Human + AI' : drivers.values().next().value;
       drivers.clear();
       if (!validLap({ driver, seconds })) return;
-      laps.push({ driver, seconds });
+      const assisted = typeof assist === 'object' && assist !== null ? Boolean(assist.assisted) : Boolean(assist);
+      const lap = assisted ? { driver, seconds, assisted: true } : { driver, seconds };
+      laps.push(lap);
       try {
         storage().setItem(STORAGE_KEY, JSON.stringify(laps));
       } catch { /* Keep this session's laps in memory when storage is unavailable or full. */ }
