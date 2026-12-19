@@ -56,3 +56,23 @@ test('a segment without bounds, and an unknown mode, are rejected', () => {
   assert.throws(() => sampler({ mode: 'segment' }), RangeError);
   assert.throws(() => sampler({ mode: 'sideways' }), RangeError);
 });
+
+test('a mixture samples each segment in proportion to its weight and stays in its own range', () => {
+  const near = { fromS: 1000, toS: 1100, speedMinMps: 15, speedMaxMps: 25, weight: 0.3 };
+  const far = { fromS: 2000, toS: 2600, speedMinMps: 10, speedMaxMps: 20, weight: 0.7 };
+  const s = sampler({ mode: 'segment', segment: near, mixture: [near, far] }); s.seed(5);
+  const starts = draws(s, 4000);
+  const inNear = starts.filter((p) => p.startS <= near.toS);
+  assert.ok(Math.abs(inNear.length / starts.length - 0.3) < 0.03, `near share ${inNear.length / starts.length}`);
+  for (const p of starts) {
+    const range = p.startS <= near.toS ? near : far;
+    assert.ok(p.startS >= range.fromS && p.startS <= range.toS);
+    assert.ok(p.speed >= range.speedMinMps && p.speed <= range.speedMaxMps);
+  }
+});
+
+test('a mixture entry needs a positive weight and bounds', () => {
+  const good = { fromS: 1000, toS: 1500, speedMinMps: 15, speedMaxMps: 25, weight: 1 };
+  assert.throws(() => sampler({ mode: 'segment', segment: good, mixture: [{ ...good, weight: 0 }] }), RangeError);
+  assert.throws(() => sampler({ mode: 'segment', segment: good, mixture: [{ ...good, toS: 900 }] }), RangeError);
+});

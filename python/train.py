@@ -105,14 +105,25 @@ def main():
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--out", type=Path, default=Path("runs/dry"))
     parser.add_argument("--resume", type=Path)
+    parser.add_argument("--warm-start", type=Path,
+                        help="Start a new run from this checkpoint's policy and VecNormalize statistics, with the "
+                             "step count reset to zero. The vector settings may differ from the checkpoint's.")
     args = parser.parse_args()
+    if args.resume and args.warm_start:
+        parser.error("Use either --resume or --warm-start")
     config = json.loads(args.config.read_text())
+    if args.warm_start:
+        config["warm_start"] = str(args.warm_start)
     torch.set_num_threads(config["threads"])
     args.out.mkdir(parents=True, exist_ok=True)
     base = RacingVecEnv(**config["vector"])
     try:
         logs = str(args.out / "tensorboard")
-        if args.resume:
+        if args.warm_start:
+            env = VecNormalize.load(str(args.warm_start / "normalize.pkl"), base)
+            model = PPO.load(args.warm_start / "policy.zip", env=env, device="cpu", tensorboard_log=logs)
+            model.num_timesteps = 0
+        elif args.resume:
             saved = json.loads((args.resume / "config.json").read_text())
             if any(saved.get(key) != config.get(key) for key in ("vector", "ppo", "policy")):
                 raise ValueError("Resume requires matching vector, PPO and policy settings")

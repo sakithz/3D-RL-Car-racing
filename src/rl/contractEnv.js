@@ -111,7 +111,7 @@ export async function createContractEnv(settings) {
     ended = false;
     return {
       obs: obsBuilder.build(state, projected, initialAction),
-      info: { termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0 },
+      info: { termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0, surfaces: [...state.surfaces] },
     };
   }
 
@@ -155,6 +155,7 @@ export async function createContractEnv(settings) {
         sMax: rewardInfo.sMax,
         laps: progressInfo.laps,
         lapTime,
+        surfaces: [...state.surfaces],
       },
     };
   }

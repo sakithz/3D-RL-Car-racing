@@ -43,6 +43,25 @@ function plainObject(name, value) {
   return value;
 }
 
+/**
+ * A start mixture: a list of { weight, segmentName } or { weight, fromS, toS, speedMinMps, speedMaxMps }.
+ * Each entry becomes a full segment, with the named segment's values where a name is given.
+ */
+function resolveMixture(entries) {
+  if (!Array.isArray(entries) || entries.length === 0) throw new TypeError('start.mixture must be a non-empty list');
+  return entries.map((entry) => {
+    const given = plainObject('A start mixture entry', entry);
+    const { segmentName, ...rest } = given;
+    if (segmentName !== undefined && !(segmentName in TRAINING_SEGMENTS)) {
+      throw new RangeError(`A mixture segmentName must be one of ${Object.keys(TRAINING_SEGMENTS).join(', ')}, got ${segmentName}`);
+    }
+    const base = segmentName === undefined ? {} : TRAINING_SEGMENTS[segmentName];
+    const segment = { ...START_SAMPLER_CONFIG.segment, ...base, ...rest };
+    if (!Number.isFinite(segment.weight) || segment.weight <= 0) throw new RangeError(`A mixture weight must be positive, got ${segment.weight}`);
+    return Object.freeze(segment);
+  });
+}
+
 /** Validates the raw settings and returns them with the defaults filled in. */
 export function parseWorkerConfig(raw = {}) {
   const given = plainObject('The worker config', raw);
@@ -64,7 +83,10 @@ export function parseWorkerConfig(raw = {}) {
     throw new RangeError(`start.segmentName must be one of ${Object.keys(TRAINING_SEGMENTS).join(', ')}, got ${segmentName}`);
   }
   const segment = { ...START_SAMPLER_CONFIG.segment, ...(segmentName ? TRAINING_SEGMENTS[segmentName] : {}), ...config.start.segment };
-  config.start = { ...START_SAMPLER_CONFIG, ...config.start, segment };
+  const mixture = config.start.mixture === null || config.start.mixture === undefined
+    ? null
+    : resolveMixture(config.start.mixture);
+  config.start = { ...START_SAMPLER_CONFIG, ...config.start, segment, mixture };
   config.reward = { ...REWARD_CONFIG, ...config.reward };
   return Object.freeze(config);
 }

@@ -106,7 +106,8 @@ test('real: explicit reset options override the random starts, an empty entry dr
   const again = runWorker({ nEnvs: 2, autoReset: false }, [{ type: 'hello' }, { type: 'reset', seeds: [3, 4], options: [start, {}] }, { type: 'close' }]).replies[1];
   assert.deepEqual(reset.obs[0], again.obs[0], 'the explicit start does not depend on the seed');
   assert.notDeepEqual(reset.obs[1], again.obs[1], 'the drawn start does');
-  assert.deepEqual(reset.info[0], { termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0 });
+  assert.deepEqual(reset.info[0], { termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0, surfaces: reset.info[0].surfaces });
+  assert.equal(reset.info[0].surfaces.length, 4);
 });
 
 test('the worker refuses settings it does not know, and says why', () => {

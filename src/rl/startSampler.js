@@ -26,6 +26,12 @@ export const START_SAMPLER_CONFIG = Object.freeze({
   segmentName: null,
   /** The 'segment' mode: lap distance range, m (from the start line), and its start speed range, m/s. */
   segment: Object.freeze({ fromS: null, toS: null, speedMinMps: 15, speedMaxMps: 25 }),
+  /**
+   * The 'segment' mode, optional: several segments sampled by weight. Each entry has fromS, toS,
+   * speedMinMps, speedMaxMps and a positive weight; the chance of an entry is its weight over the sum.
+   * Null uses `segment` alone. The worker resolves segmentName entries (src/rl/workerConfig.js).
+   */
+  mixture: null,
 });
 
 /** The modes the sampler knows. */
@@ -43,7 +49,7 @@ const LINE_START = Object.freeze({
 });
 
 /** mulberry32: a small seeded generator returning numbers in [0, 1). */
-function createRandom(seed) {
+export function createRandom(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -55,6 +61,17 @@ function createRandom(seed) {
 }
 
 const between = (random, low, high) => low + (high - low) * random();
+
+/** The entry whose share of the total weight contains one draw. */
+function pickByWeight(random, entries) {
+  const total = entries.reduce((sum, entry) => sum + entry.weight, 0);
+  let draw = random() * total;
+  for (const entry of entries) {
+    draw -= entry.weight;
+    if (draw < 0) return entry;
+  }
+  return entries[entries.length - 1];
+}
 
 /**
  * @param {object} deps
@@ -69,9 +86,14 @@ export function createStartSampler({ config = START_SAMPLER_CONFIG, lapLength, h
     throw new RangeError(`Unknown start mode "${mode}"; use ${START_MODES.join(', ')}`);
   }
   if (mode === 'segment') {
-    const { fromS, toS } = segment;
-    if (!Number.isFinite(fromS) || !Number.isFinite(toS) || fromS < 0 || toS > lapLength || fromS >= toS) {
-      throw new RangeError(`The segment needs 0 <= fromS < toS <= ${lapLength}, got ${fromS} and ${toS}`);
+    for (const range of config.mixture ?? [segment]) {
+      const { fromS, toS } = range;
+      if (!Number.isFinite(fromS) || !Number.isFinite(toS) || fromS < 0 || toS > lapLength || fromS >= toS) {
+        throw new RangeError(`The segment needs 0 <= fromS < toS <= ${lapLength}, got ${fromS} and ${toS}`);
+      }
+      if (config.mixture && !(Number.isFinite(range.weight) && range.weight > 0)) {
+        throw new RangeError(`A mixture segment needs a positive weight, got ${range.weight}`);
+      }
     }
   }
   let random = createRandom(0);
@@ -90,8 +112,9 @@ export function createStartSampler({ config = START_SAMPLER_CONFIG, lapLength, h
   function next() {
     if (mode === 'fixed') return { ...LINE_START };
     if (mode === 'segment') {
-      const startS = between(random, segment.fromS, segment.toS);
-      return { startS, ...pose(startS), speed: between(random, segment.speedMinMps, segment.speedMaxMps) };
+      const range = config.mixture ? pickByWeight(random, config.mixture) : segment;
+      const startS = between(random, range.fromS, range.toS);
+      return { startS, ...pose(startS), speed: between(random, range.speedMinMps, range.speedMaxMps) };
     }
     if (random() < config.lineProbability) return { ...LINE_START };
     const startS = between(random, 0, lapLength);
