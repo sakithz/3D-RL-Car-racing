@@ -1,0 +1,12 @@
+{
+  "vector": {"workers": 2, "per_worker": 2,
+             "config": {"backend": "real", "seed": 42, "timeLimitS": 120,
+                        "start": {"mode": "segment", "segmentName": "combes",
+                                  "mixture": [{"segmentName": "kemmel", "weight": 0.3}, {"segmentName": "combes", "weight": 0.7}]}}},
+  "steps": 6000,
+  "checkpoint_every": 2000,
+  "log_every": 2000,
+  "threads": 1,
+  "heldout": {"workers": 2, "per_worker": 2, "every_steps": 2000, "episodes": 4},
+  "ppo": {"seed": 42, "n_steps": 500, "batch_size": 250, "n_epochs": 4, "learning_rate": 0.0003, "learning_rate_end": 0.00003, "ent_coef": 0.003, "target_kl": 0.02}
+}
