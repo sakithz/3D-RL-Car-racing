@@ -8,9 +8,12 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.vec_env import VecNormalize
 
+from imitation.config import LAP
+from imitation.lap_eval import lap_worker, standing_lap_starts
+from imitation.starts import random_lap_starts
 from racing_env.diagnostics import DIAGNOSTIC_COLUMNS, TrainDiagnostics
 from racing_env.evaluation_config import EVALUATION
-from racing_env.heldout import HeldOutCallback, HeldOutEvaluator, segment_names
+from racing_env.heldout import BatchEvaluator, HeldOutCallback, HeldOutEvaluator, segment_names
 from racing_env.metrics import LOG_COLUMNS, Episodes
 from racing_env.vector import RacingVecEnv
 
@@ -21,6 +24,7 @@ THROTTLE_BRAKE_INDEX = 1  # position of throttleBrake in the action [steer, thro
 
 # PPO settings that can be changed on a loaded model (a warm start keeps the checkpoint's otherwise).
 OVERRIDABLE_PPO_SETTINGS = ("ent_coef", "target_kl", "n_epochs", "vf_coef", "gae_lambda", "gamma", "clip_range")
+ROLLOUT_SETTINGS = ("n_steps", "batch_size")  # PPO settings a warm start sets when the model is loaded
 LEARNING_RATE_END = "learning_rate_end"  # ppo key: linear decay of learning_rate to this value over the run
 
 
@@ -147,16 +151,30 @@ class RecordRun(BaseCallback):
                 (directory / "best-episode.json").write_text(json.dumps(replay))
 
 
+def lap_evaluator(worker, settings):
+    """Whole-lap held-out starts: `settings["laps"]` = {"standing": n, "random": m}, from the held-out seed."""
+    laps = settings["laps"]
+    seed = EVALUATION.held_out_seeds[0]
+    entries = [("lap-standing", start) for start in standing_lap_starts(laps["standing"], seed)]
+    entries += [("lap-random", start) for start in random_lap_starts(laps["random"], seed, LAP.random_speed_max_mps)]
+    own = {key: value for key, value in worker.items() if key not in ("timeLimitS", "start")}
+    return BatchEvaluator(lap_worker(own), entries, settings["workers"], settings["per_worker"])
+
+
 def heldout_callback(config, output):
     """The held-out evaluation of config["heldout"]: {"workers", "per_worker"} and optional "every_steps", "episodes".
 
-    Counts and seeds default to EVALUATION; the optional keys let a test shrink the evaluation.
+    Counts and seeds default to EVALUATION; the optional keys let a test shrink the evaluation. With a "laps" key
+    ({"standing": n, "random": m}) the evaluation is whole laps instead of segments.
     """
     settings = config["heldout"]
     worker = config["vector"].get("config", {})
-    evaluator = HeldOutEvaluator(worker, segment_names(worker["start"]),
-                                 settings.get("episodes", EVALUATION.held_out_episodes),
-                                 EVALUATION.held_out_seeds[0], settings["workers"], settings["per_worker"])
+    if "laps" in settings:
+        evaluator = lap_evaluator(worker, settings)
+    else:
+        evaluator = HeldOutEvaluator(worker, segment_names(worker["start"]),
+                                     settings.get("episodes", EVALUATION.held_out_episodes),
+                                     EVALUATION.held_out_seeds[0], settings["workers"], settings["per_worker"])
 
     def save_best(model, steps, result):
         save(model, output / "best", config)
@@ -188,9 +206,15 @@ def main():
         logs = str(args.out / "tensorboard")
         if args.warm_start:
             env = VecNormalize.load(str(args.warm_start / "normalize.pkl"), base)
-            model = PPO.load(args.warm_start / "policy.zip", env=env, device="cpu", tensorboard_log=logs)
+            # The rollout buffer is sized when the model is built, so the new rollout settings go in at load.
+            rollout_settings = {name: config["ppo"][name] for name in ROLLOUT_SETTINGS if name in config["ppo"]}
+            model = PPO.load(args.warm_start / "policy.zip", env=env, device="cpu", tensorboard_log=logs,
+                             custom_objects=rollout_settings)
             model.num_timesteps = 0
             apply_ppo_settings(model, config["ppo"])
+            if "log_std_init" in config.get("policy", {}):
+                with torch.no_grad():
+                    model.policy.log_std.fill_(config["policy"]["log_std_init"])
         elif args.resume:
             saved = json.loads((args.resume / "config.json").read_text())
             if any(saved.get(key) != config.get(key) for key in ("vector", "ppo", "policy")):
