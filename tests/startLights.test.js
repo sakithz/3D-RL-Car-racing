@@ -69,3 +69,13 @@ test('start gantry has always-on cyan and magenta accent lights on the posts', (
   gantry.update({ phase: 'done', lit: 0 });
   assert.equal(gantry.accents.every((accent) => accent.light.intensity > 0), true);
 });
+
+test('finishing the sequence turns the lights off and releases the car at once, and never rewinds it', () => {
+  const sequence = createStartSequence({ lights: 5, redInterval: 0.5, holdRed: 1, greenHold: 2 });
+  sequence.update(0.5);
+  assert.deepEqual(sequence.finish(), { phase: 'done', lit: 0, locked: false });
+  assert.deepEqual(sequence.state, { phase: 'done', lit: 0, locked: false });
+  const late = createStartSequence({ lights: 5, redInterval: 0.5, holdRed: 1, greenHold: 2 });
+  late.update(100);
+  assert.equal(late.finish().phase, 'done');
+});
