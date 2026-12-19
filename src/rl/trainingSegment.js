@@ -12,7 +12,7 @@ export const SEGMENT_DONE_REASON = 'segmentDone';
 export const TRAINING_SEGMENTS = Object.freeze({
   /**
    * The Kemmel straight into Les Combes: the longest stretch of the lap with a radius above 250 m
-   * (1,014 m, smoothed over 40 m), ending 50 m before the apex of an 18 m radius right-hand corner
+   * (1,014 m, smoothed over 40 m), ending 60 m before the apex of an 18 m radius right-hand corner
    * (s 2181), which is the first braking zone after it.
    */
   kemmel: Object.freeze({ fromS: 1108, toS: 2121, speedMinMps: 15, speedMaxMps: 25 }),
