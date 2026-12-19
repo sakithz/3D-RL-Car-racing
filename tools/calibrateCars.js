@@ -3,6 +3,7 @@ import R from '@dimforge/rapier3d-compat';
 import { PHYSICS } from '../src/config.js';
 import { addPlane } from '../src/physics/carSurfaces.js';
 import { createDrivingPhysics } from '../src/physics/drivingPhysics.js';
+import { createWorldOwner } from '../src/physics/worldOwner.js';
 
 await R.init();
 const dt = PHYSICS.timeStepSeconds;
@@ -12,9 +13,9 @@ const targets = {
   g63: { speed: 100 / 3.6, seconds: 4.3 },
 };
 function run(model, torqueScale) {
-  const world = new R.World({ x: 0, y: -PHYSICS.gravity, z: 0 });
+  const owner = createWorldOwner(R, { x: 0, y: -PHYSICS.gravity, z: 0 }, { timeStepSeconds: dt });
+  const { world } = owner;
   try {
-    world.timestep = dt;
     const sim = createDrivingPhysics(world, model, addPlane(world), { training: true, torqueScale });
     let seconds;
     for (let i = 1; i < 25 / dt; i++) {
@@ -24,7 +25,7 @@ function run(model, torqueScale) {
     }
     throw Error('Could not complete launch');
   } finally {
-    world.free();
+    owner.dispose();
   }
 }
 
