@@ -19,21 +19,30 @@ export function bindAiDrive(clock, notify, aiProfile) {
     timings.hidden = !clock.active;
   }
 
+  function takeOver() {
+    clock.setPolicy(null);
+    aiProfile.leave();
+    render();
+  }
+
   function failed(error) {
     console.error(error);
     policy?.dispose();
     policy = null;
-    aiProfile.leave();
-    render();
+    takeOver();
     notify('AI unavailable · Human control');
+  }
+
+  /** Ends AI drive without disposing the loaded policy, for a terminal driving failure. */
+  function stop(message) {
+    takeOver();
+    notify(message);
   }
 
   button.addEventListener('click', async () => {
     button.blur();
     if (clock.active) {
-      clock.setPolicy(null);
-      aiProfile.leave();
-      render();
+      takeOver();
       return;
     }
     button.disabled = true;
@@ -70,5 +79,5 @@ export function bindAiDrive(clock, notify, aiProfile) {
       button.disabled = false;
     }
   });
-  return failed;
+  return Object.assign(failed, { stop });
 }
