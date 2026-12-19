@@ -1,5 +1,5 @@
 {
-  "vector": {"workers": 2, "per_worker": 2, "backend": "real", "config": {"timeLimitS": 360}},
+  "vector": {"workers": 2, "per_worker": 2, "config": {"backend": "real", "timeLimitS": 360}},
   "steps": 20000,
   "checkpoint_every": 5000,
   "threads": 1,
