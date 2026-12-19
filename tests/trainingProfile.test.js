@@ -20,11 +20,11 @@ function makeWorld(t) {
 
 test('the training profile sets the documented flags, and the human profile keeps the game as it was', () => {
   assert.deepEqual(PROFILES.training, {
-    training: true, lamps: false, damage: false, tyreWear: false, fixedGrip: true,
+    training: true, assists: false, lamps: false, damage: false, tyreWear: false, fixedGrip: true,
     timeStepSeconds: 1 / 60,
   });
   assert.deepEqual(PROFILES.human, {
-    training: false, lamps: true, damage: true, tyreWear: true, fixedGrip: false,
+    training: false, assists: true, lamps: true, damage: true, tyreWear: true, fixedGrip: false,
     timeStepSeconds: 1 / 60,
   });
   assert.ok(ROLLOVER.uprightMin > 0 && ROLLOVER.uprightMin < 1);
