@@ -1,4 +1,5 @@
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -7,10 +8,11 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.vec_env import VecNormalize
 
-from racing_env.metrics import Episodes
+from racing_env.metrics import LOG_COLUMNS, Episodes
 from racing_env.vector import RacingVecEnv
 
 NETWORK = [256, 256]
+DEFAULT_LOG_EVERY = 20_000  # steps between progress log lines
 DEFAULT_CONFIG = Path(__file__).with_name("dry-run.json")
 
 
@@ -22,21 +24,59 @@ def save(model, directory, config):
 
 
 class RecordRun(BaseCallback):
+    """Records episodes, logs progress every `log_every` steps, saves checkpoints with the best replay."""
+
     def __init__(self, episodes, output, config):
         super().__init__()
         self.episodes = episodes
         self.output = output
         self.config = config
+        self.log_every = config.get("log_every", DEFAULT_LOG_EVERY)
+        self.next_log = self.log_every
+        self.log_file = None
+        self.log_writer = None
+
+    def _on_training_start(self):
+        append = self.model.num_timesteps > 0
+        self.next_log = (self.model.num_timesteps // self.log_every + 1) * self.log_every
+        self.log_file = (self.output / "progress.csv").open("a" if append else "w", newline="")
+        self.log_writer = csv.writer(self.log_file)
+        if not append:
+            self.log_writer.writerow(LOG_COLUMNS)
+
+    def _on_training_end(self):
+        self.log_file.close()
 
     def _on_step(self):
-        self.episodes.update(self.num_timesteps, self.locals["rewards"], self.locals["dones"],
-                             self.locals["infos"], self.logger)
+        self.episodes.update(self.num_timesteps, self.locals["clipped_actions"], self.locals["rewards"],
+                             self.locals["dones"], self.locals["infos"], self.logger)
+        if self.num_timesteps >= self.next_log:
+            self.next_log += self.log_every
+            self.write_progress()
         return True
+
+    def write_progress(self):
+        summary = self.episodes.take_window()
+        if summary is None:
+            print(f"step {self.num_timesteps}: no episode ended", flush=True)
+            return
+        print(f"step {self.num_timesteps}: {summary['episodes']} episodes, progress mean "
+              f"{summary['mean_progress_m']:.1f} m max {summary['max_progress_m']:.1f} m, length "
+              f"{summary['mean_length']:.0f}, laps {summary['laps']}, return {summary['mean_return']:.3f}, "
+              f"{summary['reasons']}", flush=True)
+        self.log_writer.writerow([self.num_timesteps, summary["episodes"], summary["mean_progress_m"],
+                                  summary["max_progress_m"], summary["mean_length"], summary["laps"],
+                                  summary["mean_return"], json.dumps(summary["reasons"], sort_keys=True)])
+        self.log_file.flush()
 
     def _on_rollout_start(self):
         # A new rollout starts after PPO optimizes the preceding batch.
         if self.num_timesteps and self.num_timesteps % self.config["checkpoint_every"] == 0:
-            save(self.model, self.output / str(self.num_timesteps), self.config)
+            directory = self.output / str(self.num_timesteps)
+            save(self.model, directory, self.config)
+            replay = self.episodes.take_best_episode()
+            if replay is not None:
+                (directory / "best-episode.json").write_text(json.dumps(replay))
 
 
 def main():
@@ -66,7 +106,7 @@ def main():
         if remaining <= 0 or remaining % rollout or config["checkpoint_every"] <= 0 or config["checkpoint_every"] % rollout:
             raise ValueError("Remaining steps and checkpoint interval must be positive whole rollouts")
         with (args.out / "episodes.csv").open("a" if args.resume else "w", newline="") as output:
-            episodes = Episodes(env.num_envs, output)
+            episodes = Episodes(env.num_envs, output, car=config["vector"].get("config", {}).get("car", "porsche"))
             model.learn(remaining, callback=RecordRun(episodes, args.out, config),
                         reset_num_timesteps=args.resume is None)
             save(model, args.out / "final", config)
