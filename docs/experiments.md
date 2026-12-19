@@ -497,7 +497,7 @@ Final test = 50 fresh starts per segment, seed 20261219, deterministic policy, b
 - E3-ctrl passes at 480k and 520k (held-out 100%) and then drops to 0% at 560k and 600k. **The pass and the relapse both happen without the failure flag.**
   So E3a's pass came from something that E3-ctrl shares with it and Stage 1 did not have: the segment-end fix (a Kemmel start ended at 2,121 m instead of running through
   Les Combes) and/or the warm start (this machine's E2, 29 s on Kemmel; Stage 1 used the teammates' faster E2 policy). I cannot separate those two with these runs.
-- Relapse in training: no-progress episodes 0% to 2% until 480k, then 7% (560k), 18% (580k), 19% (600k). The mean throttleBrake at those endings is -0.39, -0.52, -0.33
+- Relapse in training: no-progress episodes 0% to 3% until 540k, then 7% (560k), 18% (580k), 19% (600k). The mean throttleBrake at those endings is -0.39, -0.52, -0.33
   (the car brakes to a halt; E3a was -0.79).
 
 ### E5: the stability recipe did not stabilise and was slower
