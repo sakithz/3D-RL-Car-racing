@@ -76,3 +76,14 @@ test('a mixture entry needs a positive weight and bounds', () => {
   assert.throws(() => sampler({ mode: 'segment', segment: good, mixture: [{ ...good, weight: 0 }] }), RangeError);
   assert.throws(() => sampler({ mode: 'segment', segment: good, mixture: [{ ...good, toS: 900 }] }), RangeError);
 });
+
+test('every segment start carries the end of the segment it was drawn from', () => {
+  const near = { fromS: 1000, toS: 1100, speedMinMps: 15, speedMaxMps: 25, weight: 0.5 };
+  const far = { fromS: 2000, toS: 2600, speedMinMps: 10, speedMaxMps: 20, weight: 0.5 };
+  const mixed = sampler({ mode: 'segment', segment: near, mixture: [near, far] }); mixed.seed(3);
+  for (const p of draws(mixed, 200)) assert.equal(p.segmentEndS, p.startS <= near.toS ? near.toS : far.toS);
+  const single = sampler({ mode: 'segment', segment: far }); single.seed(3);
+  for (const p of draws(single, 20)) assert.equal(p.segmentEndS, far.toS);
+  const random = sampler(); random.seed(3);
+  for (const p of draws(random, 20)) assert.equal(p.segmentEndS, undefined);
+});
