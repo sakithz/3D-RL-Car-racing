@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import R from '@dimforge/rapier3d-compat';
 import { TRACK } from '../src/config.js';
 import { addSpa } from '../src/physics/carSurfaces.js';
+import { createWorldOwner } from '../src/physics/worldOwner.js';
 import { loadCollisionScene } from '../tests/helpers/loadCollisionScene.js';
 import { measureRoadScale } from './lib/measureRoadScale.js';
 import { collectTriangles } from '../src/physics/collisionTest/surfaceQuery.js';
@@ -13,7 +14,8 @@ const roads = collectTriangles(scene).filter(t => t.group === 'road')
   .map(({ a, b, c }) => [a, b, c].map(p => p.map(n => n / scale)));
 const measurement = measureRoadScale(roads, { includeRoute: true });
 const route = measurement.route.map(([x,z]) => [x * scale, z * scale]);
-const world = new R.World({ x: 0, y: -9.81, z: 0 });
+const owner = createWorldOwner(R, { x: 0, y: -9.81, z: 0 });
+const { world } = owner;
 const { groundSurfaces } = addSpa(world, scene);
 function height(x, z) {
   const ray = new R.Ray({ x, y: 2000, z }, { x: 0, y: -1, z: 0 });
@@ -62,7 +64,7 @@ if (process.argv.includes('--lamps')) {
   }
   console.log('[\n' + lamps.map(row => '  ' + JSON.stringify(row)).join(',\n') + '\n]');
 }
-world.free();
+owner.dispose();
 const heights = samples.map(p => p.y).filter(Number.isFinite);
 const banks = samples.map(p => p.bankDeg).filter(Number.isFinite);
 const lapM = measurement.lapLengthChord * scale;
