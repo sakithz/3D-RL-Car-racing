@@ -49,7 +49,10 @@ const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
 export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, options = {}) {
   // Run-profile flags (see PROFILES in config.js). The defaults are the human profile.
-  const { training = false, fixedGrip = false, tyreWear = true } = options;
+  const { training = false } = options;
+  // Live run-profile flags: setRunProfile changes these while the car exists (AI drive switches them).
+  let fixedGrip = options.fixedGrip ?? false;
+  let tyreWear = options.tyreWear ?? true;
   const { torqueScale, gripScale } = conditions({ torqueScale: tuning[id].torqueScale, ...options });
   const weather = options.weather ?? conditions(options);
   const spec = dimensions[id];
@@ -235,5 +238,13 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     body.applyImpulse({ x: drag * velocity.x, y: 0, z: drag * velocity.z }, true);
     updateContacts();
   }
-  return { id, tyres, powertrain: gearbox, body, controller, collider, update, updateSteering, reset, surfaces, sampleSurfaces, updateContacts, spec, com, loadedLength, burnoutAngle: (i) => burnoutTyres.angle(i) };
+  return {
+    id, tyres, powertrain: gearbox, body, controller, collider, update, updateSteering, reset, surfaces, sampleSurfaces, updateContacts, spec, com, loadedLength,
+    burnoutAngle: (i) => burnoutTyres.angle(i),
+    /** Grip and wear rules from a run profile. Temperature, wetness and damage still act unless fixedGrip is on. */
+    setRunProfile({ fixedGrip: grip, tyreWear: wear }) {
+      fixedGrip = Boolean(grip);
+      tyreWear = Boolean(wear);
+    },
+  };
 }
