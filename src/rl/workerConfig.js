@@ -22,6 +22,11 @@ export const WORKER_DEFAULTS = Object.freeze({
   timeLimitS: ENV_DEFAULTS.timeLimitS,
   noProgressWindowS: ENV_DEFAULTS.noProgressWindowS,
   noProgressMetres: ENV_DEFAULTS.noProgressMetres,
+  /**
+   * Experiment flag. False is the contract: a no-progress timeout is a truncation and costs nothing extra.
+   * True makes it a failure: the episode is terminated and takes the crash penalty. The reason stays 'no-progress'.
+   */
+  noProgressIsFailure: false,
   /** Overrides of START_SAMPLER_CONFIG. */
   start: Object.freeze({}),
   /** Overrides of REWARD_CONFIG, for experiments. The contract file is not changed. */
@@ -70,6 +75,7 @@ export function parseWorkerConfig(raw = {}) {
   if (!Number.isSafeInteger(config.nEnvs) || config.nEnvs < 1) throw new RangeError(`nEnvs must be a positive integer, got ${config.nEnvs}`);
   if (!BACKENDS.includes(config.backend)) throw new RangeError(`backend must be one of ${BACKENDS.join(', ')}, got ${config.backend}`);
   if (typeof config.autoReset !== 'boolean') throw new TypeError('autoReset must be true or false');
+  if (typeof config.noProgressIsFailure !== 'boolean') throw new TypeError('noProgressIsFailure must be true or false');
   for (const name of ['seed', 'timeLimitS', 'noProgressWindowS', 'noProgressMetres']) {
     if (!Number.isFinite(config[name])) throw new TypeError(`${name} must be a finite number, got ${config[name]}`);
   }
