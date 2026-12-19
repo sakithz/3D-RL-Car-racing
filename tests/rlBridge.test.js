@@ -137,3 +137,13 @@ test('steering right gives the contract signs in every signed observation elemen
   assert.ok(right[OBS.headingErrorSin] < 0, 'heading error is left-positive, so right is negative');
   for (const index of Object.values(OBS)) assert.ok(Math.sign(left[index]) === -Math.sign(right[index]), `element ${index}: ${left[index]} vs ${right[index]}`);
 });
+
+test('the step info reports the forward speed in m/s, which the training logs use for stalls', () => {
+  const start = { startS: 1500, lateralOffset: 0, headingOffset: 0, speed: 20 };
+  const { replies } = runWorker({ nEnvs: 1, autoReset: false, start: { mode: 'fixed' } }, [
+    { type: 'hello' }, { type: 'reset', options: [start] }, { type: 'step', actions: [[0, 0.3]] }, { type: 'close' },
+  ]);
+  const [, reset, step] = replies;
+  assert.ok(Math.abs(reset.info[0].speedMps - 20) < 0.5, `reset speed ${reset.info[0].speedMps}`);
+  assert.ok(Math.abs(step.info[0].speedMps - step.obs[0][0] * 80) < 1e-6, 'the info speed is observation 0 times its 80 m/s scale');
+});
