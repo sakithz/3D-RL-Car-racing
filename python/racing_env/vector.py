@@ -48,7 +48,9 @@ class RacingVecEnv(VecEnv):
         options = [dict(opts) for opts in self._options]
         for worker, worker_seeds, worker_options in zip(self.pool, self._split(seeds), self._split(options)):
             worker.send(type="reset", seeds=worker_seeds, options=worker_options)
-        observations = np.asarray(self._receive()["obs"], np.float32)
+        rows = self._receive()
+        observations = np.asarray(rows["obs"], np.float32)
+        self.reset_infos = rows["info"]  # the first info of each episode, with e.g. its teacherAction
         self._reset_seeds()
         self._reset_options()
         return observations
