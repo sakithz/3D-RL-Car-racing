@@ -1,0 +1,64 @@
+/**
+ * Settings of the bridge worker (src/rl/worker.js). Python passes them as one JSON object in the
+ * first command-line argument. Anything not listed here is rejected, so a misspelt key cannot
+ * silently change an experiment.
+ */
+import { ENV_DEFAULTS } from './defaults.js';
+import { REWARD_CONFIG } from './reward.js';
+import { START_MODES, START_SAMPLER_CONFIG } from './startSampler.js';
+
+/** Worker settings and their defaults. Times are in seconds, distances in metres. */
+export const WORKER_DEFAULTS = Object.freeze({
+  /** Environments inside this worker. */
+  nEnvs: 1,
+  /** 'real' is the Rapier simulation. 'stub' is a toy for transport tests. */
+  backend: 'real',
+  /** Reset a finished environment inside the worker and report its last observation in info.terminalObs. */
+  autoReset: true,
+  /** Environment i uses seed + i for its start draws and sensors, until a reset message gives its own. */
+  seed: 0,
+  car: ENV_DEFAULTS.car,
+  timeLimitS: ENV_DEFAULTS.timeLimitS,
+  noProgressWindowS: ENV_DEFAULTS.noProgressWindowS,
+  noProgressMetres: ENV_DEFAULTS.noProgressMetres,
+  /** Overrides of START_SAMPLER_CONFIG. */
+  start: Object.freeze({}),
+  /** Overrides of REWARD_CONFIG, for experiments. The contract file is not changed. */
+  reward: Object.freeze({}),
+});
+
+const BACKENDS = ['real', 'stub'];
+
+function onlyKnownKeys(name, given, known) {
+  for (const key of Object.keys(given)) {
+    if (!(key in known)) throw new RangeError(`Unknown ${name} setting "${key}"`);
+  }
+}
+
+function plainObject(name, value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new TypeError(`${name} must be an object`);
+  }
+  return value;
+}
+
+/** Validates the raw settings and returns them with the defaults filled in. */
+export function parseWorkerConfig(raw = {}) {
+  const given = plainObject('The worker config', raw);
+  onlyKnownKeys('worker', given, WORKER_DEFAULTS);
+  const config = { ...WORKER_DEFAULTS, ...given };
+  if (!Number.isSafeInteger(config.nEnvs) || config.nEnvs < 1) throw new RangeError(`nEnvs must be a positive integer, got ${config.nEnvs}`);
+  if (!BACKENDS.includes(config.backend)) throw new RangeError(`backend must be one of ${BACKENDS.join(', ')}, got ${config.backend}`);
+  if (typeof config.autoReset !== 'boolean') throw new TypeError('autoReset must be true or false');
+  for (const name of ['seed', 'timeLimitS', 'noProgressWindowS', 'noProgressMetres']) {
+    if (!Number.isFinite(config[name])) throw new TypeError(`${name} must be a finite number, got ${config[name]}`);
+  }
+  onlyKnownKeys('start', plainObject('start', config.start), START_SAMPLER_CONFIG);
+  onlyKnownKeys('reward', plainObject('reward', config.reward), REWARD_CONFIG);
+  if (config.start.mode !== undefined && !START_MODES.includes(config.start.mode)) {
+    throw new RangeError(`start.mode must be one of ${START_MODES.join(', ')}, got ${config.start.mode}`);
+  }
+  config.start = { ...START_SAMPLER_CONFIG, ...config.start, segment: { ...START_SAMPLER_CONFIG.segment, ...config.start.segment } };
+  config.reward = { ...REWARD_CONFIG, ...config.reward };
+  return Object.freeze(config);
+}
