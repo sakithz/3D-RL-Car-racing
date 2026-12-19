@@ -1,17 +1,34 @@
+/**
+ * Bridge worker: runs several training environments and talks to Python in newline-delimited JSON
+ * over stdin and stdout (docs/rl-contract.md, "Bridge protocol"). Diagnostics go to stderr.
+ *
+ *   node src/rl/worker.js '<json settings>'     settings: see src/rl/workerConfig.js
+ *
+ * Observations, rewards, terminated, truncated and info.termination are all computed here, by
+ * createContractEnv. Python only sends actions and reads the results.
+ */
 import { createInterface } from 'node:readline';
 import { readFile } from 'node:fs/promises';
 import { ASSET_PATHS } from '../config.js';
-import { loadCentreline } from '../track/centreline.js';
-import { CONTROL_LIMITS } from './defaults.js';
+import { halfWidthsAt, lapLength } from '../track/centreline.js';
+import { ACTION_HIGH, ACTION_LOW, ACTION_SIZE, createContractEnv } from './contractEnv.js';
+import { OBSERVATION_HIGH, OBSERVATION_LOW, OBSERVATION_SIZE } from './obsBuilder.js';
+import { RESET_DEFAULTS } from './defaults.js';
+import { createStartSampler } from './startSampler.js';
+import { createStubEnv } from './stub.js';
+import { parseWorkerConfig } from './workerConfig.js';
 
+// Anything that prints to stdout by accident would corrupt the protocol, so send it to stderr.
 console.log = console.info = console.debug = console.error;
-const version = 1;
-const fields = ['x', 'z', 'sinYaw', 'cosYaw', 'forward', 'lateral', 'yawRate', 'steeringAngle'];
-const controls = Object.keys(CONTROL_LIMITS);
-const bounds = Object.values(CONTROL_LIMITS);
-const { lapLength } = loadCentreline();
+
+const RESET_KEYS = Object.keys(RESET_DEFAULTS);
 const slots = [];
-let autoReset, ready = false;
+let config;
+let needsReset = true;
+
+function validate(condition, message) {
+  if (!condition) throw new Error(message);
+}
 
 async function loadScene() {
   const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
@@ -19,100 +36,148 @@ async function loadScene() {
   return (await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '')).scene;
 }
 
-function validate(condition, message) {
-  if (!condition) throw new Error(message);
-}
-
 function dispose() {
   for (const { env } of slots.splice(0)) env.dispose();
-  ready = false;
 }
 
-async function init({ count, backend = 'real', config = {}, auto = false }) {
-  validate(!slots.length && Number.isSafeInteger(count) && count > 0, 'Expected initial positive count');
-  validate(['stub', 'real'].includes(backend) && typeof auto === 'boolean', 'Invalid backend or auto');
-  validate(config && typeof config === 'object' && !Array.isArray(config), 'Invalid config');
-  const { createEnv } = backend === 'stub' ? await import('./stub.js') : await import('./env.js');
-  const scene = backend === 'real' ? await loadScene() : undefined;
+async function hello() {
+  if (!slots.length) {
+    const scene = config.backend === 'real' ? await loadScene() : undefined;
+    try {
+      for (let i = 0; i < config.nEnvs; i++) {
+        const settings = {
+          scene,
+          car: config.car,
+          seed: config.seed + i,
+          timeLimitS: config.timeLimitS,
+          noProgressWindowS: config.noProgressWindowS,
+          noProgressMetres: config.noProgressMetres,
+          rewardConfig: config.reward,
+        };
+        const env = config.backend === 'real' ? await createContractEnv(settings) : await createStubEnv(settings);
+        const sampler = createStartSampler({ config: config.start, lapLength, halfWidthsAt });
+        sampler.seed(config.seed + i);
+        slots.push({ env, sampler });
+      }
+    } catch (error) {
+      dispose();
+      throw error;
+    }
+  }
+  return {
+    type: 'ready',
+    nEnvs: config.nEnvs,
+    obsSize: OBSERVATION_SIZE,
+    actionSize: ACTION_SIZE,
+    obsLow: [...OBSERVATION_LOW],
+    obsHigh: [...OBSERVATION_HIGH],
+    actionLow: [...ACTION_LOW],
+    actionHigh: [...ACTION_HIGH],
+    lapLength,
+  };
+}
+
+function perEnv(name, value) {
+  if (value === undefined || value === null) return Array(slots.length).fill(null);
+  validate(Array.isArray(value) && value.length === slots.length, `${name} must have one entry per environment (${slots.length})`);
+  return value;
+}
+
+/** Explicit reset options from Python, or null to draw them from the start sampler. */
+function explicitStart(options) {
+  if (options === null || options === undefined) return null;
+  validate(typeof options === 'object' && !Array.isArray(options), 'A reset option entry must be an object');
+  const keys = Object.keys(options);
+  if (!keys.length) return null;
+  for (const key of keys) validate(RESET_KEYS.includes(key), `Unknown reset option "${key}"`);
+  for (const key of keys) validate(Number.isFinite(options[key]), `Reset option ${key} must be a finite number`);
+  return options;
+}
+
+function reset(msg) {
+  validate(slots.length, 'Send hello before reset');
+  const seeds = perEnv('seeds', msg.seeds);
+  const options = perEnv('options', msg.options);
+  const starts = options.map(explicitStart);
+  for (const seed of seeds) validate(seed === null || Number.isSafeInteger(seed), 'A seed must be an integer or null');
+  const results = slots.map((slot, i) => {
+    const { env, sampler } = slot;
+    slot.finished = false;
+    if (seeds[i] !== null) sampler.seed(seeds[i]);
+    slot.start = starts[i] ?? sampler.next();
+    return env.reset(slot.start, seeds[i] ?? undefined);
+  });
+  needsReset = false;
+  return { type: 'reset', obs: results.map((r) => r.obs), info: results.map((r) => r.info) };
+}
+
+function validAction(action) {
+  return Array.isArray(action) && action.length === ACTION_SIZE &&
+    action.every((value, i) => Number.isFinite(value) && value >= ACTION_LOW[i] && value <= ACTION_HIGH[i]);
+}
+
+function step(msg) {
+  validate(slots.length, 'Send hello before step');
+  validate(!needsReset, 'Send reset before step');
+  validate(Array.isArray(msg.actions) && msg.actions.length === slots.length, `Expected one action per environment (${slots.length})`);
+  validate(msg.actions.every(validAction), `Each action must be ${ACTION_SIZE} finite numbers within the action bounds`);
+  const rows = [];
   try {
-    for (let i = 0; i < count; i++) {
-      const env = await createEnv({ ...config, profile: 'training', progress: 'lap', scene });
-      slots.push({ env });
+    for (const [i, slot] of slots.entries()) {
+      const row = slot.env.step(msg.actions[i]);
+      if (row.terminated || row.truncated) {
+        row.info.start = slot.start;
+        if (config.autoReset) {
+          row.info.terminalObs = row.obs;
+          slot.start = slot.sampler.next();
+          row.obs = slot.env.reset(slot.start).obs;
+        } else {
+          slot.finished = true;
+        }
+      }
+      rows.push(row);
     }
   } catch (error) {
-    dispose();
+    needsReset = true;
     throw error;
   }
-  autoReset = auto;
-  return { version, count, fields, controls, low: bounds.map(b => b[0]), high: bounds.map(b => b[1]), lapLength };
-}
-
-function observe({ position, yaw, localVelocity, yawRate, steeringAngle }) {
-  const obs = [position.x, position.z, Math.sin(yaw), Math.cos(yaw),
-    localVelocity.forward, localVelocity.lateral, yawRate, steeringAngle];
-  validate(obs.every(Number.isFinite), 'Non-finite observation');
-  return obs;
-}
-
-function reset(slot, options) {
-  const state = slot.env.reset(options);
-  slot.progress = state.progressM;
-  return observe(state);
-}
-
-function advance(slot, action) {
-  const state = slot.env.step(Object.fromEntries(controls.map((name, i) => [name, action[i]])));
-  const { progressM, simTime } = state;
-  const reward = progressM - slot.progress;
-  slot.progress = progressM;
-  const lap = progressM >= lapLength && !state.terminated;
-  const terminated = state.terminated || lap;
-  const truncated = state.truncated && !terminated;
-  const info = { progressM, simTime, lap, reason: lap ? 'lap' : state.reason };
-  let obs = observe(state);
-  if (terminated || truncated) {
-    if (autoReset) {
-      info.terminal_observation = obs;
-      obs = reset(slot, {});
-    } else ready = false;
-  }
-  return { obs, reward, terminated, truncated, info };
-}
-
-function validAction(row) {
-  return Array.isArray(row) && row.length === controls.length &&
-    row.every((x, i) => Number.isFinite(x) && x >= bounds[i][0] && x <= bounds[i][1]);
+  needsReset = !config.autoReset && slots.every((slot) => slot.finished);
+  return {
+    type: 'step',
+    obs: rows.map((r) => r.obs),
+    reward: rows.map((r) => r.reward),
+    terminated: rows.map((r) => r.terminated),
+    truncated: rows.map((r) => r.truncated),
+    info: rows.map((r) => r.info),
+  };
 }
 
 async function dispatch(msg) {
-  if (msg.op === 'init') return init(msg);
-  if (msg.op === 'close') return null;
-  validate(slots.length && Array.isArray(msg.rows) && msg.rows.length === slots.length, 'Expected one row per environment');
-  if (msg.op === 'reset') {
-    ready = false;
-    const rows = slots.map((slot, i) => reset(slot, msg.rows[i]));
-    ready = true;
-    return rows;
+  switch (msg.type) {
+    case 'hello': return hello();
+    case 'reset': return reset(msg);
+    case 'step': return step(msg);
+    case 'close': return null;
+    default: throw new Error(`Unknown message type "${msg.type}"`);
   }
-  validate(msg.op === 'step' && ready, 'Expected reset before step or unknown operation');
-  validate(msg.rows.every(validAction), 'Invalid action batch');
-  try {
-    return slots.map((slot, i) => advance(slot, msg.rows[i]));
-  } catch (error) {
-    ready = false;
-    throw error;
-  }
+}
+
+try {
+  config = parseWorkerConfig(JSON.parse(process.argv[2] ?? '{}'));
+} catch (error) {
+  process.stdout.write(JSON.stringify({ type: 'error', message: `Invalid worker config: ${error.message}` }) + '\n');
+  process.exit(1);
 }
 
 const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
 for await (const line of input) {
   try {
     const msg = JSON.parse(line);
-    const data = await dispatch(msg);
-    process.stdout.write(JSON.stringify({ data }) + '\n');
-    if (msg.op === 'close') break;
+    const reply = await dispatch(msg);
+    if (msg.type === 'close') break;
+    process.stdout.write(JSON.stringify(reply) + '\n');
   } catch (error) {
-    process.stdout.write(JSON.stringify({ error: error.message }) + '\n');
+    process.stdout.write(JSON.stringify({ type: 'error', message: error.message }) + '\n');
   }
 }
 dispose();
