@@ -17,11 +17,8 @@ import R from '@dimforge/rapier3d-compat';
 import { PHYSICS, PROFILES } from '../config.js';
 import { addSpa } from '../physics/carSurfaces.js';
 import { createDrivingPhysics } from '../physics/drivingPhysics.js';
-import { longitudinal } from '../physics/telemetry.js';
-import { loadCentreline } from '../track/centreline.js';
-import { createLapProgress } from '../track/lapProgress.js';
 import { CONTROL_LIMITS, ENV_DEFAULTS, RESET_DEFAULTS } from './defaults.js';
-import { createDistanceProgress, fromLapProgress } from './progress.js';
+import { createDistanceProgress, createLapSource, progressSample } from './progress.js';
 import { readState, yawOf } from './state.js';
 import { createStartPlacer } from './startPose.js';
 import { createTruncation } from './truncation.js';
@@ -46,7 +43,7 @@ function checkedControls(controls = {}) {
 }
 
 function progressSource(kind) {
-  if (kind === 'lap') return fromLapProgress(createLapProgress(loadCentreline()));
+  if (kind === 'lap') return createLapSource();
   if (kind === 'distance') return createDistanceProgress();
   throw new RangeError(`Unknown progress source "${kind}"; use "lap" or "distance"`);
 }
@@ -99,18 +96,6 @@ export async function createEnv(config = {}) {
     if (disposed) throw new Error('The environment has been disposed');
   }
 
-  function progressSample() {
-    const body = sim.car.body;
-    const p = body.translation();
-    return {
-      x: p.x,
-      z: p.z,
-      headingRad: yawOf(body.rotation()),
-      speed: longitudinal(body).forward,
-      dt,
-    };
-  }
-
   function reset(options = {}) {
     assertLive();
     const o = { ...RESET_DEFAULTS, ...options };
@@ -123,8 +108,7 @@ export async function createEnv(config = {}) {
     // along the chassis heading as it is after settling, which can differ slightly from the pose's.
     const heading = yawOf(body.rotation());
     body.setLinvel({ x: o.speed * Math.sin(heading), y: 0, z: o.speed * Math.cos(heading) }, true);
-    const at = body.translation();
-    progress.reset(o.startS, { x: at.x, z: at.z });
+    progress.reset(o.startS, progressSample(body, 0));
     limits.reset();
     ticks = 0;
     ended = false;
@@ -137,7 +121,7 @@ export async function createEnv(config = {}) {
     if (ended) throw new Error('The episode has ended. Call reset() before step().');
     sim.step(checkedControls(controls));
     ticks += 1;
-    const progressM = progress.getProgress(progressSample());
+    const progressM = progress.getProgress(progressSample(sim.car.body, dt));
     const terminated = sim.termination !== null;
     const truncationReason = terminated ? null : limits.update({ ticks, progressM });
     const reason = sim.termination ?? truncationReason;
@@ -200,6 +184,7 @@ export async function createEnv(config = {}) {
     step,
     stepMany,
     state: currentState,
+    get progressInfo() { return progress.info; },
     snapshot,
     dispose,
   });
