@@ -17,7 +17,7 @@ import { ENV_DEFAULTS, RESET_DEFAULTS } from './defaults.js';
 import { createEnv } from './env.js';
 import { OBSERVATION_CONFIG, OBSERVATION_SIZE, createObsBuilder } from './obsBuilder.js';
 import { REWARD_CONFIG, createReward } from './reward.js';
-import { TERMINATION_CONFIG, createTermination, isTerminatedReason } from './termination.js';
+import { TERMINATION_CONFIG, TERMINATION_REASON, createTermination, isTerminatedReason } from './termination.js';
 import { SEGMENT_DONE_REASON } from './trainingSegment.js';
 import { curvatureAt, halfWidthsAt, loadCentreline } from '../track/centreline.js';
 import { createLapProgress } from '../track/lapProgress.js';
@@ -58,6 +58,8 @@ function progressSample(state, dt) {
  * @param {number} [settings.noProgressWindowS]
  * @param {number} [settings.noProgressMetres]
  * @param {typeof REWARD_CONFIG} [settings.rewardConfig] the reward weights; the contract's by default
+ * @param {boolean} [settings.noProgressIsFailure] experiment flag, false by default (the contract): when true a
+ *   no-progress timeout is terminated and takes the crash penalty. Its reason name stays 'no-progress'.
  * @param {number | null} [settings.segmentEndS] lap distance at which an episode ends as a success, m; none by default.
  *   A start can carry its own `segmentEndS` (the start sampler does), which then replaces this one for that episode.
  */
@@ -76,7 +78,11 @@ export async function createContractEnv(settings) {
   });
   const lapProgress = createLapProgress(loadCentreline());
   const obsBuilder = createObsBuilder({ curvatureAt, halfWidthsAt }, OBSERVATION_CONFIG);
-  const reward = createReward(options.rewardConfig ?? REWARD_CONFIG);
+  const noProgressIsFailure = options.noProgressIsFailure === true;
+  const rewardConfig = options.rewardConfig ?? REWARD_CONFIG;
+  const reward = createReward(noProgressIsFailure
+    ? { ...rewardConfig, crashReasons: [...rewardConfig.crashReasons, TERMINATION_REASON.noProgress] }
+    : rewardConfig);
   const termination = createTermination({
     track: { halfWidthsAt },
     config: {
@@ -115,7 +121,7 @@ export async function createContractEnv(settings) {
     ended = false;
     return {
       obs: obsBuilder.build(state, projected, initialAction),
-      info: { termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0, surfaces: [...state.surfaces] },
+      info: { termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0, surfaces: [...state.surfaces], speedMps: state.localVelocity.forward },
     };
   }
 
@@ -131,7 +137,8 @@ export async function createContractEnv(settings) {
     const finishedSegment = segmentEndS !== null && startS + sMax >= segmentEndS;
     // A crash or a limit this decision outranks reaching the end of the segment.
     const reason = contractReason ?? (run.terminated || run.truncated ? state.reason : null) ?? (finishedSegment ? SEGMENT_DONE_REASON : null);
-    const terminated = run.terminated || isTerminatedReason(contractReason);
+    const failedByStalling = noProgressIsFailure && reason === TERMINATION_REASON.noProgress;
+    const terminated = run.terminated || isTerminatedReason(contractReason) || failedByStalling;
     const truncated = reason !== null && !terminated;
     ended = reason !== null;
 
@@ -160,6 +167,8 @@ export async function createContractEnv(settings) {
         laps: progressInfo.laps,
         lapTime,
         surfaces: [...state.surfaces],
+        // Forward speed at the end of this decision, m/s; the logs use it to tell a stall from a crash.
+        speedMps: state.localVelocity.forward,
       },
     };
   }
