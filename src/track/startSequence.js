@@ -49,6 +49,11 @@ export function createStartSequence({
       if (dt > 0) elapsed += dt;
       return snapshot();
     },
+    /** Ends the sequence at once: lights off, car released. For a run that does not start on the grid. */
+    finish() {
+      elapsed = Math.max(elapsed, greenEnd);
+      return snapshot();
+    },
     /** Current lights and whether the car is still held. */
     get state() {
       return snapshot();
