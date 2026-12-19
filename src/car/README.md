@@ -48,7 +48,7 @@ const status = sim.step({ steering: 0, throttle: 0.4, brake: 0 });
 // When status === 'terminated', record sim.termination and the final pose before sim.reset().
 ```
 
-Each step advances the world once. Training disables automatic parking, pedal-release braking, speed-based steering limits, joystick shaping and extra angular damping. Steering still takes time to move. Leaving the mapped area, tipping past the recovery threshold or reaching 100% damage ends the episode. The final state stays available until reset. Training resets clear damage and settle the suspension at the starting pose or last recorded checkpoint. The browser retains driving assists and checkpoint recovery.
+Each step advances the world once. With `assists: false` (the training profile and AI drive's default), automatic parking, pedal-release braking, speed-based steering limits, joystick shaping, extra angular damping and rollover checkpoint recovery are disabled. Steering still takes time to move. Leaving the mapped area, tipping past the recovery threshold or reaching 100% damage ends the episode. The final state stays available until reset. Training resets clear damage and settle the suspension at the starting pose or last recorded checkpoint. The browser's human profile retains driving assists and checkpoint recovery; AI drive keeps only the `isLost` off-map respawn, which it counts as a failure.
 
 ### Calibration and limits
 
