@@ -1,0 +1,42 @@
+{
+  "vector": {
+    "workers": 4,
+    "per_worker": 2,
+    "config": {
+      "backend": "real",
+      "seed": 42,
+      "timeLimitS": 200,
+      "start": {
+        "mode": "random",
+        "lineProbability": 0.2,
+        "speedMaxMps": 25
+      },
+      "noProgressIsFailure": true
+    }
+  },
+  "steps": 1000000,
+  "checkpoint_every": 20000,
+  "log_every": 20000,
+  "threads": 1,
+  "ppo": {
+    "seed": 42,
+    "n_steps": 500,
+    "batch_size": 250,
+    "n_epochs": 4,
+    "learning_rate": 0.0001,
+    "learning_rate_end": 0.00001,
+    "ent_coef": 0.001
+  },
+  "policy": {
+    "log_std_init": -1.5
+  },
+  "heldout": {
+    "workers": 4,
+    "per_worker": 2,
+    "every_steps": 100000,
+    "laps": {
+      "standing": 8,
+      "random": 8
+    }
+  }
+}
