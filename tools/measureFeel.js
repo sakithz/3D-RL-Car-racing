@@ -18,6 +18,7 @@ import dimensions from '../assets/processed/car-measurements.json' with { type: 
 import { ASSET_PATHS, PHYSICS, PROFILES } from '../src/config.js';
 import { addPlane } from '../src/physics/carSurfaces.js';
 import { createDrivingPhysics } from '../src/physics/drivingPhysics.js';
+import { createWorldOwner } from '../src/physics/worldOwner.js';
 import { longitudinal } from '../src/physics/telemetry.js';
 import { createEnv } from '../src/rl/env.js';
 import { ACTION_MAPPER_CONFIG, createActionMapper } from '../src/rl/actionMapper.js';
@@ -204,8 +205,8 @@ function driveBotInEnv(env, lapProgress, termination, targetSpeed) {
 /** Top speed reached under the action layer's training speed cap on the flat plane. */
 async function topSpeedUnderCap() {
   await R.init();
-  const world = new R.World({ x: 0, y: -PHYSICS.gravity, z: 0 });
-  world.timestep = PHYSICS.timeStepSeconds;
+  const owner = createWorldOwner(R, { x: 0, y: -PHYSICS.gravity, z: 0 }, { timeStepSeconds: PHYSICS.timeStepSeconds });
+  const { world } = owner;
   try {
     const spawn = addPlane(world);
     const sim = createDrivingPhysics(world, FEEL_CONFIG.car, spawn, { ...PROFILES.training });
@@ -244,7 +245,7 @@ async function topSpeedUnderCap() {
       decisions: throttleCutDecisions,
     };
   } finally {
-    world.free();
+    owner.dispose();
   }
 }
 

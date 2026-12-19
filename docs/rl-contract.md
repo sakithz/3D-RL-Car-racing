@@ -171,6 +171,13 @@ worker.
     env that did not finish, `info.terminalObs` is omitted.
 - Close: `{"type":"close"}` disposes all envs and exits the worker with code 0
   (no response is required).
+- If an environment throws during reset or step, the worker disposes that
+  environment, creates a fresh one in its slot, and replies
+  `{"type":"error","message":"Environment i failed and was restarted: ..."}`. The
+  worker keeps serving; reset is required before the next step.
+- Python reports a crashed worker as a `RuntimeError` with its pid, exit code and
+  stderr tail. A worker that stops answering is killed and reported after the
+  read timeout instead of hanging.
 
 ## Ownership and track API
 

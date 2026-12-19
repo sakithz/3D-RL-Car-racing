@@ -16,6 +16,7 @@ import { OBSERVATION_HIGH, OBSERVATION_LOW, OBSERVATION_SIZE } from './obsBuilde
 import { RESET_DEFAULTS } from './defaults.js';
 import { createStartSampler } from './startSampler.js';
 import { createStubEnv } from './stub.js';
+import { createWorkerEnvs } from './workerEnvs.js';
 import { parseWorkerConfig } from './workerConfig.js';
 
 // Anything that prints to stdout by accident would corrupt the protocol, so send it to stderr.
@@ -25,6 +26,7 @@ const RESET_KEYS = Object.keys(RESET_DEFAULTS);
 /** The info of a fresh episode, as the contract's reset reply has it. */
 const FRESH_INFO = Object.freeze({ termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0 });
 const slots = [];
+let envs = null;
 let config;
 let needsReset = true;
 
@@ -54,29 +56,48 @@ async function createPolicyBackend(settings) {
 }
 
 function dispose() {
-  for (const { env } of slots.splice(0)) env.dispose();
+  const pool = envs;
+  envs = null;
+  slots.splice(0);
+  pool?.dispose();
+}
+
+/** Restarts a failed slot, then throws an error naming the slot and the original failure. */
+async function failSlot(index, error) {
+  needsReset = true;
+  try {
+    await envs.restart(index);
+  } catch (restartError) {
+    throw new Error(`Environment ${index} failed: ${error.message} (restart failed: ${restartError.message})`, { cause: error });
+  }
+  throw new Error(`Environment ${index} failed and was restarted: ${error.message}`, { cause: error });
 }
 
 async function hello() {
   if (!slots.length) {
     const scene = config.backend === 'stub' ? undefined : await loadScene();
+    const makers = { real: createContractEnv, policy: createPolicyBackend, stub: createStubEnv };
     try {
-      for (let i = 0; i < config.nEnvs; i++) {
-        const settings = {
+      envs = createWorkerEnvs({
+        count: config.nEnvs,
+        settingsFor: (index) => ({
           scene,
           car: config.car,
-          seed: config.seed + i,
+          seed: config.seed + index,
           timeLimitS: config.timeLimitS,
           noProgressWindowS: config.noProgressWindowS,
           noProgressMetres: config.noProgressMetres,
           rewardConfig: config.reward,
           segmentEndS: config.start.mode === 'segment' ? config.start.segment.toS : null,
-        };
-        const makers = { real: createContractEnv, policy: createPolicyBackend, stub: createStubEnv };
-        const env = await makers[config.backend](settings);
+        }),
+        create: (settings) => makers[config.backend](settings),
+        onDisposeError: (error) => console.error(`Disposing a worker environment failed: ${error.message}`),
+      });
+      await envs.createAll();
+      for (let i = 0; i < config.nEnvs; i++) {
         const sampler = createStartSampler({ config: config.start, lapLength, halfWidthsAt });
         sampler.seed(config.seed + i);
-        slots.push({ env, sampler });
+        slots.push({ sampler, start: null, finished: false });
       }
     } catch (error) {
       dispose();
@@ -113,19 +134,24 @@ function explicitStart(options) {
   return options;
 }
 
-function reset(msg) {
-  validate(slots.length, 'Send hello before reset');
+async function reset(msg) {
+  validate(slots.length && envs, 'Send hello before reset');
   const seeds = perEnv('seeds', msg.seeds);
   const options = perEnv('options', msg.options);
   const starts = options.map(explicitStart);
   for (const seed of seeds) validate(seed === null || Number.isSafeInteger(seed), 'A seed must be an integer or null');
-  const results = slots.map((slot, i) => {
-    const { env, sampler } = slot;
-    slot.finished = false;
-    if (seeds[i] !== null) sampler.seed(seeds[i]);
-    slot.start = starts[i] ?? sampler.next();
-    return env.reset(slot.start, seeds[i] ?? undefined);
-  });
+  const results = [];
+  for (const [i, slot] of slots.entries()) {
+    try {
+      const env = await envs.ensure(i);
+      slot.finished = false;
+      if (seeds[i] !== null) slot.sampler.seed(seeds[i]);
+      slot.start = starts[i] ?? slot.sampler.next();
+      results.push(env.reset(slot.start, seeds[i] ?? undefined));
+    } catch (error) {
+      await failSlot(i, error);
+    }
+  }
   needsReset = false;
   return { type: 'reset', obs: results.map((r) => r.obs), info: results.map((r) => r.info) };
 }
@@ -135,30 +161,30 @@ function validAction(action) {
     action.every((value, i) => Number.isFinite(value) && value >= ACTION_LOW[i] && value <= ACTION_HIGH[i]);
 }
 
-function step(msg) {
-  validate(slots.length, 'Send hello before step');
+async function step(msg) {
+  validate(slots.length && envs, 'Send hello before step');
   validate(!needsReset, 'Send reset before step');
   validate(Array.isArray(msg.actions) && msg.actions.length === slots.length, `Expected one action per environment (${slots.length})`);
   validate(msg.actions.every(validAction), `Each action must be ${ACTION_SIZE} finite numbers within the action bounds`);
   const rows = [];
-  try {
-    for (const [i, slot] of slots.entries()) {
-      const row = slot.env.step(msg.actions[i]);
+  for (const [i, slot] of slots.entries()) {
+    try {
+      const env = await envs.ensure(i);
+      const row = env.step(msg.actions[i]);
       if (row.terminated || row.truncated) {
         row.info.start = slot.start;
         if (config.autoReset) {
           row.info.terminalObs = row.obs;
           slot.start = slot.sampler.next();
-          row.obs = slot.env.reset(slot.start).obs;
+          row.obs = env.reset(slot.start).obs;
         } else {
           slot.finished = true;
         }
       }
       rows.push(row);
+    } catch (error) {
+      await failSlot(i, error);
     }
-  } catch (error) {
-    needsReset = true;
-    throw error;
   }
   needsReset = !config.autoReset && slots.every((slot) => slot.finished);
   return {
