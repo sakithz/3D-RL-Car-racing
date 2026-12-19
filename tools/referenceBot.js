@@ -5,6 +5,7 @@
  *   node tools/referenceBot.js evaluate [--count 10] [--seed 20261219]
  *   node tools/referenceBot.js record [--laps 20] [--output runs/reference-driver-imitation.jsonl]
  *   node tools/referenceBot.js plot [--output docs/reference-speed-profile.svg]
+ *   node tools/referenceBot.js references [--output src/ui/lapReferences.json]
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -13,6 +14,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ASSET_PATHS } from '../src/config.js';
 import { resolveProjectPath } from './lib/projectPaths.js';
+import { runLap } from './lib/lapRun.js';
 import {
   REFERENCE_EVALUATION_CONFIG,
   createReferenceLapRunner,
@@ -23,6 +25,8 @@ import { SPEED_PROFILE_CONFIG } from './lib/speedProfile.js';
 import { SPEED_PROFILE_PLOT_CONFIG, renderSpeedProfileSvg } from './lib/speedProfilePlot.js';
 
 const DEFAULT_PLOT_PATH = 'docs/reference-speed-profile.svg';
+const DEFAULT_LAP_REFERENCES_PATH = 'src/ui/lapReferences.json';
+const PURE_PURSUIT_REFERENCE_SPEED_MS = 16;
 
 function usage() {
   return `Usage: node tools/referenceBot.js <command> [options]
@@ -32,6 +36,7 @@ Commands:
   evaluate   Run seeded random-start laps and print clean rate / times.
   record     Record clean random-start laps (clean and noisy actions) as JSONL.
   plot       Run a standing lap and write the speed-profile SVG.
+  references Run the chart reference laps and write their times as JSON.
 
 Options:
   --aLatMax <m/s^2>              Override SPEED_PROFILE_CONFIG.aLatMaxMps2 (default ${SPEED_PROFILE_CONFIG.aLatMaxMps2})
@@ -41,7 +46,7 @@ Options:
   --laps <n>                     record laps per condition (default ${REFERENCE_RECORDING_CONFIG.lapCount})
   --steerNoise <std>             record noisy steer std (default ${REFERENCE_RECORDING_CONFIG.steerNoiseStd})
   --throttleBrakeNoise <std>     record noisy throttleBrake std (default ${REFERENCE_RECORDING_CONFIG.throttleBrakeNoiseStd})
-  --output <path>                record/plot output path
+  --output <path>                record/plot/references output path
 `;
 }
 
@@ -156,6 +161,44 @@ try {
     await mkdir(dirname(outputPath), { recursive: true });
     await writeFile(outputPath, svg, 'utf8');
     console.log(JSON.stringify({ outputPath, ...summarizeLap(result) }, null, 2));
+  } else if (command === 'references') {
+    const outputPath = resolve(process.cwd(), flags.output ?? DEFAULT_LAP_REFERENCES_PATH);
+    const speedProfileLap = runner.runLap();
+    if (!speedProfileLap.clean) {
+      throw new Error(`Speed-profile reference lap was not clean: ${speedProfileLap.cause}`);
+    }
+    const purePursuitLap = await runLap({
+      scene,
+      targetSpeed: PURE_PURSUIT_REFERENCE_SPEED_MS,
+      lamps: true,
+    });
+    if (!purePursuitLap.finished || purePursuitLap.failures.length) {
+      throw new Error('The pure-pursuit reference lap was not clean');
+    }
+    const references = [
+      {
+        id: 'speed-profile',
+        label: 'Speed-profile bot',
+        kind: 'speed-profile',
+        lamps: false,
+        seconds: speedProfileLap.timeS,
+      },
+      {
+        id: 'pure-pursuit-16',
+        label: `Bot ${PURE_PURSUIT_REFERENCE_SPEED_MS} m/s`,
+        kind: 'pure-pursuit',
+        speedMs: PURE_PURSUIT_REFERENCE_SPEED_MS,
+        lamps: true,
+        seconds: purePursuitLap.timeS,
+      },
+    ];
+    const document = {
+      generatedBy: 'node tools/referenceBot.js references',
+      references,
+    };
+    await mkdir(dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, `${JSON.stringify(document, null, 2)}\n`, 'utf8');
+    console.log(JSON.stringify({ outputPath, references }, null, 2));
   } else {
     throw new Error(`Unknown command "${command}"\n\n${usage()}`);
   }
