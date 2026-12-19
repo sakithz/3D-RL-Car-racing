@@ -11,14 +11,15 @@ import torch
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import VecNormalize
 
+from racing_env.evaluation_config import EVALUATION
 from racing_env.metrics import Episodes, REPLAY_VERSION
 from racing_env.vector import RacingVecEnv
 
 
 FIXED_EPISODES = 20
 FIXED_SPEED_MPS = 20
-PERTURBED_EPISODES = 50
-PERTURBED_SEED = 20261219  # the fixed seed of the perturbed starts; the same 50 starts for every checkpoint
+PERTURBED_EPISODES = EVALUATION.final_test_episodes
+PERTURBED_SEED = EVALUATION.final_test_seeds[0]  # the final-test starts: the same for every checkpoint
 ROOT = Path(__file__).resolve().parents[1]
 
 
