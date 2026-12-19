@@ -1,0 +1,48 @@
+{
+  "vector": {
+    "workers": 4,
+    "per_worker": 2,
+    "config": {
+      "backend": "real",
+      "seed": 42,
+      "timeLimitS": 120,
+      "start": {
+        "mode": "segment",
+        "segmentName": "combes",
+        "mixture": [
+          {
+            "segmentName": "kemmel",
+            "weight": 0.3
+          },
+          {
+            "segmentName": "combes",
+            "weight": 0.7
+          }
+        ]
+      },
+      "noProgressIsFailure": true
+    }
+  },
+  "steps": 800000,
+  "checkpoint_every": 20000,
+  "log_every": 20000,
+  "threads": 1,
+  "ppo": {
+    "seed": 42,
+    "n_steps": 500,
+    "batch_size": 250,
+    "n_epochs": 4,
+    "learning_rate": 0.0003,
+    "ent_coef": 0.003,
+    "learning_rate_end": 3e-05,
+    "target_kl": 0.02
+  },
+  "policy": {
+    "log_std_init": -1.0,
+    "initial_mean_throttle_brake": 0.5
+  },
+  "heldout": {
+    "workers": 4,
+    "per_worker": 2
+  }
+}
