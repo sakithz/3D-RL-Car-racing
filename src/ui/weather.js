@@ -152,12 +152,15 @@ export function createWeather(viewer, physics, track) {
   weather.value = Object.hasOwn(climates, url.searchParams.get('weather')) ? url.searchParams.get('weather') : 'clear';
   time.value = ['dusk', 'night'].includes(url.searchParams.get('time')) ? url.searchParams.get('time') : 'day';
   let climate, lit, precompiled = false;
-  function apply() {
-    climate = climates[weather.value];
+  // AI drive runs in clear weather unless Realistic mode is on. The player's choice is kept, not changed.
+  let forcedClear = false;
+  function apply({ updatePhysics = true } = {}) {
+    climate = forcedClear ? climates.clear : climates[weather.value];
     const night = time.value === 'night';
     const dusk = time.value === 'dusk';
-    lit = night || dusk || climate.rain > 0 || weather.value === 'fog';
-    physics.setWeather(initialConditions(new URLSearchParams(location.search)));
+    lit = night || dusk || climate.rain > 0 || climate === climates.fog;
+    // The run profile owns the physics conditions while clear weather is forced.
+    if (updatePhysics && !forcedClear) physics.setWeather(initialConditions(new URLSearchParams(location.search)));
     scene.background.setHex(night ? 0x101d35 : dusk ? 0xd79278 : climate.sky);
     scene.fog = new FogExp2(scene.background, Math.max(climate.fog, night ? 0.003 : 0));
     sky.color.setHex(night ? 0x99bbff : dusk ? 0xffe1d3 : 0xffffff);
@@ -176,6 +179,12 @@ export function createWeather(viewer, physics, track) {
   });
   apply();
   return {
+    /** Clear weather for AI drive. The physics conditions are set by the run profile, not here. */
+    setForcedClear(on) {
+      forcedClear = Boolean(on);
+      weather.disabled = forcedClear;
+      apply({ updatePhysics: false });
+    },
     sampleWater() {
       if (climate.rain) tracks.sample(physics.car);
     },
