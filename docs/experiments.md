@@ -150,3 +150,139 @@ contract's 25. Result: **learns the segment within 60,000 steps**. 3,219 of 3,72
 
 Gate A passed, so the next step is widening the segment in two steps (E4 and E5, 1M steps each, resuming from the previous
 checkpoint), starting from E2's settings. The first step would add Les Combes and the next section, the braking zone this segment stops short of.
+---
+
+## Robustness, seed check and the widening attempt (Stage 1)
+
+**Code:** every run in this section used commit `0786fd2` (pushed to `origin/main`), checked out in a worktree.
+Runs were started with `python/train.py` and evaluated with `python/evaluate.py --perturbed`. Environment:
+PyTorch 2.7.1, Stable-Baselines3 2.7.0, Node 26.1.0. The E2 training settings are unchanged
+(`python/experiments/e2.json`).
+
+**Checkpoint availability:** no `runs/` directory or `policy.zip` existed on this machine, so the E2 checkpoints
+used below are new. `e2-s42` is the E2 configuration with seed 42 retrained for 1,000,000 steps on `0786fd2`. It is
+not bit-identical to the E2 run in `docs/post-e2-report.md` (Section 2), which was produced before the merge and whose checkpoints are not present.
+
+### What changed in the code
+
+- **Perturbed evaluation** (`python/evaluate.py --perturbed`): 50 deterministic-policy episodes per checkpoint, from
+  the same seeded list (`seed 20261219`). Each start is at the segment entrance with lateral offset within ±30% of
+  the half-width on the drawn side, heading offset within ±3°, and speed 10 to 25 m/s. The draws come from
+  `tools/lib/perturbedStarts.js`, which reuses the training sampler's generator. `--segment NAME` evaluates a
+  checkpoint on another named segment.
+- **Off-asphalt fraction**: the environment's info now includes the four wheel surfaces. A decision counts as off
+  asphalt when any wheel reports a surface other than `asphalt`. Kerbs are counted. The fraction is taken over the
+  decisions of completed episodes only.
+- **Start mixture** (`start.mixture`): weighted segments for the start draw. Training uses 0.7 Combes and 0.3 Kemmel.
+- **Warm start** (`train.py --warm-start`): loads the policy and VecNormalize statistics from a checkpoint, with the
+  step count reset to zero.
+- **Reference-time tool** (`tools/segmentBotTimes.js`): runs the speed-profile bot from the same 50 perturbed starts.
+
+### 1. Robust evaluation of E2 (Kemmel, 50 perturbed starts)
+
+| Checkpoint | Completion | Mean time (s) | Terminations | Off-asphalt decisions (completed episodes) |
+|---|---:|---:|---|---:|
+| `e2-s42` 700k | 50/50 | 21.264 | `segmentDone` 50 | 0 of 15,948 (0.00%) |
+| `e2-s42` final (1M) | 50/50 | 21.005 | `segmentDone` 50 | 125 of 15,754 (0.79%) |
+
+Raw files: `docs/experiments/robustness/e2-s42-700k-kemmel.json`, `e2-s42-final-kemmel.json`, and the per-episode
+rows in the matching `-episodes.json` files.
+
+### 2. Seed check (E2 configuration, perturbed starts)
+
+| Run | Steps | Completion | Mean time (s) | Terminations | Off-asphalt decisions |
+|---|---:|---:|---:|---|---:|
+| `e2-s42` | 500k | 50/50 | 22.016 | `segmentDone` 50 | 197 of 16,512 (1.19%) |
+| `e2-s7` | 500k | 50/50 | 22.095 | `segmentDone` 50 | 0 of 16,571 (0.00%) |
+| `e2-s123` | 500k | 50/50 | 20.992 | `segmentDone` 50 | 0 of 15,744 (0.00%) |
+
+**Reproduction:** completion reproduces across all three seeds (50/50 each). Mean time agrees to about 1.1 s
+(20.99 to 22.10 s). Off-asphalt use varies: 0% for seeds 7 and 123 and 1.2% for seed 42 at 500k.
+The seed-42 number at 1M (0.79%) is listed in Section 1.
+
+Seeds 7 and 123 ran 500k steps, as specified.
+
+### 3. Widening: Stage 1 (Les Combes)
+
+**Segment choice.** The new segment is `combes`: **s 2,000 to 2,600 m** (600 m). The reasons come from the bot's
+speed profile (`tools/lib/speedProfile.js`, the lap bot's time is 169.867 s):
+
+- It starts at 2,000 m, inside the Kemmel range and before its end at 2,121 m. The bot's target speed starts
+  falling at about 2,000 m.
+- The Les Combes braking zone runs from about 2,120 to 2,180 m. The first corner, radius 18 m, is at 2,180 m.
+- The following corner section (a chicane, then a right-hand sequence with radii of 50 to 150 m) runs to about
+  2,435 m, the last corner.
+- It ends at 2,600 m, 165 m past that corner, on the next straight.
+
+**Start mixture.** 70% of starts are drawn from `combes` and 30% from `kemmel`. Training uses the same E2 settings
+otherwise, with 1,000,000 steps, seed 42, and a warm start from `e2-s42/final`.
+
+**Caveat (not changed):** the segment end is per worker, not per start. Kemmel starts in the mixture therefore also
+end at 2,600 m, not at 2,121 m. Training completions therefore count Kemmel starts that drive through Les Combes.
+The Kemmel evaluation below uses 2,121 m.
+
+**Reference time (bot, same 50 perturbed starts, from `docs/experiments/robustness/bot-segment-times.json`):**
+
+| Segment | Length | Bot mean (s) | Bot range (s) | Bot completion |
+|---|---:|---:|---|---:|
+| Kemmel (1,108 to 2,121 m) | 1,013 m | 21.783 | 21.067 to 22.533 | 50/50 |
+| Combes (2,000 to 2,600 m) | 600 m | 20.396 | 19.867 to 21.000 | 50/50 |
+
+**Perturbed evaluation of `stage1-combes/final`:**
+
+| Segment | Completion | Mean time (s) | Mean progress (m) | Terminations | Off-asphalt |
+|---|---:|---:|---:|---|---:|
+| Combes (new, 2,000 to 2,600 m) | **0/50** | 12.07 (stall) | 156.9 (range 129 to 164) | `no-progress` 50 | n/a (no completions) |
+| Kemmel (old, 1,108 to 2,121 m) | 50/50 | 23.215 | 1,013.7 | `segmentDone` 50 | 0 of 17,411 (0.00%) |
+
+For comparison, E2 (Kemmel) gave 21.0 s and the bot 21.8 s on the same Kemmel starts.
+
+**Curves** (`docs/experiments/robustness/curves.csv` has all 20k-step rows; `curves.svg` plots them). Completion
+share is the share of training episodes ending `segmentDone`:
+
+| Step | Stage 1 completion | Stage 1 mean progress (m) | Stage 1 `left-road` | Stage 1 `no-progress` |
+|---:|---:|---:|---:|---:|
+| 100k | 50.8% | 258.5 | 90 | 0 |
+| 200k | 43.0% | 320.7 | 86 | 0 |
+| 300k | 49.1% | 247.7 | 85 | 0 |
+| 400k | 29.9% | 251.4 | 69 | 32 |
+| 500k | 22.3% | 235.4 | 76 | 38 |
+| 600k | 31.4% | 198.2 | 25 | 69 |
+| 700k | 27.5% | 183.8 | 6 | 89 |
+| 800k | 22.4% | 252.1 | 7 | 76 |
+| 900k | 29.5% | 228.4 | 6 | 73 |
+| 1,000k | 50.9% | 254.4 | 2 | 50 |
+
+E2 (seed 42) for comparison: completion 98 to 100% at every 100k from 100k onward, except 94.5% at 200k, with no `no-progress` terminations.
+
+**Decision: Stage 1 failed** (0/50 perturbed completion on the new segment, and a clear collapse). Per the
+rule, the widening stops here:
+
+- Stage 3 and Stage 4 were **not** run.
+- The imitation warm start was **not** started.
+
+### What the failure looks like
+
+- **Where:** all 50 perturbed episodes stopped between 2,129 and 2,164 m. That is 16 to 51 m before the 2,180 m
+  corner, inside the Les Combes braking zone. None passed 2,164 m, and the start speed (10 to 25 m/s) and the
+  offsets did not change where they stopped.
+- **Termination:** `no-progress` in all 50 (no progress of 1 m in 5 s). No walls, `left-road` or `wrong-way`.
+- **What the car does** (`docs/experiments/robustness/stage1-combes-stall-replay.json`, replayed with
+  `tools/checkShortcuts.js replay`): the car approaches at up to 34.4 m/s and brakes in the zone. It comes
+  to rest at 2,158.7 m. The policy then outputs throttleBrake −1.0 with steer about 0.02 for the remaining
+  decisions. The episode ends at decision 180 (12 s) by `no-progress`. The replay checker reports 0 off-road
+  decisions and 7 decisions with a non-asphalt wheel. I did not analyse those 7 further.
+- **Onset:** a few `no-progress` episodes appear in the first 20k steps (8, then none until 320k). The stalls rise from
+  320k (2 in that window, 8 at 340k, 20 at 360k, 37 at 380k, 32 at 400k). Between 100k and 300k, the completion share
+  was 41 to 53% in every 20k window.
+
+**Not determined:** why the policy stops. I did not separate a learned braking trap from a reward or termination
+interaction. The reward and termination settings were not changed.
+
+### Files
+
+- `docs/experiments/robustness/`: perturbed summaries (`*.json`), per-episode rows (`*-episodes.json`), bot times
+  (`bot-segment-times.json`), curves (`curves.csv`, `curves.svg`), and the stall replay
+  (`stage1-combes-stall-replay.json`).
+- Runs and checkpoints (`runs/e2-s42`, `runs/e2-s7`, `runs/e2-s123`, `runs/stage1-combes`) stay on this machine
+  and are not committed. Each checkpoint includes `best-episode.json`, saved at every 100k steps.
