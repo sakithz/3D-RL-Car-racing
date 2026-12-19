@@ -1,7 +1,7 @@
 /**
- * The noProgressIsFailure experiment flag (worker setting): when true a no-progress timeout ends the episode
- * as a failure, terminated and with the crash penalty, and its reason name stays "no-progress".
- * The contract default is false. A crashPenalty override in `reward` moves that penalty.
+ * The noProgressIsFailure setting (worker setting): when true, the contract default, a no-progress timeout ends the
+ * episode as a failure, terminated and with the crash penalty, and its reason name stays "no-progress".
+ * False restores the old free truncation. A crashPenalty override in `reward` moves that penalty.
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -28,27 +28,27 @@ function idleRun(extra) {
   return { last, total, decisions: lastIndex + 1 };
 }
 
-test('the contract default: an idle episode ends by a no-progress truncation with no crash penalty', () => {
-  assert.equal(WORKER_DEFAULTS.noProgressIsFailure, false);
+test('the contract default: an idle episode is terminated, takes the crash penalty and keeps its reason name', () => {
+  assert.equal(WORKER_DEFAULTS.noProgressIsFailure, true);
   const { last, total } = idleRun({});
-  assert.equal(last.info[0].termination, REASON);
-  assert.deepEqual([last.terminated[0], last.truncated[0]], [false, true]);
-  assert.ok(Math.abs(total) < IDLE_RETURN_TOLERANCE, `return ${total}`);
-});
-
-test('with noProgressIsFailure the same idle episode is terminated, takes the crash penalty and keeps its reason name', () => {
-  const { last, total } = idleRun({ noProgressIsFailure: true });
   assert.equal(last.info[0].termination, REASON);
   assert.deepEqual([last.terminated[0], last.truncated[0]], [true, false]);
   assert.ok(Math.abs(total + REWARD_CONFIG.crashPenalty) < IDLE_RETURN_TOLERANCE, `return ${total}`);
 });
 
+test('with noProgressIsFailure false an idle episode ends by a no-progress truncation with no crash penalty', () => {
+  const { last, total } = idleRun({ noProgressIsFailure: false });
+  assert.equal(last.info[0].termination, REASON);
+  assert.deepEqual([last.terminated[0], last.truncated[0]], [false, true]);
+  assert.ok(Math.abs(total) < IDLE_RETURN_TOLERANCE, `return ${total}`);
+});
+
 test('the crash penalty can be overridden, and it applies to the no-progress failure too', () => {
   const penalty = 5;
-  const crash = idleRun({ noProgressIsFailure: true, reward: { crashPenalty: penalty } });
+  const crash = idleRun({ reward: { crashPenalty: penalty } });
   assert.ok(Math.abs(crash.total + penalty) < IDLE_RETURN_TOLERANCE, `return ${crash.total}`);
-  const plain = idleRun({ reward: { crashPenalty: penalty } });
-  assert.ok(Math.abs(plain.total) < IDLE_RETURN_TOLERANCE, `the override alone leaves a timeout free, return ${plain.total}`);
+  const plain = idleRun({ noProgressIsFailure: false, reward: { crashPenalty: penalty } });
+  assert.ok(Math.abs(plain.total) < IDLE_RETURN_TOLERANCE, `the override alone leaves a timeout free when the flag is off, return ${plain.total}`);
 });
 
 test('a real crash is still a crash with the flag on, and a limit other than no-progress stays a truncation', () => {
