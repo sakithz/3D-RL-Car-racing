@@ -1,11 +1,17 @@
+import { createDriveClock } from '../ai/driveClock.js';
+import { createLapSource, progressSample } from '../rl/progress.js';
+import { readState } from '../rl/state.js';
+import { lapLength, loadCentreline, pointAt } from '../track/centreline.js';
+import { bindAiDrive } from '../ui/aiDrive.js';
+import { createLapChart } from '../ui/lapChart.js';
 import { createWeather, initialConditions } from '../ui/weather.js';
 import R from '@dimforge/rapier3d-compat';
 import { GridHelper, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
-import { PHYSICS, TRACK } from '../config.js';
+import { PHYSICS } from '../config.js';
 import { createDrivingInput } from '../input/drivingInput.js';
 import { addPlane, addSpa } from '../physics/carSurfaces.js';
 import { createDrivingPhysics } from '../physics/drivingPhysics.js';
-import { createCentreline, createCheckpoints, createLapTracker } from '../track/checkpoints.js';
+import { createCheckpoints, createLapTracker } from '../track/checkpoints.js';
 import { createStartLightGantry } from '../track/startLights.js';
 import { createStartSequence } from '../track/startSequence.js';
 import { createDrivingCamera } from '../ui/drivingCamera.js';
@@ -17,10 +23,8 @@ import { burnoutLevel } from './burnout.js';
 import { tyreSmokeProfileFor } from './tyreSmokeProfile.js';
 import { createExhaustFlames } from './exhaustFlames.js';
 import { loadCarScene, bindCarModel, disposeCarScene } from './model.js';
-import { LAP_WAYPOINTS } from '../../tools/lib/lapWaypoints.js';
 
 const CHECKPOINT_COUNT = 16;
-const MAX_STEPS_PER_FRAME = 5;
 
 function forwardOf(car) {
   const q = car.body.rotation();
@@ -30,15 +34,13 @@ function forwardOf(car) {
   };
 }
 
-function carPose(car) {
-  const translation = car.body.translation();
-  const forward = forwardOf(car);
-  return {
-    x: translation.x,
-    y: translation.y,
-    z: translation.z,
-    yaw: Math.atan2(forward.x, forward.z),
-  };
+function createRaceTracker() {
+  const track = { length: lapLength };
+  const checkpoints = createCheckpoints(track, CHECKPOINT_COUNT, (_, distance) => {
+    const { x, z, headingRad } = pointAt(distance);
+    return { position: [x, z], tangent: [Math.sin(headingRad), Math.cos(headingRad)] };
+  });
+  return createLapTracker(track, checkpoints);
 }
 
 function forwardSpeed(car) {
@@ -136,6 +138,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
       try {
         if (!models.has(id)) models.set(id, await loadCarScene(id));
         car = physics.changeCar(id);
+        clock.clearDecision();
         viewer.scene.remove(carView.root);
         carView = bindView(car);
         carView.sync();
@@ -165,11 +168,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
     });
   }
 
-  const centreline = createCentreline(
-    LAP_WAYPOINTS.map(([x, z]) => [x * TRACK.metresPerSourceUnit, z * TRACK.metresPerSourceUnit]),
-  );
-  const checkpoints = createCheckpoints(centreline, CHECKPOINT_COUNT);
-  const tracker = collision ? createLapTracker(centreline, checkpoints) : null;
+  const tracker = collision ? createRaceTracker() : null;
   const updateSun = viewer.enableDrivingShadows();
   const updateCamera = createDrivingCamera(viewer.camera, viewer.renderer.domElement, () => carView);
   const input = createDrivingInput();
@@ -182,7 +181,21 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
 
   const stepSeconds = PHYSICS.timeStepSeconds;
   let simTime = 0;
-  let accumulator = 0;
+  const progress = collision ? createLapSource() : null;
+  const chart = collision ? createLapChart() : null;
+  const progressRow = document.getElementById('hud-progress');
+  progressRow.hidden = !collision;
+  const progressText = progressRow.querySelector('dd');
+  const percentage = new Intl.NumberFormat('en', { style: 'percent', minimumFractionDigits: 1 });
+  let human;
+  let controls;
+  const clock = createDriveClock({
+    sample: () => ({ state: readState(physics, { simTime, progressM: progress.info.sMax }), progress: progress.info }),
+    tick,
+    onError: (error) => aiFailed(error),
+  });
+  const aiFailed = collision ? bindAiDrive(clock, notify) : null;
+  progress?.reset(0, progressSample(car.body, 0));
   let lapStartTime = 0;
   let lastLapTime = null;
   let bestLapTime = null;
@@ -209,13 +222,59 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
     tracks.disconnect();
     tracker?.resetToLastCheckpoint();
     wrongWay = false;
-    accumulator = 0;
+    clock.recover();
+    if (progress) {
+      // A relocation can exceed the lap tracker's local search window.
+      const sample = progressSample(car.body, 0);
+      const distance = (p) => Math.hypot(p.x - sample.x, p.z - sample.z);
+      const nearest = loadCentreline().samples.reduce((a, b) => distance(a) < distance(b) ? a : b);
+      progress.reset(nearest.s, sample);
+    }
     updateCamera(0, true);
   }
 
   updateCamera(0, true);
 
-  viewer.setFrameCallback((dt) => {
+  function tick(ai) {
+    carView.capture();
+    controls = ai ? { ...ai, steer: ai.steering } : human;
+    const result = physics.step(ai ?? toVehicleControls(human, car));
+    if (physics.impact) carView.bodyDamage.dent(physics.impact);
+    if (physics.impact) audio?.impact(physics.impact);
+    if (result === 'recovered') {
+      resetSession();
+      notify(clock.active ? 'Back on track · AI driving' : 'Back on track · Release and press the accelerator');
+      return;
+    }
+    if (result === 'parked') {
+      if (simTime > 0) simTime += stepSeconds;
+      return;
+    }
+    if (physics.impact) {
+      const { type, speed } = physics.impact;
+      const label = { lamp: 'Lamp post', tyres: 'Tyre barrier', trees: 'Tree line', wall: 'Wall', guardrail: 'Guardrail', landing: 'Hard landing' };
+      notify(label[type] + ' · ' + Math.round(speed * 3.6) + ' km/h impact · Shift+R to repair');
+    }
+    tracks.update(car);
+    weather.sampleWater();
+    simTime += stepSeconds;
+    chart?.driving(Boolean(ai));
+    progress?.getProgress(progressSample(car.body, stepSeconds));
+    if (tracker) {
+      const result = tracker.update({ progressInfo: progress.info, time: simTime });
+      wrongWay = result.wrongWay;
+      for (const event of result.passed) {
+        if (event.type === 'checkpoint') physics.checkpoint();
+        if (event.type !== 'lap') continue;
+        chart.finish(event.lapTime);
+        lastLapTime = event.lapTime;
+        bestLapTime = bestLapTime == null ? event.lapTime : Math.min(bestLapTime, event.lapTime);
+        lapStartTime = simTime;
+      }
+    }
+  }
+
+  viewer.setFrameCallback(async (dt, _time, elapsed) => {
     const start = countdownStarted ? startSequence.update(dt) : { phase: 'red', lit: 0, locked: true };
     startGantry.update(start);
     if (start.phase === 'green' && !goShown) {
@@ -226,12 +285,12 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
       if (goMessage) goMessage.hidden = true;
     }
 
-    let controls = input.poll();
+    human = input.poll();
     if (start.locked) {
-      controls = { ...controls, steer: 0, throttle: 0, brake: 0, handbrake: false, boost: false };
+      human = { ...human, steer: 0, throttle: 0, brake: 0, handbrake: false, boost: false };
     }
-    if (controls.reset) {
-      if (controls.repair) {
+    if (human.reset) {
+      if (human.repair) {
         physics.repair();
         carView.bodyDamage.repair();
         notify('Vehicle repaired');
@@ -240,55 +299,15 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
       resetSession();
     }
 
-    accumulator += dt;
-    let steps = 0;
-    while (accumulator >= stepSeconds && steps < MAX_STEPS_PER_FRAME) {
-      carView.capture();
-      const result = physics.step(toVehicleControls(controls, car));
-      if (physics.impact) carView.bodyDamage.dent(physics.impact);
-      if (physics.impact) audio?.impact(physics.impact);
-      if (result === 'recovered') {
-        resetSession();
-        notify('Back on track · Release and press the accelerator');
-        break;
-      }
-      if (result === 'parked') {
-        if (simTime > 0) simTime += stepSeconds;
-        accumulator -= stepSeconds;
-        steps++;
-        continue;
-      }
-      if (physics.impact) {
-        const { type, speed } = physics.impact;
-        const label = { lamp: 'Lamp post', tyres: 'Tyre barrier', trees: 'Tree line', wall: 'Wall', guardrail: 'Guardrail', landing: 'Hard landing' };
-        notify(label[type] + ' · ' + Math.round(speed * 3.6) + ' km/h impact · Shift+R to repair');
-      }
-      tracks.update(car);
-      weather.sampleWater();
-      simTime += stepSeconds;
-      const pose = carPose(car);
-      if (tracker) {
-        const result = tracker.update({
-          position: [pose.x, pose.z],
-          heading: [Math.sin(pose.yaw), Math.cos(pose.yaw)],
-          time: simTime,
-        });
-        wrongWay = result.wrongWay;
-        for (const event of result.passed) {
-          if (event.type === 'checkpoint') physics.checkpoint();
-          if (event.type !== 'lap') continue;
-          lastLapTime = event.lapTime;
-          bestLapTime = bestLapTime == null ? event.lapTime : Math.min(bestLapTime, event.lapTime);
-          lapStartTime = simTime;
-        }
-      }
-      accumulator -= stepSeconds;
-      steps += 1;
+    if (!clock.active || start.locked || !controls) controls = human;
+    const interpolation = await clock.advance(elapsed, start.locked);
+    if (tracker) {
+      const fraction = tracker.progress / lapLength - tracker.laps.length;
+      progressText.textContent = percentage.format(Math.max(0, fraction));
     }
-    if (steps === MAX_STEPS_PER_FRAME) accumulator %= stepSeconds;
 
     carView.bodyDamage.flush();
-    carView.sync(accumulator / stepSeconds);
+    carView.sync(interpolation);
     const forward = forwardSpeed(car);
     const speedKmh = Math.abs(forward) * 3.6;
     const rpm = isRevving(controls, car) ? revRpm(controls.throttle) : car.powertrain.state.rpm;
