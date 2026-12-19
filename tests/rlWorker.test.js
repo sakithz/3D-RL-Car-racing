@@ -140,3 +140,16 @@ test('the demo\'s policy backend uses 19 observations, two actions and four tick
   assert.equal(last.info[0].terminalObs.length, 19);
   assert.deepEqual(last.obs[0], reset.obs[0]);
 });
+
+test('real: an explicit reset may carry its own segment end, and the episode ends there', () => {
+  const segmentEndS = 1530;
+  const start = { startS: 1500, lateralOffset: 0, headingOffset: 0, speed: 20, segmentEndS };
+  const steps = Array(120).fill({ type: 'step', actions: [[0, 0.2]] });
+  const { replies } = runWorker({ nEnvs: 1, autoReset: false, start: { mode: 'fixed' } }, [
+    { type: 'hello' }, { type: 'reset', options: [start] }, ...steps, { type: 'close' },
+  ]);
+  const done = replies.filter((r) => r.type === 'step').find((r) => r.terminated[0] || r.truncated[0]);
+  assert.equal(done.info[0].termination, 'segmentDone');
+  assert.equal(done.info[0].start.segmentEndS, segmentEndS);
+  assert.ok(done.info[0].sMax >= segmentEndS - start.startS && done.info[0].sMax < segmentEndS - start.startS + 5);
+});
