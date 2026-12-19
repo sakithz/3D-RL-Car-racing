@@ -1,0 +1,20 @@
+{
+  "generatedBy": "node tools/referenceBot.js references",
+  "references": [
+    {
+      "id": "speed-profile",
+      "label": "Speed-profile bot",
+      "kind": "speed-profile",
+      "lamps": false,
+      "seconds": 169.86666666666216
+    },
+    {
+      "id": "pure-pursuit-16",
+      "label": "Bot 16 m/s",
+      "kind": "pure-pursuit",
+      "speedMs": 16,
+      "lamps": true,
+      "seconds": 413.1166666666196
+    }
+  ]
+}
