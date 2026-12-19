@@ -1,6 +1,7 @@
 import { Box3, Color, DirectionalLight, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
+const MAX_VISUAL_FRAME_SECONDS = 0.1;
 const SKY_COLOUR = 0x9fc4e8;
 const CAMERA_FIELD_OF_VIEW = 50;
 /** Camera far plane as a multiple of the model's largest dimension. */
@@ -41,12 +42,21 @@ export function createTrackViewer(container, { orbit = true } = {}) {
 
   let frameCallback = null;
   let lastFrameTime = null;
-  renderer.setAnimationLoop((time) => {
-    const dt = lastFrameTime === null ? 0 : Math.min((time - lastFrameTime) / 1000, 0.1);
+  let updating = false;
+  document.addEventListener('visibilitychange', () => { lastFrameTime = null; });
+  renderer.setAnimationLoop(async (time) => {
+    if (updating || document.hidden) return;
+    const elapsed = lastFrameTime === null ? 0 : (time - lastFrameTime) / 1000;
     lastFrameTime = time;
     controls?.update();
-    frameCallback?.(dt, time);
-    renderer.render(scene, camera);
+    updating = true;
+    try {
+      // Limit visual interpolation only. The fixed physics clock consumes all visible time.
+      await frameCallback?.(Math.min(elapsed, MAX_VISUAL_FRAME_SECONDS), time, elapsed);
+      renderer.render(scene, camera);
+    } finally {
+      updating = false;
+    }
   });
 
   return {
