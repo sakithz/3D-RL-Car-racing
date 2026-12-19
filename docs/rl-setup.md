@@ -72,7 +72,7 @@ settings (all in `src/rl/workerConfig.js`, unknown keys are rejected):
 | `nEnvs`, `backend`, `autoReset`, `seed`, `car` | Environments per worker, `real`, `policy` or `stub`, reset finished environments inside the worker, the base seed, the car |
 | `timeLimitS`, `noProgressWindowS`, `noProgressMetres` | The truncation limits (docs/rl-contract.md) |
 | `start` | Overrides of `START_SAMPLER_CONFIG` (`src/rl/startSampler.js`): `mode` is `random` (the default: anywhere on the lap, 20% the real line, offset up to 30% of the half-width, heading up to 5 degrees, speed 0 to 25 m/s), `segment` or `fixed` (the real start line, standing, no randomness) |
-| `noProgressIsFailure` | Experiment flag, `false` (the contract) by default. When `true` a no-progress timeout is a terminated episode that takes the crash penalty; its reason stays `no-progress` |
+| `noProgressIsFailure` | `true` by default (the contract): a no-progress timeout is a terminated episode that takes the crash penalty; its reason stays `no-progress`. `false` restores the first contract's free truncation, which every experiment before E3a ran with |
 | `reward` | Overrides of `REWARD_CONFIG`, for experiments, for example `{"crashPenalty": 5}`. The contract file is not changed |
 
 Additions to the contract's messages: the `ready` reply also carries `actionLow`, `actionHigh` and
