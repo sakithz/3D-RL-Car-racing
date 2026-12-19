@@ -1,3 +1,6 @@
+import sys
+import time
+
 import numpy as np
 import pytest
 from gymnasium.utils.env_checker import check_env
@@ -59,8 +62,38 @@ def test_crash():
         worker.request(type="reset")
         worker.request(type="step", actions=[FULL_THROTTLE])
         worker.process.kill()
-        with pytest.raises(RuntimeError, match="Node worker .* crashed"):
+        with pytest.raises(RuntimeError, match="Node worker .* crashed") as exc:
             worker.request(type="step", actions=[FULL_THROTTLE])
+    assert "exit code -9" in str(exc.value)
+
+
+def test_crashed_worker_reports_stderr_and_exit_code():
+    script = "import sys; sys.stderr.write('wasm panic detail\\n'); sys.stderr.flush(); sys.exit(7)"
+    with pytest.raises(RuntimeError, match="Node worker .* crashed") as exc:
+        NodeWorker(command=[sys.executable, "-u", "-c", script])
+    message = str(exc.value)
+    assert "exit code 7" in message
+    assert "wasm panic detail" in message
+
+
+def test_unresponsive_worker_times_out_instead_of_hanging():
+    script = "import time; time.sleep(30)"
+    started = time.monotonic()
+    with pytest.raises(RuntimeError, match="did not reply within 0.2 s") as exc:
+        NodeWorker(command=[sys.executable, "-u", "-c", script], timeout=0.2)
+    assert time.monotonic() - started < 5
+    assert "killed it" in str(exc.value)
+
+
+def test_vector_env_reports_a_crashed_worker():
+    env = RacingVecEnv(2, 1, {"backend": "stub"})
+    try:
+        env.reset()
+        env.pool[0].process.kill()
+        with pytest.raises(RuntimeError, match="Node worker .* crashed"):
+            env.step(np.zeros((2, ACTION_SIZE), np.float32))
+    finally:
+        env.close()
 
 
 def test_bad_settings_fail_with_the_reason():
