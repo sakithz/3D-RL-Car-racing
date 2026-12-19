@@ -1,0 +1,1049 @@
+[
+  {
+    "iteration": 1,
+    "beta": 0.5,
+    "pool_samples": 400600,
+    "validation_mse": 0.00041736653656698763,
+    "tasks": {
+      "kemmel": {
+        "episodes": 50,
+        "completed": 50,
+        "completion_rate": 1.0,
+        "mean_lap_time_s": 21.767999999999947,
+        "best_lap_time_s": 21.066666666666613,
+        "reasons": {
+          "segmentDone": 50
+        }
+      },
+      "combes": {
+        "episodes": 50,
+        "completed": 7,
+        "completion_rate": 0.14,
+        "mean_lap_time_s": 20.857142857142804,
+        "best_lap_time_s": 20.666666666666615,
+        "reasons": {
+          "left-road": 31,
+          "wrong-way": 12,
+          "segmentDone": 7
+        }
+      },
+      "lap-random": {
+        "episodes": 20,
+        "completed": 0,
+        "completion_rate": 0.0,
+        "mean_lap_time_s": null,
+        "best_lap_time_s": null,
+        "reasons": {
+          "left-road": 16,
+          "wall": 3,
+          "wrong-way": 1
+        }
+      },
+      "lap-standing": {
+        "episodes": 20,
+        "completed": 0,
+        "completion_rate": 0.0,
+        "mean_lap_time_s": null,
+        "best_lap_time_s": null,
+        "reasons": {
+          "left-road": 20
+        }
+      }
+    },
+    "failures": {
+      "kemmel": [],
+      "combes": [
+        {
+          "reason": "left-road",
+          "s_m": 2208.33960384971,
+          "start_s_m": 2000,
+          "time_s": 7.5999999999999925
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2224.871568142987,
+          "start_s_m": 2000,
+          "time_s": 9.866666666666651
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2210.3026418706067,
+          "start_s_m": 2000,
+          "time_s": 7.733333333333325
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2204.643005885669,
+          "start_s_m": 2000,
+          "time_s": 7.666666666666659
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2210.043659147924,
+          "start_s_m": 2000,
+          "time_s": 7.46666666666666
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2206.3631320296554,
+          "start_s_m": 2000,
+          "time_s": 7.5999999999999925
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2211.2995586667994,
+          "start_s_m": 2000,
+          "time_s": 7.733333333333325
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2208.1579144781645,
+          "start_s_m": 2000,
+          "time_s": 7.46666666666666
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2210.0530059789317,
+          "start_s_m": 2000,
+          "time_s": 7.5999999999999925
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2220.8216572757765,
+          "start_s_m": 2000,
+          "time_s": 9.533333333333319
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2203.7433327988197,
+          "start_s_m": 2000,
+          "time_s": 7.799999999999992
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2223.7426936498314,
+          "start_s_m": 2000,
+          "time_s": 9.533333333333319
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2221.901040571689,
+          "start_s_m": 2000,
+          "time_s": 8.933333333333321
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2224.04205880865,
+          "start_s_m": 2000,
+          "time_s": 9.399999999999986
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2209.3267746268702,
+          "start_s_m": 2000,
+          "time_s": 7.799999999999992
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2208.771494628834,
+          "start_s_m": 2000,
+          "time_s": 7.46666666666666
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2209.244566353107,
+          "start_s_m": 2000,
+          "time_s": 7.799999999999992
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2222.0492796493645,
+          "start_s_m": 2000,
+          "time_s": 9.199999999999987
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2206.73994160963,
+          "start_s_m": 2000,
+          "time_s": 7.799999999999992
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2205.013013081269,
+          "start_s_m": 2000,
+          "time_s": 7.799999999999992
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2205.635522483529,
+          "start_s_m": 2000,
+          "time_s": 7.666666666666659
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2223.5706833973063,
+          "start_s_m": 2000,
+          "time_s": 9.866666666666651
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2209.185462180256,
+          "start_s_m": 2000,
+          "time_s": 7.933333333333325
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2207.30159587088,
+          "start_s_m": 2000,
+          "time_s": 7.46666666666666
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2222.362991861657,
+          "start_s_m": 2000,
+          "time_s": 9.866666666666651
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2222.5801218507136,
+          "start_s_m": 2000,
+          "time_s": 9.666666666666652
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2221.219372976142,
+          "start_s_m": 2000,
+          "time_s": 9.733333333333318
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2209.29638573758,
+          "start_s_m": 2000,
+          "time_s": 7.46666666666666
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2205.1235562515194,
+          "start_s_m": 2000,
+          "time_s": 7.733333333333325
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2226.794189864985,
+          "start_s_m": 2000,
+          "time_s": 10.599999999999982
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2221.043764330539,
+          "start_s_m": 2000,
+          "time_s": 8.799999999999988
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2206.9808105931197,
+          "start_s_m": 2000,
+          "time_s": 7.533333333333326
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2443.058572163978,
+          "start_s_m": 2000,
+          "time_s": 18.399999999999956
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2211.3261653731347,
+          "start_s_m": 2000,
+          "time_s": 7.399999999999993
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2208.132889489423,
+          "start_s_m": 2000,
+          "time_s": 7.46666666666666
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2209.8275300009127,
+          "start_s_m": 2000,
+          "time_s": 7.533333333333326
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2222.9639982279978,
+          "start_s_m": 2000,
+          "time_s": 9.799999999999985
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2208.328253376236,
+          "start_s_m": 2000,
+          "time_s": 7.46666666666666
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2207.500494253045,
+          "start_s_m": 2000,
+          "time_s": 7.46666666666666
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2209.9198192246145,
+          "start_s_m": 2000,
+          "time_s": 7.733333333333325
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 2222.1783678273614,
+          "start_s_m": 2000,
+          "time_s": 9.13333333333332
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2205.5579925705206,
+          "start_s_m": 2000,
+          "time_s": 7.46666666666666
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2211.3658266755974,
+          "start_s_m": 2000,
+          "time_s": 7.333333333333327
+        }
+      ],
+      "lap-random": [
+        {
+          "reason": "left-road",
+          "s_m": 4198.147693930824,
+          "start_s_m": 2123.62435528379,
+          "time_s": 59.73333333333462
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.477680128682,
+          "start_s_m": 6398.745431711531,
+          "time_s": 119.466666666665
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.980246905121,
+          "start_s_m": 1300.2840032255008,
+          "time_s": 76.66666666666744
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.615687607848,
+          "start_s_m": 1460.240613244267,
+          "time_s": 74.13333333333425
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.2232570639335,
+          "start_s_m": 1806.26108870697,
+          "time_s": 68.60000000000123
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.063333771328,
+          "start_s_m": 872.7381040832817,
+          "time_s": 85.73333333333359
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3554.954872237716,
+          "start_s_m": 3346.7552850349985,
+          "time_s": 6.399999999999997
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.8703876494255,
+          "start_s_m": 821.4239804400418,
+          "time_s": 86.20000000000023
+        },
+        {
+          "reason": "wall",
+          "s_m": 6558.133789698073,
+          "start_s_m": 6165.443190287501,
+          "time_s": 11.19999999999998
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4839.55950297076,
+          "start_s_m": 3067.7730427005886,
+          "time_s": 48.33333333333405
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.607075226114,
+          "start_s_m": 4279.434390575544,
+          "time_s": 165.79999999999572
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4839.597651921784,
+          "start_s_m": 3961.4973751131233,
+          "time_s": 28.133333333333255
+        },
+        {
+          "reason": "wall",
+          "s_m": 37.36328553032672,
+          "start_s_m": 6339.26266302931,
+          "time_s": 10.799999999999981
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4366.1431073804015,
+          "start_s_m": 3508.6328905601736,
+          "time_s": 23.666666666666604
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2780.2745550901886,
+          "start_s_m": 2577.8976925546613,
+          "time_s": 6.733333333333329
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 4223.6063203135445,
+          "start_s_m": 6470.346101293962,
+          "time_s": 118.06666666666509
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4372.474637352082,
+          "start_s_m": 3571.8161218497016,
+          "time_s": 22.39999999999994
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4220.713865373142,
+          "start_s_m": 1509.5028097108507,
+          "time_s": 75.20000000000086
+        },
+        {
+          "reason": "wall",
+          "s_m": 6543.974394552678,
+          "start_s_m": 5341.456607362505,
+          "time_s": 26.466666666666594
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.135778237425,
+          "start_s_m": 1632.9952754992282,
+          "time_s": 71.06666666666776
+        }
+      ],
+      "lap-standing": [
+        {
+          "reason": "left-road",
+          "s_m": 4199.392435572522,
+          "start_s_m": 0.0,
+          "time_s": 111.9333333333321
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.866382971791,
+          "start_s_m": 0.0,
+          "time_s": 111.79999999999878
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.965236373235,
+          "start_s_m": 0.0,
+          "time_s": 112.13333333333209
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4199.455406440254,
+          "start_s_m": 0.0,
+          "time_s": 111.86666666666544
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.844821034597,
+          "start_s_m": 0.0,
+          "time_s": 112.13333333333209
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.834833706845,
+          "start_s_m": 0.0,
+          "time_s": 111.86666666666544
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.426061217782,
+          "start_s_m": 0.0,
+          "time_s": 111.86666666666544
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4199.267785345838,
+          "start_s_m": 0.0,
+          "time_s": 112.13333333333209
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.5367912017155,
+          "start_s_m": 0.0,
+          "time_s": 111.9333333333321
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4199.3825853279295,
+          "start_s_m": 0.0,
+          "time_s": 111.86666666666544
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.436307535707,
+          "start_s_m": 0.0,
+          "time_s": 111.79999999999878
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.489326109602,
+          "start_s_m": 0.0,
+          "time_s": 111.86666666666544
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4199.49613658001,
+          "start_s_m": 0.0,
+          "time_s": 111.9333333333321
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.5846011464655,
+          "start_s_m": 0.0,
+          "time_s": 111.79999999999878
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4345.676669351852,
+          "start_s_m": 0.0,
+          "time_s": 116.93333333333182
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4199.51894758927,
+          "start_s_m": 0.0,
+          "time_s": 111.86666666666544
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.8731964340295,
+          "start_s_m": 0.0,
+          "time_s": 111.79999999999878
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4197.100384998981,
+          "start_s_m": 0.0,
+          "time_s": 111.9333333333321
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4198.541816826306,
+          "start_s_m": 0.0,
+          "time_s": 111.86666666666544
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4199.46509441861,
+          "start_s_m": 0.0,
+          "time_s": 111.86666666666544
+        }
+      ]
+    }
+  },
+  {
+    "iteration": 2,
+    "beta": 0.25,
+    "pool_samples": 500600,
+    "validation_mse": 0.0006435650284402072,
+    "tasks": {
+      "kemmel": {
+        "episodes": 50,
+        "completed": 50,
+        "completion_rate": 1.0,
+        "mean_lap_time_s": 21.787999999999943,
+        "best_lap_time_s": 21.066666666666613,
+        "reasons": {
+          "segmentDone": 50
+        }
+      },
+      "combes": {
+        "episodes": 50,
+        "completed": 49,
+        "completion_rate": 0.98,
+        "mean_lap_time_s": 20.54013605442172,
+        "best_lap_time_s": 19.866666666666617,
+        "reasons": {
+          "segmentDone": 49,
+          "wall": 1
+        }
+      },
+      "lap-random": {
+        "episodes": 20,
+        "completed": 7,
+        "completion_rate": 0.35,
+        "mean_lap_time_s": 169.31428571428123,
+        "best_lap_time_s": 167.33333333332897,
+        "reasons": {
+          "wall": 10,
+          "segmentDone": 7,
+          "left-road": 3
+        }
+      },
+      "lap-standing": {
+        "episodes": 20,
+        "completed": 14,
+        "completion_rate": 0.7,
+        "mean_lap_time_s": 170.04285714285263,
+        "best_lap_time_s": 169.86666666666216,
+        "reasons": {
+          "wall": 5,
+          "segmentDone": 14,
+          "left-road": 1
+        }
+      }
+    },
+    "failures": {
+      "kemmel": [],
+      "combes": [
+        {
+          "reason": "wall",
+          "s_m": 2214.3752582094876,
+          "start_s_m": 2000,
+          "time_s": 8.333333333333323
+        }
+      ],
+      "lap-random": [
+        {
+          "reason": "wall",
+          "s_m": 6541.811587648444,
+          "start_s_m": 2123.62435528379,
+          "time_s": 113.99999999999865
+        },
+        {
+          "reason": "wall",
+          "s_m": 6543.392840035554,
+          "start_s_m": 1300.2840032255008,
+          "time_s": 131.26666666666435
+        },
+        {
+          "reason": "wall",
+          "s_m": 6542.124864935027,
+          "start_s_m": 1460.240613244267,
+          "time_s": 128.6666666666645
+        },
+        {
+          "reason": "wall",
+          "s_m": 6541.948368385277,
+          "start_s_m": 872.7381040832817,
+          "time_s": 140.46666666666383
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3555.2977197402583,
+          "start_s_m": 3346.7552850349985,
+          "time_s": 6.399999999999997
+        },
+        {
+          "reason": "wall",
+          "s_m": 6558.66452423617,
+          "start_s_m": 6165.443190287501,
+          "time_s": 11.266666666666646
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3604.046564016538,
+          "start_s_m": 3067.7730427005886,
+          "time_s": 15.466666666666631
+        },
+        {
+          "reason": "wall",
+          "s_m": 6543.642299017036,
+          "start_s_m": 3508.6328905601736,
+          "time_s": 72.40000000000101
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2777.331989654791,
+          "start_s_m": 2577.8976925546613,
+          "time_s": 6.599999999999996
+        },
+        {
+          "reason": "wall",
+          "s_m": 6542.219741427678,
+          "start_s_m": 3571.8161218497016,
+          "time_s": 71.26666666666775
+        },
+        {
+          "reason": "wall",
+          "s_m": 6541.848115862539,
+          "start_s_m": 1509.5028097108507,
+          "time_s": 128.4666666666645
+        },
+        {
+          "reason": "wall",
+          "s_m": 6543.528353236239,
+          "start_s_m": 5341.456607362505,
+          "time_s": 26.599999999999927
+        },
+        {
+          "reason": "wall",
+          "s_m": 6543.398974225194,
+          "start_s_m": 1632.9952754992282,
+          "time_s": 125.26666666666468
+        }
+      ],
+      "lap-standing": [
+        {
+          "reason": "wall",
+          "s_m": 6541.833864433178,
+          "start_s_m": 0.0,
+          "time_s": 166.39999999999569
+        },
+        {
+          "reason": "wall",
+          "s_m": 6545.136230707719,
+          "start_s_m": 0.0,
+          "time_s": 166.533333333329
+        },
+        {
+          "reason": "wall",
+          "s_m": 6542.266447967063,
+          "start_s_m": 0.0,
+          "time_s": 166.46666666666235
+        },
+        {
+          "reason": "wall",
+          "s_m": 6541.220566498435,
+          "start_s_m": 0.0,
+          "time_s": 166.39999999999569
+        },
+        {
+          "reason": "left-road",
+          "s_m": 6471.161401205437,
+          "start_s_m": 0.0,
+          "time_s": 164.86666666666244
+        },
+        {
+          "reason": "wall",
+          "s_m": 6545.583167638672,
+          "start_s_m": 0.0,
+          "time_s": 166.46666666666235
+        }
+      ]
+    }
+  },
+  {
+    "iteration": 3,
+    "beta": 0.125,
+    "pool_samples": 600600,
+    "validation_mse": 0.0007563219987787306,
+    "tasks": {
+      "kemmel": {
+        "episodes": 50,
+        "completed": 50,
+        "completion_rate": 1.0,
+        "mean_lap_time_s": 21.82533333333328,
+        "best_lap_time_s": 21.066666666666613,
+        "reasons": {
+          "segmentDone": 50
+        }
+      },
+      "combes": {
+        "episodes": 50,
+        "completed": 49,
+        "completion_rate": 0.98,
+        "mean_lap_time_s": 20.546938775510153,
+        "best_lap_time_s": 19.99999999999995,
+        "reasons": {
+          "segmentDone": 49,
+          "left-road": 1
+        }
+      },
+      "lap-random": {
+        "episodes": 20,
+        "completed": 0,
+        "completion_rate": 0.0,
+        "mean_lap_time_s": null,
+        "best_lap_time_s": null,
+        "reasons": {
+          "left-road": 18,
+          "wall": 1,
+          "wrong-way": 1
+        }
+      },
+      "lap-standing": {
+        "episodes": 20,
+        "completed": 0,
+        "completion_rate": 0.0,
+        "mean_lap_time_s": null,
+        "best_lap_time_s": null,
+        "reasons": {
+          "left-road": 20
+        }
+      }
+    },
+    "failures": {
+      "kemmel": [],
+      "combes": [
+        {
+          "reason": "left-road",
+          "s_m": 2251.8439734202775,
+          "start_s_m": 2000,
+          "time_s": 10.133333333333317
+        }
+      ],
+      "lap-random": [
+        {
+          "reason": "left-road",
+          "s_m": 3569.085213473381,
+          "start_s_m": 2123.62435528379,
+          "time_s": 44.733333333333874
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3561.8364427616207,
+          "start_s_m": 6398.745431711531,
+          "time_s": 103.6666666666659
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3567.09953354851,
+          "start_s_m": 1300.2840032255008,
+          "time_s": 61.80000000000139
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3573.4276487006587,
+          "start_s_m": 1460.240613244267,
+          "time_s": 59.46666666666794
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3569.779537837544,
+          "start_s_m": 1806.26108870697,
+          "time_s": 54.000000000001
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3057.710724222032,
+          "start_s_m": 872.7381040832817,
+          "time_s": 59.40000000000127
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3558.219548644234,
+          "start_s_m": 3346.7552850349985,
+          "time_s": 6.399999999999997
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3574.9643286711894,
+          "start_s_m": 821.4239804400418,
+          "time_s": 71.60000000000106
+        },
+        {
+          "reason": "wall",
+          "s_m": 6526.641691476193,
+          "start_s_m": 6165.443190287501,
+          "time_s": 10.533333333333315
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4842.926133033934,
+          "start_s_m": 3067.7730427005886,
+          "time_s": 48.60000000000073
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3568.1601760186013,
+          "start_s_m": 4279.434390575544,
+          "time_s": 149.73333333332997
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4379.080708454945,
+          "start_s_m": 3961.4973751131233,
+          "time_s": 14.666666666666634
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3567.68082437718,
+          "start_s_m": 6339.26266302931,
+          "time_s": 103.46666666666592
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4874.735299129876,
+          "start_s_m": 3508.6328905601736,
+          "time_s": 38.600000000000236
+        },
+        {
+          "reason": "left-road",
+          "s_m": 2776.879061746379,
+          "start_s_m": 2577.8976925546613,
+          "time_s": 6.599999999999996
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3569.754659873225,
+          "start_s_m": 6470.346101293962,
+          "time_s": 101.66666666666602
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4371.7948193365855,
+          "start_s_m": 3571.8161218497016,
+          "time_s": 22.26666666666661
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3582.169099379513,
+          "start_s_m": 1509.5028097108507,
+          "time_s": 60.40000000000132
+        },
+        {
+          "reason": "wrong-way",
+          "s_m": 3089.602403241649,
+          "start_s_m": 5341.456607362505,
+          "time_s": 114.13333333333198
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3056.9731057723106,
+          "start_s_m": 1632.9952754992282,
+          "time_s": 44.466666666667194
+        }
+      ],
+      "lap-standing": [
+        {
+          "reason": "left-road",
+          "s_m": 3569.9000790773493,
+          "start_s_m": 0.0,
+          "time_s": 97.13333333333294
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3570.795954422941,
+          "start_s_m": 0.0,
+          "time_s": 97.13333333333294
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3567.844119089672,
+          "start_s_m": 0.0,
+          "time_s": 96.99999999999962
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3570.1017849744203,
+          "start_s_m": 0.0,
+          "time_s": 97.06666666666628
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3565.962891451363,
+          "start_s_m": 0.0,
+          "time_s": 97.33333333333293
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3570.341086336479,
+          "start_s_m": 0.0,
+          "time_s": 97.13333333333294
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3573.785385545729,
+          "start_s_m": 0.0,
+          "time_s": 97.3999999999996
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3566.326663200803,
+          "start_s_m": 0.0,
+          "time_s": 97.33333333333293
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3058.3391512190287,
+          "start_s_m": 0.0,
+          "time_s": 85.33333333333361
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3058.0547218768593,
+          "start_s_m": 0.0,
+          "time_s": 85.33333333333361
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3570.805200330625,
+          "start_s_m": 0.0,
+          "time_s": 97.13333333333294
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3570.3358875992158,
+          "start_s_m": 0.0,
+          "time_s": 97.13333333333294
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3573.3645989661723,
+          "start_s_m": 0.0,
+          "time_s": 97.1999999999996
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3568.1780664541966,
+          "start_s_m": 0.0,
+          "time_s": 96.99999999999962
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3570.3391194025835,
+          "start_s_m": 0.0,
+          "time_s": 97.26666666666627
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3574.777143311867,
+          "start_s_m": 0.0,
+          "time_s": 97.33333333333293
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3570.173719792395,
+          "start_s_m": 0.0,
+          "time_s": 97.06666666666628
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3570.1783771490204,
+          "start_s_m": 0.0,
+          "time_s": 97.06666666666628
+        },
+        {
+          "reason": "left-road",
+          "s_m": 3056.658477151365,
+          "start_s_m": 0.0,
+          "time_s": 85.26666666666695
+        },
+        {
+          "reason": "left-road",
+          "s_m": 4841.292119227725,
+          "start_s_m": 0.0,
+          "time_s": 132.19999999999763
+        }
+      ]
+    }
+  }
+]
