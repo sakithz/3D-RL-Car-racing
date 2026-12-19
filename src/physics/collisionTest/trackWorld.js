@@ -1,5 +1,6 @@
 import { PHYSICS } from '../../config.js';
 import { addSpa } from '../carSurfaces.js';
+import { createWorldOwner } from '../worldOwner.js';
 
 /**
  * A Rapier world holding the track. The colliders come from the existing
@@ -10,8 +11,12 @@ import { addSpa } from '../carSurfaces.js';
  * @param {{ timeStepSeconds?: number }} [options]
  */
 export function createTrackWorld(R, scene, { timeStepSeconds = PHYSICS.timeStepSeconds } = {}) {
-  const world = new R.World({ x: 0, y: -PHYSICS.gravity, z: 0 });
-  world.timestep = timeStepSeconds;
-  addSpa(world, scene);
-  return world;
+  const owner = createWorldOwner(R, { x: 0, y: -PHYSICS.gravity, z: 0 }, { timeStepSeconds });
+  try {
+    addSpa(owner.world, scene);
+  } catch (error) {
+    owner.dispose();
+    throw error;
+  }
+  return owner.world;
 }
