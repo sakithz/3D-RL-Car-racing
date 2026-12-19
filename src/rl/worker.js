@@ -22,7 +22,9 @@ import { parseWorkerConfig } from './workerConfig.js';
 // Anything that prints to stdout by accident would corrupt the protocol, so send it to stderr.
 console.log = console.info = console.debug = console.error;
 
-const RESET_KEYS = Object.keys(RESET_DEFAULTS);
+/** The reset options Python may send: the pose of a start, and optionally where this episode ends as a success, m. */
+const SEGMENT_END_KEY = 'segmentEndS';
+const RESET_KEYS = [...Object.keys(RESET_DEFAULTS), SEGMENT_END_KEY];
 /** The info of a fresh episode, as the contract's reset reply has it. */
 const FRESH_INFO = Object.freeze({ termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0 });
 const slots = [];
