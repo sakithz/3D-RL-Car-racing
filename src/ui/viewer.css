@@ -815,6 +815,15 @@ body.cockpit.cockpit-away #hud-cluster {
 .ai-option[hidden] { display: none; }
 .ai-option input { margin-top: 2px; accent-color: #6debb7; }
 .ai-option small { color: #9fb6c2; }
+#ai-options { margin-top: 7px; color: #cbf4ff; font-size: 12px; }
+#ai-options[hidden] { display: none; }
+#ai-options summary { cursor: pointer; color: #9fb6c2; }
+#ai-policy { background: #17303d; color: #cbf4ff; border: 1px solid #315870; border-radius: 4px; padding: 2px 4px; font-size: 12px; max-width: 170px; }
+#ai-segment-hud { display: block; margin-top: 5px; color: #6debb7; font-size: 12px; font-variant-numeric: tabular-nums; }
+#ai-segment-hud[hidden] { display: none; }
+#ai-ghost-status { display: block; margin-top: 3px; color: #9fb6c2; font-size: 11px; }
+#ai-ghost-status[hidden] { display: none; }
+#ai-ghost-file { max-width: 170px; font-size: 11px; }
 #lap-chart {
   position: fixed;
   right: 12px;
