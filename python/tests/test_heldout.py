@@ -1,4 +1,4 @@
-from racing_env.heldout import EarlyStop, HeldOutResult, segment_names, summarise
+from racing_env.heldout import EarlyStop, HeldOutResult, Outcome, segment_names, summarise
 
 
 def entry(completion, seconds):
@@ -33,7 +33,8 @@ def test_a_recovery_resets_the_streak():
 
 
 def test_summarise_groups_by_segment():
-    outcomes = [("a", "segmentDone", 10.0), ("a", "wall", 3.0), ("b", "segmentDone", 20.0), ("b", "segmentDone", 22.0)]
+    outcomes = [Outcome("a", "segmentDone", 10.0, 600.0, {}), Outcome("a", "wall", 3.0, 40.0, {}),
+                Outcome("b", "segmentDone", 20.0, 600.0, {}), Outcome("b", "segmentDone", 22.0, 600.0, {})]
     summary = summarise(outcomes)
     assert summary["a"] == {"completion": 0.5, "mean_completion_s": 10.0, "reasons": {"segmentDone": 1, "wall": 1}}
     assert summary["b"]["mean_completion_s"] == 21.0
