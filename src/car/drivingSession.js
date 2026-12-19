@@ -3,6 +3,7 @@ import { createLapSource, progressSample } from '../rl/progress.js';
 import { readState } from '../rl/state.js';
 import { lapLength, loadCentreline, pointAt } from '../track/centreline.js';
 import { bindAiDrive } from '../ui/aiDrive.js';
+import { createAiProfile } from './aiProfile.js';
 import { createLapChart } from '../ui/lapChart.js';
 import { createWeather, initialConditions } from '../ui/weather.js';
 import R from '@dimforge/rapier3d-compat';
@@ -196,7 +197,8 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
     tick,
     onError: (error) => aiFailed(error),
   });
-  const aiFailed = collision ? bindAiDrive(clock, notify) : null;
+  const aiProfile = collision ? createAiProfile(physics, weather) : null;
+  const aiFailed = collision ? bindAiDrive(clock, notify, aiProfile) : null;
   progress?.reset(0, progressSample(car.body, 0));
   let lapStartTime = 0;
   let lastLapTime = null;
@@ -241,7 +243,8 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
     carView.capture();
     controls = ai ? { ...ai, steer: ai.steering } : human;
     const result = physics.step(ai ?? toVehicleControls(human, car));
-    if (physics.impact) carView.bodyDamage.dent(physics.impact);
+    // A run without damage (AI drive's default) shows no dents either.
+    if (physics.impact && physics.runProfile.damage) carView.bodyDamage.dent(physics.impact);
     if (physics.impact) audio?.impact(physics.impact);
     if (result === 'recovered') {
       resetSession();
