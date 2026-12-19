@@ -1,0 +1,652 @@
+[
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 0.9577386769124624,
+      "headingOffset": -0.03596512175949142,
+      "speed": 16.217670309124514
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.199999999999942,
+    "sMax": 1015.4691221545675,
+    "decisions": 333,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.4350156195769888,
+      "headingOffset": 0.0492672297534923,
+      "speed": 18.441309040645137
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.999999999999943,
+    "sMax": 1013.3357033850498,
+    "decisions": 330,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.787731231959486,
+      "headingOffset": 0.005769672052666579,
+      "speed": 17.511125893797725
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.06666666666661,
+    "sMax": 1013.6905003223605,
+    "decisions": 331,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.26746442432555045,
+      "headingOffset": 0.01408332182840709,
+      "speed": 12.271765625337139
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.666666666666607,
+    "sMax": 1015.6546820349613,
+    "decisions": 340,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -1.2255983393770264,
+      "headingOffset": 0.03615221859511132,
+      "speed": 20.223991530947387
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.86666666666661,
+    "sMax": 1014.3527458019737,
+    "decisions": 328,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.7336876146182167,
+      "headingOffset": -0.03187555643210897,
+      "speed": 18.690291323000565
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.933333333333277,
+    "sMax": 1013.1015573802031,
+    "decisions": 329,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 0.982899490376602,
+      "headingOffset": -0.04520437540844377,
+      "speed": 14.47531336103566
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.333333333333275,
+    "sMax": 1016.5770093525725,
+    "decisions": 335,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.6012366876311036,
+      "headingOffset": -0.018838511102651053,
+      "speed": 23.661799081601202
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.599999999999945,
+    "sMax": 1016.3300601216235,
+    "decisions": 324,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.20705900079199,
+      "headingOffset": 0.042095109437892936,
+      "speed": 16.4787868806161
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.133333333333276,
+    "sMax": 1016.0178911421283,
+    "decisions": 332,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 0.4119117754961565,
+      "headingOffset": 0.001168545192692944,
+      "speed": 18.099896250059828
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.999999999999943,
+    "sMax": 1014.8139263720632,
+    "decisions": 330,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.7436671684959366,
+      "headingOffset": 0.047829235360777676,
+      "speed": 10.841840876964852
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.733333333333274,
+    "sMax": 1013.8635526093301,
+    "decisions": 341,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.2955197585914692,
+      "headingOffset": 0.03036995991225631,
+      "speed": 10.368548859842122
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.79999999999994,
+    "sMax": 1014.9277218789357,
+    "decisions": 342,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.519087842818562,
+      "headingOffset": 0.027596274451028302,
+      "speed": 14.915460312040523
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.333333333333275,
+    "sMax": 1014.5169487956525,
+    "decisions": 335,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 2.1071459938745094,
+      "headingOffset": 0.015233142888783812,
+      "speed": 19.482211526483297
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.86666666666661,
+    "sMax": 1016.1476258733144,
+    "decisions": 328,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.7426943087411653,
+      "headingOffset": -0.023467636922417556,
+      "speed": 18.567422778578475
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.933333333333277,
+    "sMax": 1013.3711668824515,
+    "decisions": 329,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -1.0656060954276478,
+      "headingOffset": -0.01653571390647605,
+      "speed": 20.068696301896125
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.933333333333277,
+    "sMax": 1016.5867193415108,
+    "decisions": 329,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.4822000447619314,
+      "headingOffset": -0.03930234101492583,
+      "speed": 21.27335134660825
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.799999999999944,
+    "sMax": 1015.734204593401,
+    "decisions": 327,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.4098582743976433,
+      "headingOffset": -0.04602167984635895,
+      "speed": 20.646968848304823
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.799999999999944,
+    "sMax": 1013.5198978143719,
+    "decisions": 327,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.97401214001908,
+      "headingOffset": 0.02203934735756702,
+      "speed": 22.970232142833993
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.66666666666661,
+    "sMax": 1014.6525593778899,
+    "decisions": 325,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.44631932757481846,
+      "headingOffset": 0.040864315374189414,
+      "speed": 17.53717207466252
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.06666666666661,
+    "sMax": 1016.4734495772329,
+    "decisions": 331,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.6017899151852002,
+      "headingOffset": -0.04194994909957266,
+      "speed": 13.625399171141908
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.39999999999994,
+    "sMax": 1015.9733380654009,
+    "decisions": 336,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.7898946824716884,
+      "headingOffset": 0.027039510700345194,
+      "speed": 13.20804767892696
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.533333333333275,
+    "sMax": 1013.1687655861463,
+    "decisions": 338,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.3509748682609006,
+      "headingOffset": 0.02614899438086128,
+      "speed": 20.722314851591364
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.799999999999944,
+    "sMax": 1016.2467770923884,
+    "decisions": 327,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.863552545010351,
+      "headingOffset": -0.045955379984513114,
+      "speed": 14.568244136171415
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.26666666666661,
+    "sMax": 1015.7517563770443,
+    "decisions": 334,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.4992537166612558,
+      "headingOffset": 0.03858328447285844,
+      "speed": 11.476895728847012
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.733333333333274,
+    "sMax": 1014.4315451379398,
+    "decisions": 341,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.2110613397904106,
+      "headingOffset": -0.036904084269144086,
+      "speed": 12.76769773918204
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.466666666666608,
+    "sMax": 1013.0860277625382,
+    "decisions": 337,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.6273404465304622,
+      "headingOffset": 0.033030528573334605,
+      "speed": 18.38981030974537
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.999999999999943,
+    "sMax": 1016.290590454927,
+    "decisions": 330,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.8001070294958517,
+      "headingOffset": -0.049438850232459836,
+      "speed": 14.382029599510133
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.333333333333275,
+    "sMax": 1014.8396262527481,
+    "decisions": 335,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.3605160157933451,
+      "headingOffset": -0.022751653142247794,
+      "speed": 24.705382334068418
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.399999999999945,
+    "sMax": 1013.8948604141451,
+    "decisions": 321,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 0.3702456477396258,
+      "headingOffset": -0.05142350019709706,
+      "speed": 18.232160272309557
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.999999999999943,
+    "sMax": 1013.5180019866168,
+    "decisions": 330,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.2548951292765578,
+      "headingOffset": 0.0032290149098129074,
+      "speed": 10.159050003858283
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.79999999999994,
+    "sMax": 1014.7109976612551,
+    "decisions": 342,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.2398183297638155,
+      "headingOffset": -0.028084758572828897,
+      "speed": 24.892324084648862
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.399999999999945,
+    "sMax": 1013.5910843367972,
+    "decisions": 321,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.3395279395387655,
+      "headingOffset": 0.014320129936986765,
+      "speed": 10.460232208715752
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.733333333333274,
+    "sMax": 1014.1419209910018,
+    "decisions": 341,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.331898017537489,
+      "headingOffset": 0.014194992265833806,
+      "speed": 18.441344248130918
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.999999999999943,
+    "sMax": 1013.3178651469943,
+    "decisions": 330,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.14229163142635878,
+      "headingOffset": 0.04566525282755248,
+      "speed": 11.755349620943889
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.59999999999994,
+    "sMax": 1013.7016026194899,
+    "decisions": 339,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -1.44714250499923,
+      "headingOffset": -0.013271786188499784,
+      "speed": 12.62164082028903
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.59999999999994,
+    "sMax": 1016.0963636940367,
+    "decisions": 339,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.5224485125940164,
+      "headingOffset": 0.0133254834987321,
+      "speed": 24.563343091867864
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.33333333333328,
+    "sMax": 1014.1243783768775,
+    "decisions": 320,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -1.166407680238002,
+      "headingOffset": -0.02384867683083063,
+      "speed": 18.90669020009227
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.06666666666661,
+    "sMax": 1016.3064936236096,
+    "decisions": 331,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.2222318601152952,
+      "headingOffset": -0.03229048098547733,
+      "speed": 22.26861428236589
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.733333333333277,
+    "sMax": 1015.7542236680636,
+    "decisions": 326,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.07408091710289953,
+      "headingOffset": 0.03944952630006946,
+      "speed": 23.68256719200872
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.599999999999945,
+    "sMax": 1016.4515778443024,
+    "decisions": 324,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 2.0375624885092747,
+      "headingOffset": -0.032041607289365115,
+      "speed": 16.518515757052228
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.06666666666661,
+    "sMax": 1014.9678499326699,
+    "decisions": 331,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.6334394814980515,
+      "headingOffset": 0.009679458036279644,
+      "speed": 17.235577560495585
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.999999999999943,
+    "sMax": 1016.3142774559776,
+    "decisions": 330,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.41091870370176803,
+      "headingOffset": -0.007994644640277113,
+      "speed": 19.271298203384504
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.999999999999943,
+    "sMax": 1013.5729194513845,
+    "decisions": 330,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 0.07037188403835355,
+      "headingOffset": -0.030596032664712933,
+      "speed": 18.46066397265531
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.86666666666661,
+    "sMax": 1014.5252289588675,
+    "decisions": 328,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.1360803512619803,
+      "headingOffset": -0.033302964418142976,
+      "speed": 16.367963777156547
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.199999999999942,
+    "sMax": 1014.1579157911758,
+    "decisions": 333,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -0.6590242845888961,
+      "headingOffset": -0.02132405019799776,
+      "speed": 21.28166558337398
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.86666666666661,
+    "sMax": 1014.0704335183102,
+    "decisions": 328,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": -1.4199727219065654,
+      "headingOffset": -0.0002204414931301631,
+      "speed": 19.49650654802099
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.86666666666661,
+    "sMax": 1013.8560378321615,
+    "decisions": 328,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 2.0316772734603856,
+      "headingOffset": 0.015078293375822904,
+      "speed": 12.485726912273094
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.59999999999994,
+    "sMax": 1016.2439535115473,
+    "decisions": 339,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.3378567330144404,
+      "headingOffset": 0.03030622437512965,
+      "speed": 14.956250704126433
+    },
+    "termination": "segmentDone",
+    "lapTime": 22.199999999999942,
+    "sMax": 1014.9910842141358,
+    "decisions": 333,
+    "offAsphaltDecisions": 0
+  },
+  {
+    "start": {
+      "startS": 1108,
+      "lateralOffset": 1.2672126245664193,
+      "headingOffset": -0.02633039770999045,
+      "speed": 23.30835587461479
+    },
+    "termination": "segmentDone",
+    "lapTime": 21.533333333333278,
+    "sMax": 1015.8219540191378,
+    "decisions": 323,
+    "offAsphaltDecisions": 0
+  }
+]
