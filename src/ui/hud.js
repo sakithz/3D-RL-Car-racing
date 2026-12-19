@@ -12,6 +12,11 @@ export function formatLapTime(seconds) {
   return `${minutes}:${String(secs).padStart(2, '0')}.${String(milliseconds).padStart(3, '0')}`;
 }
 
+/** Formats the AI assist counters shown in the HUD. */
+export function formatAssistCounts({ autoBrake = 0, recoveries = 0 } = {}) {
+  return `${autoBrake} auto-brake · ${recoveries} ${recoveries === 1 ? 'recovery' : 'recoveries'}`;
+}
+
 function element(id) {
   return document.getElementById(id);
 }
@@ -34,6 +39,7 @@ export function createHud() {
   const throttleBar = element('hud-throttle');
   const brakeBar = element('hud-brake');
   const tyreValue = element('hud-tyres');
+  const assistsValue = element('hud-assists-value');
   const speedDial = element('hud-speedo')
     ? createDial(element('hud-speedo'), { max: DIAL.maxSpeedKmh, minor: 10, major: 50, label: 'km/h' })
     : null;
@@ -52,7 +58,11 @@ export function createHud() {
     show() {
       if (root) root.hidden = false;
     },
-    update({ speedKmh, gearNumber, tyres, wetness, damage = 0, surfaces = [], throttle = 0, brake = 0, rpm = engineRpm(speedKmh, throttle), lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay }) {
+    update({ speedKmh, gearNumber, tyres, wetness, damage = 0, surfaces = [], throttle = 0, brake = 0, rpm = engineRpm(speedKmh, throttle), lap: lapNumber, currentLapTime, lastLapTime, bestLapTime, wrongWay, autoBrakeCount = 0, recoveryCount = 0 }) {
+      if (assistsValue) {
+        assistsValue.textContent = formatAssistCounts({ autoBrake: autoBrakeCount, recoveries: recoveryCount });
+        assistsValue.style.color = autoBrakeCount || recoveryCount ? '#ffd079' : '';
+      }
       if (damageValue) {
         damageValue.textContent = Math.round(damage) + '%';
         damageValue.style.color = damage >= 60 ? '#ff887a' : damage > 0 ? '#ffd079' : '';
