@@ -53,6 +53,7 @@ async function hello() {
           noProgressWindowS: config.noProgressWindowS,
           noProgressMetres: config.noProgressMetres,
           rewardConfig: config.reward,
+          segmentEndS: config.start.mode === 'segment' ? config.start.segment.toS : null,
         };
         const env = config.backend === 'real' ? await createContractEnv(settings) : await createStubEnv(settings);
         const sampler = createStartSampler({ config: config.start, lapLength, halfWidthsAt });
