@@ -4,7 +4,7 @@ import R from '@dimforge/rapier3d-compat';
 import { createVehicle } from './vehicle.js';
 import { detectImpact } from './damage.js';
 import { isLost } from '../track/respawnRule.js';
-import { ROLLOVER } from '../config.js';
+import { DRIVING_ASSISTS, ROLLOVER } from '../config.js';
 
 const zero = { x: 0, y: 0, z: 0 };
 const differs = (value, saved) => Object.keys(saved).some((key) => value[key] !== saved[key]);
@@ -25,10 +25,14 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     damage: options.damage ?? true,
     tyreWear: options.tyreWear ?? true,
     fixedGrip: options.fixedGrip ?? false,
+    assists: options.assists ?? !training,
   };
+  const counters = { autoBrake: 0, recoveries: 0, lostRespawns: 0 };
   function build(model) {
     if (!sets.has(model)) sets.set(model, newTyres(weather.ambientC));
-    return createVehicle(world, model, spawn, { ...options, fixedGrip: run.fixedGrip, tyreWear: run.tyreWear, weather, tyres: sets.get(model) });
+    return createVehicle(world, model, spawn, {
+      ...options, fixedGrip: run.fixedGrip, tyreWear: run.tyreWear, assists: run.assists, weather, tyres: sets.get(model),
+    });
   }
   let car = build(id);
   let termination = null;
@@ -95,19 +99,28 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     safe = pose;
     recovery = pose;
     waitingForRelease = false;
+    counters.autoBrake = 0;
+    counters.recoveries = 0;
+    counters.lostRespawns = 0;
   }
   reset();
 
-  // Switches the run-profile flags in place: lamp collisions, impact damage, tyre wear and fixed grip.
-  // Turning damage off also clears the damage that is already on the car, so a run without damage
-  // starts clean. snapshot() and restore() bring the earlier state back.
+  // Switches the run-profile flags in place: lamp collisions, impact damage, tyre wear, fixed grip
+  // and driving assists. Turning damage off also clears the damage that is already on the car, so
+  // a run without damage starts clean. snapshot() and restore() bring the earlier state back.
   function setRunProfile(profile) {
     for (const key of Object.keys(run)) {
       if (typeof profile[key] !== 'boolean') throw new TypeError(`Run profile ${key} must be true or false`);
     }
     if (profile.lamps && !spawn.lamps) throw new RangeError('This world was built without lamp posts');
     if (run.damage && !profile.damage) clearDamage();
-    run = { lamps: profile.lamps, damage: profile.damage, tyreWear: profile.tyreWear, fixedGrip: profile.fixedGrip };
+    run = {
+      lamps: profile.lamps,
+      damage: profile.damage,
+      tyreWear: profile.tyreWear,
+      fixedGrip: profile.fixedGrip,
+      assists: profile.assists,
+    };
     car.setRunProfile(run);
     spawn.lamps?.setCollidable(run.lamps);
   }
@@ -203,16 +216,19 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     impact = null;
     const drive = Boolean(input.throttle);
     if (!drive) waitingForRelease = false;
-    if (!training && parked && (!drive || waitingForRelease)) {
+    if (run.assists && parked && (!drive || waitingForRelease)) {
       car.updateSteering(input.steering);
       return 'parked';
     }
     parked = false;
-    // Only the interactive driver gets automatic braking on pedal release.
+    // Only the interactive driver with assists gets automatic braking on pedal release.
+    const brake = input.brake ?? 0;
+    const automaticBrake = run.assists && !drive && brake === 0;
+    if (automaticBrake) counters.autoBrake += 1;
     car.update({
       ...input,
       throttle: (input.throttle ?? 0) * (1 - damage() * 0.006),
-      brake: training || drive || input.brake ? input.brake : 0.35,
+      brake: automaticBrake ? DRIVING_ASSISTS.releaseBrake : brake,
     });
     // Sample after tyre and drag impulses to isolate collision losses.
     const velocity = car.body.linvel();
@@ -238,15 +254,33 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     const onCatchAll = Boolean(hit) && !spawn.groundSurfaces.has(hit.collider.handle) && !spawn.walls?.has(hit.collider.handle);
     const lost = isLost({ y: p.y, floorY: spawn.floorY, onCatchAll, roadDistance: spawn.roadDistance(p.x, p.z) });
     const tipped = 1 - 2 * (q.x * q.x + q.z * q.z) < ROLLOVER.uprightMin;
-    if (training && (lost || tipped || damage() >= 100)) {
-      termination = lost ? 'off-map' : tipped ? 'rollover' : 'damage';
-      return 'terminated';
-    }
-    if (lost || tipped) {
+    function recover() {
+      counters.recoveries += 1;
       const finalImpact = impact;
       reset(true);
       impact = finalImpact;
       return 'recovered';
+    }
+    if (lost) {
+      if (training) {
+        termination = 'off-map';
+        return 'terminated';
+      }
+      // The isLost respawn stays in AI drive as a safety net, but it is counted as a failure.
+      counters.lostRespawns += 1;
+      return recover();
+    }
+    if (tipped) {
+      // Live driving with assists recovers from a rollover; without them it fails like training.
+      if (training || !run.assists) {
+        termination = 'rollover';
+        return 'terminated';
+      }
+      return recover();
+    }
+    if (damage() >= 100 && (training || !run.assists)) {
+      termination = 'damage';
+      return 'terminated';
     }
     if (hit && spawn.groundSurfaces.has(hit.collider.handle) && [0, 1, 2, 3].every((i) => car.controller.wheelIsInContact(i))) {
       safe = {
@@ -256,7 +290,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
         yaw: Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)),
       };
       const v = car.body.linvel();
-      if (!training && !drive && Math.hypot(v.x, v.z) < 0.25) park();
+      if (run.assists && !drive && Math.hypot(v.x, v.z) < DRIVING_ASSISTS.parkSpeedMs) park();
     }
     return 'advanced';
   }
@@ -270,6 +304,12 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     },
     get telemetry() { return sensors.reading; },
     get runProfile() { return { ...run }; },
+    /** Ticks where automatic braking on pedal release intervened since the last restart. */
+    get autoBrakeCount() { return counters.autoBrake; },
+    /** Checkpoint recoveries since the last restart (off-map or rollover safety nets). */
+    get recoveryCount() { return counters.recoveries; },
+    /** Recoveries caused by the isLost rule specifically since the last restart. */
+    get lostRespawnCount() { return counters.lostRespawns; },
     setRunProfile,
     snapshot,
     restore,
