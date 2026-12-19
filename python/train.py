@@ -81,13 +81,17 @@ class RecordRun(BaseCallback):
         if summary is None:
             print(f"step {self.num_timesteps}: no episode ended", flush=True)
             return
+        speed = summary["no_progress_mean_speed_mps"]
         print(f"step {self.num_timesteps}: {summary['episodes']} episodes, progress mean "
               f"{summary['mean_progress_m']:.1f} m max {summary['max_progress_m']:.1f} m, length "
               f"{summary['mean_length']:.0f}, laps {summary['laps']}, return {summary['mean_return']:.3f}, "
-              f"{summary['reasons']}", flush=True)
+              f"{summary['reasons']}, no-progress {summary['no_progress_share']:.0%} (stalls "
+              f"{summary['stall_share']:.0%}, speed {'n/a' if speed is None else f'{speed:.1f} m/s'})", flush=True)
         self.log_writer.writerow([self.num_timesteps, summary["episodes"], summary["mean_progress_m"],
                                   summary["max_progress_m"], summary["mean_length"], summary["laps"],
-                                  summary["mean_return"], json.dumps(summary["reasons"], sort_keys=True)])
+                                  summary["mean_return"], json.dumps(summary["reasons"], sort_keys=True),
+                                  summary["no_progress_share"], summary["stall_share"],
+                                  summary["no_progress_median_progress_m"], summary["no_progress_mean_speed_mps"]])
         self.log_file.flush()
 
     def _on_rollout_start(self):
