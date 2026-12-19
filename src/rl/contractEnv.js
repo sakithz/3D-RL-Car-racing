@@ -1,0 +1,164 @@
+/**
+ * One training environment that follows the RL interface contract (docs/rl-contract.md).
+ *
+ * This is the only place that joins the pieces: the physics environment (env.js), the action mapper,
+ * the lap tracker, the observation builder, the reward and the termination rules. The bridge worker
+ * calls it and nothing else, so the bridge cannot drift from the contract. Observations, rewards and
+ * termination reasons all come from here, in Node.
+ *
+ *   contract.reset(options, seed)  starts an episode and returns { obs, info }.
+ *   contract.step(action)          runs one decision (decisionTicks physics ticks) with the action
+ *                                  [steer, throttleBrake] and returns { obs, reward, terminated,
+ *                                  truncated, info }. It does not reset: the caller does that.
+ *   contract.dispose()             frees the physics world.
+ */
+import { ACTION_MAPPER_CONFIG, createActionMapper } from './actionMapper.js';
+import { ENV_DEFAULTS, RESET_DEFAULTS } from './defaults.js';
+import { createEnv } from './env.js';
+import { OBSERVATION_CONFIG, OBSERVATION_SIZE, createObsBuilder } from './obsBuilder.js';
+import { REWARD_CONFIG, createReward } from './reward.js';
+import { TERMINATION_CONFIG, createTermination, isTerminatedReason } from './termination.js';
+import { curvatureAt, halfWidthsAt, loadCentreline } from '../track/centreline.js';
+import { createLapProgress } from '../track/lapProgress.js';
+
+/** Settings of the contract environment. */
+export const CONTRACT_ENV_CONFIG = Object.freeze({
+  /** Physics ticks that one decision holds the same controls for (docs/rl-contract.md). */
+  decisionTicks: 4,
+  /** Time step for the first projection of the car onto the centreline after a reset, s. */
+  initialProgressDtS: 0,
+  /** The action before the first decision: no steering, coasting. */
+  initialAction: Object.freeze([0, 0]),
+});
+
+/** Number of values in one action: [steer, throttleBrake]. */
+export const ACTION_SIZE = 2;
+
+/** Lower and upper bound of every action value, from the action mapper. */
+export const ACTION_LOW = Object.freeze([ACTION_MAPPER_CONFIG.steerMin, ACTION_MAPPER_CONFIG.throttleBrakeMin]);
+export const ACTION_HIGH = Object.freeze([ACTION_MAPPER_CONFIG.steerMax, ACTION_MAPPER_CONFIG.throttleBrakeMax]);
+
+function progressSample(state, dt) {
+  return {
+    x: state.position.x,
+    z: state.position.z,
+    headingRad: state.yaw,
+    speed: state.localVelocity.forward,
+    dt,
+  };
+}
+
+/**
+ * @param {object} settings
+ * @param {object} settings.scene the loaded track-collision scene
+ * @param {'porsche' | 'g63'} [settings.car]
+ * @param {number} [settings.seed] sensor seed
+ * @param {number} [settings.timeLimitS]
+ * @param {number} [settings.noProgressWindowS]
+ * @param {number} [settings.noProgressMetres]
+ * @param {typeof REWARD_CONFIG} [settings.rewardConfig] the reward weights; the contract's by default
+ */
+export async function createContractEnv(settings) {
+  const options = { ...ENV_DEFAULTS, ...settings };
+  const { decisionTicks, initialProgressDtS, initialAction } = CONTRACT_ENV_CONFIG;
+  const env = await createEnv({
+    scene: options.scene,
+    car: options.car,
+    seed: options.seed,
+    timeLimitS: options.timeLimitS,
+    noProgressWindowS: options.noProgressWindowS,
+    noProgressMetres: options.noProgressMetres,
+    profile: 'training',
+    progress: 'lap',
+  });
+  const lapProgress = createLapProgress(loadCentreline());
+  const obsBuilder = createObsBuilder({ curvatureAt, halfWidthsAt }, OBSERVATION_CONFIG);
+  const reward = createReward(options.rewardConfig ?? REWARD_CONFIG);
+  const termination = createTermination({
+    track: { halfWidthsAt },
+    config: {
+      ...TERMINATION_CONFIG,
+      timeLimitS: options.timeLimitS,
+      noProgressWindowS: options.noProgressWindowS,
+      noProgressMetres: options.noProgressMetres,
+      tickSeconds: env.timeStepSeconds,
+    },
+  });
+  const mapper = createActionMapper();
+
+  let state = null;
+  let previous = null;
+  let baseSMax = 0;
+  let lapTimeS = 0;
+  let ended = true;
+
+  function reset(startOptions = {}, seed) {
+    const start = { ...RESET_DEFAULTS, ...startOptions };
+    state = env.reset(seed === undefined ? start : { ...start, seed });
+    lapProgress.reset(start.startS);
+    const projected = lapProgress.update(progressSample(state, initialProgressDtS));
+    termination.reset();
+    mapper.reset();
+    // Progress is counted from where the car stands after settling, so the per-decision progress adds up to sMax.
+    baseSMax = projected.sMax;
+    previous = { sMax: 0, laps: projected.laps, action: [...initialAction] };
+    lapTimeS = 0;
+    ended = false;
+    return {
+      obs: obsBuilder.build(state, projected, initialAction),
+      info: { termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0 },
+    };
+  }
+
+  function step(action) {
+    if (ended) throw new Error('The episode has ended. Call reset() before step().');
+    const controls = mapper.map(action, { forwardSpeedMps: state.localVelocity.forward });
+    const run = env.stepMany(controls, decisionTicks);
+    state = run.state;
+    const dt = run.ticks * env.timeStepSeconds;
+    const progressInfo = lapProgress.update(progressSample(state, dt));
+    const contractReason = termination.update(state, progressInfo, dt);
+    const reason = contractReason ?? (run.terminated || run.truncated ? state.reason : null);
+    const terminated = run.terminated || isTerminatedReason(contractReason);
+    const truncated = reason !== null && !terminated;
+    ended = reason !== null;
+
+    const rewardInfo = {
+      sMax: progressInfo.sMax - baseSMax,
+      laps: progressInfo.laps,
+      progress: progressInfo.progressDelta,
+      action: [...action],
+    };
+    const rewardValue = reward.compute(previous, rewardInfo, action, reason);
+    const lapsDone = progressInfo.laps - previous.laps;
+    lapTimeS += dt;
+    const lapTime = lapTimeS;
+    if (lapsDone > 0) lapTimeS = 0;
+    previous = rewardInfo;
+
+    return {
+      obs: obsBuilder.build(state, progressInfo, action),
+      reward: rewardValue,
+      terminated,
+      truncated,
+      info: {
+        termination: reason,
+        progress: progressInfo.progressDelta,
+        sMax: rewardInfo.sMax,
+        laps: progressInfo.laps,
+        lapTime,
+      },
+    };
+  }
+
+  function dispose() {
+    env.dispose();
+  }
+
+  return Object.freeze({
+    reset,
+    step,
+    dispose,
+    obsSize: OBSERVATION_SIZE,
+  });
+}
