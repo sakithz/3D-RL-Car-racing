@@ -7,6 +7,7 @@ import { isLost } from '../track/respawnRule.js';
 import { ROLLOVER } from '../config.js';
 
 const zero = { x: 0, y: 0, z: 0 };
+const differs = (value, saved) => Object.keys(saved).some((key) => value[key] !== saved[key]);
 // Ticks the suspension is allowed to settle after a car is placed, before the episode starts.
 const SETTLE_TICKS = 120;
 
@@ -14,13 +15,20 @@ const SETTLE_TICKS = 120;
 // options.damage (default true) is a run-profile flag: when false, impacts are still detected
 // (for wallHit) but add no damage and damage no tyres or suspension.
 export function createDrivingPhysics(world, id, spawn, options = {}) {
-  const { training = false, damage: damageEnabled = true } = options;
+  const { training = false } = options;
   const weather = conditions(options);
   let sensors = instruments(options);
   const sets = new Map();
+  // Run-profile flags that can change while the world exists (see setRunProfile).
+  let run = {
+    lamps: Boolean(spawn.lamps),
+    damage: options.damage ?? true,
+    tyreWear: options.tyreWear ?? true,
+    fixedGrip: options.fixedGrip ?? false,
+  };
   function build(model) {
     if (!sets.has(model)) sets.set(model, newTyres(weather.ambientC));
-    return createVehicle(world, model, spawn, { ...options, weather, tyres: sets.get(model) });
+    return createVehicle(world, model, spawn, { ...options, fixedGrip: run.fixedGrip, tyreWear: run.tyreWear, weather, tyres: sets.get(model) });
   }
   let car = build(id);
   let termination = null;
@@ -90,6 +98,78 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
   }
   reset();
 
+  // Switches the run-profile flags in place: lamp collisions, impact damage, tyre wear and fixed grip.
+  // Turning damage off also clears the damage that is already on the car, so a run without damage
+  // starts clean. snapshot() and restore() bring the earlier state back.
+  function setRunProfile(profile) {
+    for (const key of Object.keys(run)) {
+      if (typeof profile[key] !== 'boolean') throw new TypeError(`Run profile ${key} must be true or false`);
+    }
+    if (profile.lamps && !spawn.lamps) throw new RangeError('This world was built without lamp posts');
+    if (run.damage && !profile.damage) clearDamage();
+    run = { lamps: profile.lamps, damage: profile.damage, tyreWear: profile.tyreWear, fixedGrip: profile.fixedGrip };
+    car.setRunProfile(run);
+    spawn.lamps?.setCollidable(run.lamps);
+  }
+
+  function clearDamage() {
+    damageByCar.clear();
+    for (const tyres of sets.values()) {
+      for (const tyre of tyres) {
+        tyre.wheelDamage = 0;
+        tyre.suspensionDamage = 0;
+        tyre.toeRad = 0;
+      }
+    }
+  }
+
+  // Everything a run profile can change: the flags, weather, damage, tyre state and lamp posts.
+  // The car's own position and velocity are not part of it.
+  function snapshot() {
+    const lamps = spawn.lamps ? spawn.lamps.lamps.map((lamp) => ({
+      health: lamp.health,
+      broken: lamp.broken,
+      collidable: lamp.collider.isEnabled(),
+      bodyType: lamp.body.bodyType(),
+      translation: { ...lamp.body.translation() },
+      rotation: { ...lamp.body.rotation() },
+      linvel: { ...lamp.body.linvel() },
+      angvel: { ...lamp.body.angvel() },
+    })) : null;
+    return {
+      run: { ...run },
+      weather: { ...weather },
+      damage: [...damageByCar],
+      tyres: [...sets].map(([model, tyres]) => [model, tyres.map((tyre) => ({ ...tyre }))]),
+      lamps,
+    };
+  }
+
+  function restore(saved) {
+    setRunProfile(saved.run);
+    Object.assign(weather, saved.weather);
+    damageByCar.clear();
+    for (const [id, value] of saved.damage) damageByCar.set(id, value);
+    for (const [model, tyres] of saved.tyres) {
+      const live = sets.get(model);
+      if (!live) throw new Error(`No tyres for ${model} to restore`);
+      tyres.forEach((tyre, i) => Object.assign(live[i], tyre));
+    }
+    saved.lamps?.forEach((state, i) => {
+      const lamp = spawn.lamps.lamps[i];
+      const body = lamp.body;
+      lamp.health = state.health;
+      lamp.broken = state.broken;
+      if (body.bodyType() !== state.bodyType) body.setBodyType(state.bodyType, false);
+      // Rapier renormalises a quaternion on every write, so a pose that is already right is left alone.
+      if (differs(body.translation(), state.translation)) body.setTranslation(state.translation, false);
+      if (differs(body.rotation(), state.rotation)) body.setRotation(state.rotation, false);
+      if (differs(body.linvel(), state.linvel)) body.setLinvel(state.linvel, false);
+      if (differs(body.angvel(), state.angvel)) body.setAngvel(state.angvel, false);
+      lamp.collider.setEnabled(state.collidable);
+    });
+  }
+
   // Player-requested reset: stay where the car is, unlike automatic recovery, which uses the last checkpoint.
   function relocate() {
     const p = car.body.translation();
@@ -141,7 +221,7 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
     if (!cooldown) {
       impact = detectImpact(world, car, spawn, velocity);
       if (impact) {
-        if (damageEnabled) {
+        if (run.damage) {
           damageByCar.set(car.id, Math.min(100, damage() + impact.amount));
           damageCorners(car, impact);
           if (impact.type === 'lamp') spawn.lamps?.hit(impact, car.body, velocity);
@@ -189,6 +269,10 @@ export function createDrivingPhysics(world, id, spawn, options = {}) {
       Object.assign(weather, conditions({ ...weather, ambientC, wetness }));
     },
     get telemetry() { return sensors.reading; },
+    get runProfile() { return { ...run }; },
+    setRunProfile,
+    snapshot,
+    restore,
     repair() {
       damageByCar.delete(car.id);
       car.tyres.splice(0, 4, ...newTyres(weather.ambientC));
