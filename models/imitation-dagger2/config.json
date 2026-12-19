@@ -1,0 +1,23 @@
+{
+  "vector": {
+    "workers": 4,
+    "per_worker": 2,
+    "config": {
+      "backend": "real",
+      "seed": 42,
+      "timeLimitS": 400,
+      "start": {
+        "mode": "fixed"
+      }
+    }
+  },
+  "ppo": {
+    "seed": 42
+  },
+  "threads": 1,
+  "imitation": {
+    "recording": "300,600 samples, 167 clean whole-lap episodes (burst noise, steer std 0 / 0.002 / 0.005 / 0.01), docs/imitation.md",
+    "pretrain": "2x256 MLP, MSE, 60 epochs",
+    "dagger_iteration": 2
+  }
+}
