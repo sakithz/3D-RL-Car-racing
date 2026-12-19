@@ -54,10 +54,14 @@
         <div><dt>Damage</dt><dd id="hud-damage">0%</dd></div>
       </dl>
       <button id="ai-drive" type="button" aria-pressed="false" hidden>AI drive</button>
+      <label id="ai-realistic-option" class="ai-option" hidden>
+        <input id="ai-realistic" type="checkbox">
+        <span>Realistic mode <small>The policy was not trained for it.</small></span>
+      </label>
       <small id="ai-timings" hidden></small>
       <section id="lap-chart" aria-label="Lap history" hidden>
-        <header>Lap times <span>Lap bot <strong></strong></span></header>
-        <svg role="img" aria-label="Recent lap times with dashed lap bot reference"></svg>
+        <header>Lap times</header>
+        <svg role="img" aria-label="Recent lap times with dashed reference lines for the lap bot at 20.75 and 16 metres per second"></svg>
         <output></output>
       </section>
       <div id="hud-cluster">
