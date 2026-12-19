@@ -13,6 +13,27 @@ from racing_env.vector import RacingVecEnv
 
 NETWORK = [256, 256]
 DEFAULT_LOG_EVERY = 20_000  # steps between progress log lines
+THROTTLE_BRAKE_INDEX = 1  # position of throttleBrake in the action [steer, throttleBrake]
+
+
+def build_policy(env, config, tensorboard_log):
+    """PPO with the exploration settings of config["policy"] (all optional, units in the key names):
+
+    log_std_init                 log of the starting action standard deviation (-1.0 is std 0.37; SB3's default is 0)
+    initial_mean_throttle_brake  the policy's starting mean throttleBrake, in action units [-1, 1]
+    The entropy coefficient is a PPO setting: config["ppo"]["ent_coef"].
+    """
+    policy = config.get("policy", {})
+    kwargs = {"net_arch": NETWORK}
+    if "log_std_init" in policy:
+        kwargs["log_std_init"] = policy["log_std_init"]
+    model = PPO("MlpPolicy", env, policy_kwargs=kwargs, tensorboard_log=tensorboard_log,
+                device="cpu", **config["ppo"])
+    if "initial_mean_throttle_brake" in policy:
+        # The action head starts near zero weights, so its bias is the mean action.
+        with torch.no_grad():
+            model.policy.action_net.bias[THROTTLE_BRAKE_INDEX] = policy["initial_mean_throttle_brake"]
+    return model
 DEFAULT_CONFIG = Path(__file__).with_name("dry-run.json")
 
 
@@ -93,14 +114,13 @@ def main():
         logs = str(args.out / "tensorboard")
         if args.resume:
             saved = json.loads((args.resume / "config.json").read_text())
-            if any(saved[key] != config[key] for key in ("vector", "ppo")):
-                raise ValueError("Resume requires matching vector and PPO settings")
+            if any(saved.get(key) != config.get(key) for key in ("vector", "ppo", "policy")):
+                raise ValueError("Resume requires matching vector, PPO and policy settings")
             env = VecNormalize.load(str(args.resume / "normalize.pkl"), base)
             model = PPO.load(args.resume / "policy.zip", env=env, device="cpu", tensorboard_log=logs)
         else:
             env = VecNormalize(base, norm_obs=True, norm_reward=False)
-            model = PPO("MlpPolicy", env, policy_kwargs={"net_arch": NETWORK},
-                        tensorboard_log=logs, device="cpu", **config["ppo"])
+            model = build_policy(env, config, logs)
         remaining = config["steps"] - model.num_timesteps
         rollout = env.num_envs * model.n_steps
         if remaining <= 0 or remaining % rollout or config["checkpoint_every"] <= 0 or config["checkpoint_every"] % rollout:
