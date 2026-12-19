@@ -18,6 +18,7 @@ import { createEnv } from './env.js';
 import { OBSERVATION_CONFIG, OBSERVATION_SIZE, createObsBuilder } from './obsBuilder.js';
 import { REWARD_CONFIG, createReward } from './reward.js';
 import { TERMINATION_CONFIG, createTermination, isTerminatedReason } from './termination.js';
+import { SEGMENT_DONE_REASON } from './trainingSegment.js';
 import { curvatureAt, halfWidthsAt, loadCentreline } from '../track/centreline.js';
 import { createLapProgress } from '../track/lapProgress.js';
 
@@ -57,6 +58,7 @@ function progressSample(state, dt) {
  * @param {number} [settings.noProgressWindowS]
  * @param {number} [settings.noProgressMetres]
  * @param {typeof REWARD_CONFIG} [settings.rewardConfig] the reward weights; the contract's by default
+ * @param {number | null} [settings.segmentEndS] lap distance at which the episode ends as a success, m; none by default
  */
 export async function createContractEnv(settings) {
   const options = { ...ENV_DEFAULTS, ...settings };
@@ -85,8 +87,10 @@ export async function createContractEnv(settings) {
     },
   });
   const mapper = createActionMapper();
+  const segmentEndS = options.segmentEndS ?? null;
 
   let state = null;
+  let startS = 0;
   let previous = null;
   let baseSMax = 0;
   let lapTimeS = 0;
@@ -94,6 +98,7 @@ export async function createContractEnv(settings) {
 
   function reset(startOptions = {}, seed) {
     const start = { ...RESET_DEFAULTS, ...startOptions };
+    startS = start.startS;
     state = env.reset(seed === undefined ? start : { ...start, seed });
     lapProgress.reset(start.startS);
     const projected = lapProgress.update(progressSample(state, initialProgressDtS));
@@ -118,13 +123,16 @@ export async function createContractEnv(settings) {
     const dt = run.ticks * env.timeStepSeconds;
     const progressInfo = lapProgress.update(progressSample(state, dt));
     const contractReason = termination.update(state, progressInfo, dt);
-    const reason = contractReason ?? (run.terminated || run.truncated ? state.reason : null);
+    const sMax = progressInfo.sMax - baseSMax;
+    const finishedSegment = segmentEndS !== null && startS + sMax >= segmentEndS;
+    // A crash or a limit this decision outranks reaching the end of the segment.
+    const reason = contractReason ?? (run.terminated || run.truncated ? state.reason : null) ?? (finishedSegment ? SEGMENT_DONE_REASON : null);
     const terminated = run.terminated || isTerminatedReason(contractReason);
     const truncated = reason !== null && !terminated;
     ended = reason !== null;
 
     const rewardInfo = {
-      sMax: progressInfo.sMax - baseSMax,
+      sMax,
       laps: progressInfo.laps,
       progress: progressInfo.progressDelta,
       action: [...action],
