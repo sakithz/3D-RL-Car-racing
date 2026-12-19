@@ -15,19 +15,20 @@ def benchmark(backend, workers):
     batch = workers * ENVS
     assert STEPS % batch == 0
     with ExitStack() as stack:
-        pool = [stack.enter_context(NodeWorker(ENVS, backend, auto=True)) for _ in range(workers)]
+        pool = [stack.enter_context(NodeWorker({"nEnvs": ENVS, "backend": backend, "seed": SEED}))
+                for _ in range(workers)]
         spec = pool[0].spec
-        limits = list(zip(spec["low"], spec["high"]))
+        limits = list(zip(spec["actionLow"], spec["actionHigh"]))
         for worker in pool:
-            worker.request("reset", rows=[{"seed": SEED}] * ENVS)
+            worker.request(type="reset")
         start = perf_counter()
         seen = 0
         for _ in range(STEPS // batch):
             for worker in pool:
                 actions = [[rng.uniform(lo, hi) for lo, hi in limits] for _ in range(ENVS)]
-                worker.send("step", rows=actions)
+                worker.send(type="step", actions=actions)
             for worker in pool:
-                seen += len(worker.receive())
+                seen += len(worker.receive()["reward"])
         elapsed = perf_counter() - start
         assert seen == STEPS
         print(backend, workers, ENVS, seen, f"{elapsed:.3f}s {seen/elapsed:.1f} steps/s", flush=True)
