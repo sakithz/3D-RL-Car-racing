@@ -4,7 +4,7 @@ import { frictionFactor, newTyres, updateTyre } from './tyres.js';
 import { createBurnoutTyres } from './burnoutTyres.js';
 import R from '@dimforge/rapier3d-compat';
 import dimensions from '../../assets/processed/car-measurements.json' with { type: 'json' };
-import { GRIP, PHYSICS } from '../config.js';
+import { DRIVING_ASSISTS, GRIP, PHYSICS } from '../config.js';
 
 // Simulation tuning. Body origin is at the mass centre above the axle midpoint.
 export const tuning = {
@@ -50,9 +50,12 @@ const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, options = {}) {
   // Run-profile flags (see PROFILES in config.js). The defaults are the human profile.
   const { training = false } = options;
+  // Driving assists are switched live by setRunProfile (AI drive turns them off).
+  let assisted = options.assists ?? !training;
   // Live run-profile flags: setRunProfile changes these while the car exists (AI drive switches them).
   let fixedGrip = options.fixedGrip ?? false;
   let tyreWear = options.tyreWear ?? true;
+  const angularDamping = (on) => (on ? DRIVING_ASSISTS.angularDamping : 0);
   const { torqueScale, gripScale } = conditions({ torqueScale: tuning[id].torqueScale, ...options });
   const weather = options.weather ?? conditions(options);
   const spec = dimensions[id];
@@ -63,7 +66,7 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     R.RigidBodyDesc.dynamic()
       .setCanSleep(false)
       .setCcdEnabled(true)
-      .setAngularDamping(training ? 0 : 0.2),
+      .setAngularDamping(angularDamping(assisted)),
   );
   // Keep the chassis above kerbs and let the suspension support the vehicle.
   const floor = Math.max(spec.clearance, 0.14);
@@ -135,23 +138,29 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     const speedShare = speed / (speed + HARDCORE.weightSpeedMs);
     const heaviness = mass / HARDCORE.referenceMassKg;
     const weight = Math.max(HARDCORE.minSteeringRate, 1 - HARDCORE.weightLoss * heaviness * speedShare);
-    const steeringRate = tuning[id].steeringRate * (training ? 0.85 : HARDCORE.steering) * weight;
+    const steeringRate = tuning[id].steeringRate
+      * (assisted ? HARDCORE.steering : DRIVING_ASSISTS.fixedSteeringRateScale) * weight;
     // The bicycle angle assumes no tyre slip. Allow extra lock for slip and
-    // countersteering, keeping the full mechanical range for training.
+    // countersteering, keeping the full mechanical range without assists.
     const geometric = Math.atan2(lateralLimit * spec.wheelbase, speed * speed);
     const slipAllowance = 0.046 * speed / (speed + 15);
     // A bent tie rod can pull harder than the high-speed steering limit.
     // Preserve enough travel to let the driver counter that pull manually.
     const alignment = Math.abs(tyres[0].toeRad + tyres[1].toeRad) / 2;
-    const maxAngle = training ? 0.54 : Math.min(0.54, geometric + slipAllowance + alignment);
+    const maxAngle = assisted
+      ? Math.min(DRIVING_ASSISTS.fixedMaxSteerRad, geometric + slipAllowance + alignment)
+      : DRIVING_ASSISTS.fixedMaxSteerRad;
     const input = clamp(steering, -1, 1);
-    const target = -input * (training ? 1 : 0.82 + 0.18 * input * input) * maxAngle;
-    const rate = training
-      ? (target === 0 ? 9 : 6)
-      : (Math.abs(target) < Math.abs(angle) || target * angle < 0 ? HARDCORE.steerReturnRate : HARDCORE.steerInRate);
+    const shaping = assisted
+      ? DRIVING_ASSISTS.steerShapingBase + DRIVING_ASSISTS.steerShapingCurve * input * input
+      : 1;
+    const target = -input * shaping * maxAngle;
+    const rate = assisted
+      ? (Math.abs(target) < Math.abs(angle) || target * angle < 0 ? HARDCORE.steerReturnRate : HARDCORE.steerInRate)
+      : (target === 0 ? DRIVING_ASSISTS.fixedSteerReturnRate : DRIVING_ASSISTS.fixedSteerInRate);
     const change = (target - angle) * (1 - Math.exp(-rate * dt));
     // Winding lock on is progressive; unwinding and countersteering keep the full rate.
-    const windingOn = !training && Math.abs(target) > Math.abs(angle) && target * angle >= 0;
+    const windingOn = assisted && Math.abs(target) > Math.abs(angle) && target * angle >= 0;
     const turnRate = windingOn ? Math.min(steeringRate, maxAngle / HARDCORE.lockSeconds) : steeringRate;
     angle += clamp(change, -turnRate * dt, turnRate * dt);
     // Ackermann geometry: both front wheels turn around a common point on the rear axle.
@@ -242,9 +251,13 @@ export function createVehicle(world, id, spawn = { x: 0, y: 0, z: 0, yaw: 0 }, o
     id, tyres, powertrain: gearbox, body, controller, collider, update, updateSteering, reset, surfaces, sampleSurfaces, updateContacts, spec, com, loadedLength,
     burnoutAngle: (i) => burnoutTyres.angle(i),
     /** Grip and wear rules from a run profile. Temperature, wetness and damage still act unless fixedGrip is on. */
-    setRunProfile({ fixedGrip: grip, tyreWear: wear }) {
+    setRunProfile({ fixedGrip: grip, tyreWear: wear, assists: assist = assisted }) {
       fixedGrip = Boolean(grip);
       tyreWear = Boolean(wear);
+      if (Boolean(assist) !== assisted) {
+        assisted = Boolean(assist);
+        body.setAngularDamping(angularDamping(assisted));
+      }
     },
   };
 }
