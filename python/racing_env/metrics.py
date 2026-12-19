@@ -1,6 +1,7 @@
 """Episode bookkeeping for training: per-episode CSV, windowed progress log, best-episode replay."""
 import csv
 from collections import Counter
+from typing import NamedTuple, Optional
 
 import numpy as np
 
@@ -8,9 +9,21 @@ REPLAY_VERSION = 1
 START_KEYS = ("startS", "lateralOffset", "headingOffset", "speed")
 LOG_COLUMNS = ["step", "episodes", "mean_progress_m", "max_progress_m", "mean_length", "laps",
                "mean_return", "reasons", "no_progress_share", "stall_share", "no_progress_median_progress_m",
-               "no_progress_mean_speed_mps"]
+               "no_progress_mean_speed_mps", "no_progress_mean_throttle_brake"]
 NO_PROGRESS = "no-progress"
 STALL_MIN_PROGRESS_M = 100.0  # a no-progress episode that got further than this stopped after getting going, m
+THROTTLE_BRAKE_INDEX = 1  # position of throttleBrake in the action [steer, throttleBrake]
+
+
+class EpisodeRow(NamedTuple):
+    """What the progress log keeps of one finished episode."""
+    progress_m: float
+    length: int
+    laps: int
+    episode_return: float
+    reason: str
+    speed_mps: Optional[float]  # forward speed at the end; None when the worker does not report it
+    final_throttle_brake: float  # the throttleBrake of the last decision
 
 
 class Episodes:
@@ -51,7 +64,8 @@ class Episodes:
             if info["laps"]:
                 self.best = min(self.best or float("inf"), info["lapTime"])
             progress = info["sMax"]
-            self.window.append((progress, length, info["laps"], self.returns[index], reason, info.get("speedMps")))
+            self.window.append(EpisodeRow(progress, length, info["laps"], self.returns[index], reason,
+                                          info.get("speedMps"), self.actions[index][-1][THROTTLE_BRAKE_INDEX]))
             if self.best_episode is None or progress > self.best_episode[0]:
                 self.best_episode = (progress, self.replay(info["start"], self.actions[index]))
             self.writer.writerow([step, index, self.returns[index], length, progress, info["laps"],
@@ -82,16 +96,20 @@ class Episodes:
         rows, self.window = self.window, []
         if not rows:
             return None
-        progress, length, laps, returns, reasons, speeds = zip(*rows)
-        stopped = [(p, v) for p, r, v in zip(progress, reasons, speeds) if r == NO_PROGRESS]
-        stopped_speeds = [v for _, v in stopped if v is not None]
-        return {"episodes": len(rows), "mean_progress_m": float(np.mean(progress)),
-                "max_progress_m": float(np.max(progress)), "mean_length": float(np.mean(length)),
-                "laps": int(sum(laps)), "mean_return": float(np.mean(returns)),
-                "reasons": dict(Counter(reasons)),
+        stopped = [row for row in rows if row.reason == NO_PROGRESS]
+        stopped_speeds = [row.speed_mps for row in stopped if row.speed_mps is not None]
+        return {"episodes": len(rows), "mean_progress_m": float(np.mean([row.progress_m for row in rows])),
+                "max_progress_m": float(np.max([row.progress_m for row in rows])),
+                "mean_length": float(np.mean([row.length for row in rows])),
+                "laps": int(sum(row.laps for row in rows)),
+                "mean_return": float(np.mean([row.episode_return for row in rows])),
+                "reasons": dict(Counter(row.reason for row in rows)),
                 # Share of all episodes that ended by the no-progress limit, and the share of them that
                 # first covered more than STALL_MIN_PROGRESS_M: the car got going, then stopped.
                 "no_progress_share": len(stopped) / len(rows),
-                "stall_share": sum(p > STALL_MIN_PROGRESS_M for p, _ in stopped) / len(rows),
-                "no_progress_median_progress_m": float(np.median([p for p, _ in stopped])) if stopped else None,
-                "no_progress_mean_speed_mps": float(np.mean(stopped_speeds)) if stopped_speeds else None}
+                "stall_share": sum(row.progress_m > STALL_MIN_PROGRESS_M for row in stopped) / len(rows),
+                "no_progress_median_progress_m": (float(np.median([row.progress_m for row in stopped]))
+                                                  if stopped else None),
+                "no_progress_mean_speed_mps": float(np.mean(stopped_speeds)) if stopped_speeds else None,
+                "no_progress_mean_throttle_brake": (float(np.mean([row.final_throttle_brake for row in stopped]))
+                                                    if stopped else None)}
