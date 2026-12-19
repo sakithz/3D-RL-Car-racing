@@ -27,6 +27,11 @@ import { createExhaustFlames } from './exhaustFlames.js';
 import { loadCarScene, bindCarModel, disposeCarScene } from './model.js';
 
 const CHECKPOINT_COUNT = 16;
+const TERMINATION_LABELS = Object.freeze({
+  rollover: 'Car rolled over',
+  damage: 'Vehicle disabled',
+  'off-map': 'Off map',
+});
 
 function forwardOf(car) {
   const q = car.body.rotation();
@@ -195,15 +200,19 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   const clock = createDriveClock({
     sample: () => ({ state: readState(physics, { simTime, progressM: progress.info.sMax }), progress: progress.info }),
     tick,
-    onError: (error) => aiFailed(error),
+    onError: (error) => aiDrive(error),
   });
   const aiProfile = collision ? createAiProfile(physics, weather) : null;
-  const aiFailed = collision ? bindAiDrive(clock, notify, aiProfile) : null;
+  const aiDrive = collision ? bindAiDrive(clock, notify, aiProfile) : null;
   progress?.reset(0, progressSample(car.body, 0));
   let lapStartTime = 0;
   let lastLapTime = null;
   let bestLapTime = null;
   let wrongWay = false;
+  // Interventions counted only while AI is driving; the HUD shows the totals and each lap is
+  // marked assisted if its own count grew.
+  const aiAssists = { autoBrake: 0, recoveries: 0 };
+  let lapBaseAssists = { ...aiAssists };
 
   const message = document.getElementById('drive-message');
   let hideMessage;
@@ -242,13 +251,26 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   function tick(ai) {
     carView.capture();
     controls = ai ? { ...ai, steer: ai.steering } : human;
+    const autoBrakeBefore = physics.autoBrakeCount;
+    const recoveriesBefore = physics.recoveryCount;
     const result = physics.step(ai ?? toVehicleControls(human, car));
+    const autoBrake = physics.autoBrakeCount - autoBrakeBefore;
+    const recoveries = physics.recoveryCount - recoveriesBefore;
+    if (ai) {
+      aiAssists.autoBrake += autoBrake;
+      aiAssists.recoveries += recoveries;
+    }
     // A run without damage (AI drive's default) shows no dents either.
     if (physics.impact && physics.runProfile.damage) carView.bodyDamage.dent(physics.impact);
     if (physics.impact) audio?.impact(physics.impact);
     if (result === 'recovered') {
       resetSession();
       notify(clock.active ? 'Back on track · AI driving' : 'Back on track · Release and press the accelerator');
+      return;
+    }
+    if (result === 'terminated') {
+      const reason = TERMINATION_LABELS[physics.termination] ?? 'Episode ended';
+      aiDrive?.stop(`AI ended · ${reason} · Human control`);
       return;
     }
     if (result === 'parked') {
@@ -271,7 +293,10 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
       for (const event of result.passed) {
         if (event.type === 'checkpoint') physics.checkpoint();
         if (event.type !== 'lap') continue;
-        chart.finish(event.lapTime);
+        const assisted = aiAssists.autoBrake > lapBaseAssists.autoBrake
+          || aiAssists.recoveries > lapBaseAssists.recoveries;
+        lapBaseAssists = { ...aiAssists };
+        chart.finish(event.lapTime, assisted);
         lastLapTime = event.lapTime;
         bestLapTime = bestLapTime == null ? event.lapTime : Math.min(bestLapTime, event.lapTime);
         lapStartTime = simTime;
@@ -366,6 +391,8 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
       lastLapTime,
       bestLapTime,
       wrongWay,
+      autoBrakeCount: aiAssists.autoBrake,
+      recoveryCount: aiAssists.recoveries,
     });
   });
 
