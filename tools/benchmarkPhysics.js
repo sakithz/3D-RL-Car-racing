@@ -3,15 +3,16 @@ import R from '@dimforge/rapier3d-compat';
 import { PHYSICS, GRIP } from '../src/config.js';
 import { addPlane } from '../src/physics/carSurfaces.js';
 import { createDrivingPhysics } from '../src/physics/drivingPhysics.js';
+import { createWorldOwner } from '../src/physics/worldOwner.js';
 
 await R.init();
 const dt = PHYSICS.timeStepSeconds;
 const entry = 100 / 3.6;
 
 function measure(id, surface) {
-  const world = new R.World({ x: 0, y: -PHYSICS.gravity, z: 0 });
+  const owner = createWorldOwner(R, { x: 0, y: -PHYSICS.gravity, z: 0 }, { timeStepSeconds: dt });
+  const { world } = owner;
   try {
-    world.timestep = dt;
     const spawn = addPlane(world);
     for (const handle of spawn.groundSurfaces.keys()) spawn.groundSurfaces.set(handle, surface);
     const sim = createDrivingPhysics(world, id, spawn, { training: true });
@@ -41,7 +42,7 @@ function measure(id, surface) {
     if (Math.abs(speed()) > 0.1) throw new Error('Did not stop');
     return { id, surface, zeroTo100Seconds: ticks * dt, coastAfter5sKmh: coast, brakingMetres: body.translation().z - start };
   } finally {
-    world.free();
+    owner.dispose();
   }
 }
 
