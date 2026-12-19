@@ -1,0 +1,46 @@
+import io
+
+import numpy as np
+
+from racing_env.metrics import LOG_COLUMNS, Episodes
+
+START = {"startS": 100.0, "lateralOffset": 1.0, "headingOffset": 0.05, "speed": 20.0}
+
+
+def info(sMax=0.0, termination=None, laps=0, lapTime=0.0):
+    return {"sMax": sMax, "termination": termination, "laps": laps, "lapTime": lapTime, "start": START}
+
+
+def test_window_summary_counts_reasons_and_resets():
+    episodes = Episodes(2, io.StringIO())
+    action = np.array([0.1, 0.5])
+    episodes.update(1, [action, action], [0.5, 0.25], [False, False], [info(), info()])
+    episodes.update(2, [action, action], [0.5, -24.0], [True, True],
+                    [info(300, "time-limit"), info(10, "wall")])
+    summary = episodes.take_window()
+    assert summary["episodes"] == 2
+    assert summary["mean_progress_m"] == 155.0 and summary["max_progress_m"] == 300.0
+    assert summary["mean_length"] == 2.0 and summary["laps"] == 0
+    assert summary["reasons"] == {"time-limit": 1, "wall": 1}
+    assert summary["mean_return"] == (1.0 + (0.25 - 24.0)) / 2
+    assert episodes.take_window() is None
+
+
+def test_best_episode_is_a_replay_the_debug_viewer_can_load():
+    episodes = Episodes(1, io.StringIO(), car="g63")
+    for step, (progress, reason) in enumerate([(50, "wall"), (400, "time-limit"), (90, "wall")], start=1):
+        episodes.update(step, [np.array([step / 10, 1.0])], [0.0], [True], [info(progress, reason)])
+    replay = episodes.take_best_episode()
+    assert replay == {"version": 1, "car": "g63", "decisionTicks": 4, "startOptions": START,
+                      "actions": [[0.2, 1.0]]}
+    assert episodes.take_best_episode() is None
+
+
+def test_best_lap_time_and_csv_columns():
+    output = io.StringIO()
+    episodes = Episodes(1, output)
+    episodes.update(1, [np.zeros(2)], [0.0], [True], [info(7000, "time-limit", laps=1, lapTime=210.5)])
+    episodes.update(2, [np.zeros(2)], [0.0], [True], [info(7000, "time-limit", laps=1, lapTime=200.25)])
+    assert episodes.best == 200.25
+    assert output.getvalue().splitlines()[0] == "step,env,return,length,progress_m,laps,best_lap_s,termination_reason"
+    assert LOG_COLUMNS[:2] == ["step", "episodes"]
