@@ -16,6 +16,7 @@ import time
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 from stable_baselines3.common.callbacks import BaseCallback
@@ -55,6 +56,15 @@ def segment_starts(worker, name, count, seed):
     return json.loads(output)
 
 
+class Outcome(NamedTuple):
+    """How one evaluation episode ended."""
+    segment: str
+    reason: str
+    time_s: float
+    progress_m: float  # metres of new best progress, from the start
+    start: dict  # the start options the episode was run from
+
+
 @dataclass(frozen=True)
 class HeldOutResult:
     """The outcome of one held-out evaluation."""
@@ -76,22 +86,25 @@ class HeldOutResult:
         return (self.completion_percent, -self.time_s)
 
 
-class HeldOutEvaluator:
-    """Runs the held-out episodes on its own vector environment."""
+class BatchEvaluator:
+    """Runs deterministic episodes from explicit starts, one start per environment, on its own vector environment.
 
-    def __init__(self, worker, names, count, seed, workers, per_worker):
-        self.entries = [(name, start) for name in names for start in segment_starts(worker, name, count, seed)]
-        eval_worker = dict(worker, start={"mode": "segment", "segmentName": names[0]})
-        self.base = RacingVecEnv(workers, per_worker, eval_worker)
+    `entries` are (name, start) pairs; a start may carry its own `segmentEndS`. Episodes are run in batches of
+    `workers * per_worker`; an environment that finishes early idles on its auto-reset until the batch is done.
+    """
+
+    def __init__(self, worker, entries, workers, per_worker):
+        self.entries = list(entries)
+        self.base = RacingVecEnv(workers, per_worker, dict(worker, start={"mode": "fixed"}))
         self.env = VecNormalize(self.base, norm_obs=True, norm_reward=False, training=False)
 
     def close(self):
         self.base.close()
 
-    def evaluate(self, model):
-        began = time.perf_counter()
-        self.env.obs_rms = deepcopy(model.get_vec_normalize_env().obs_rms)
-        outcomes = []
+    def run(self, model, obs_rms=None):
+        """The outcomes of every entry, in order. `obs_rms` defaults to the model's own VecNormalize statistics."""
+        self.env.obs_rms = deepcopy(obs_rms if obs_rms is not None else model.get_vec_normalize_env().obs_rms)
+        outcomes = {}
         width = self.env.num_envs
         for first in range(0, len(self.entries), width):
             chunk = self.entries[first:first + width]
@@ -105,15 +118,29 @@ class HeldOutEvaluator:
                 for index in sorted(pending):
                     if dones[index]:
                         pending.discard(index)
-                        outcomes.append((chunk[index][0], infos[index]["termination"], infos[index]["lapTime"]))
-        return HeldOutResult(summarise(outcomes), time.perf_counter() - began)
+                        info = infos[index]
+                        outcomes[first + index] = Outcome(chunk[index][0], info["termination"], info["lapTime"],
+                                                          info["sMax"], chunk[index][1])
+        return [outcomes[position] for position in range(len(self.entries))]
+
+
+class HeldOutEvaluator(BatchEvaluator):
+    """The held-out episodes: perturbed starts at the entrance of each segment, from the held-out seed."""
+
+    def __init__(self, worker, names, count, seed, workers, per_worker):
+        entries = [(name, start) for name in names for start in segment_starts(worker, name, count, seed)]
+        super().__init__(worker, entries, workers, per_worker)
+
+    def evaluate(self, model):
+        began = time.perf_counter()
+        return HeldOutResult(summarise(self.run(model)), time.perf_counter() - began)
 
 
 def summarise(outcomes):
-    """Per-segment completion share, mean completion time and termination reasons from (segment, reason, time)."""
+    """Per-segment completion share, mean completion time and termination reasons from the outcomes."""
     per_segment = {}
-    for name in dict.fromkeys(segment for segment, _, _ in outcomes):
-        rows = [(reason, seconds) for segment, reason, seconds in outcomes if segment == name]
+    for name in dict.fromkeys(outcome.segment for outcome in outcomes):
+        rows = [(outcome.reason, outcome.time_s) for outcome in outcomes if outcome.segment == name]
         done = [seconds for reason, seconds in rows if reason == SEGMENT_DONE]
         reasons = {}
         for reason, _ in rows:
