@@ -79,6 +79,7 @@ async function hello() {
   if (!slots.length) {
     const scene = config.backend === 'stub' ? undefined : await loadScene();
     const makers = { real: createContractEnv, policy: createPolicyBackend, stub: createStubEnv };
+    const teacher = config.teacher ? (await import('../../tools/lib/referenceTeacher.js')).createReferenceTeacher({ car: config.car }) : null;
     try {
       envs = createWorkerEnvs({
         count: config.nEnvs,
@@ -90,6 +91,7 @@ async function hello() {
           noProgressWindowS: config.noProgressWindowS,
           noProgressMetres: config.noProgressMetres,
           noProgressIsFailure: config.noProgressIsFailure,
+          teacher,
           rewardConfig: config.reward,
           // The end used when a reset gives explicit options. A start drawn from the sampler carries its own.
           segmentEndS: config.start.mode === 'segment' ? config.start.segment.toS : null,
@@ -180,7 +182,10 @@ async function step(msg) {
         if (config.autoReset) {
           row.info.terminalObs = row.obs;
           slot.start = slot.sampler.next();
-          row.obs = env.reset(slot.start).obs;
+          const next = env.reset(slot.start);
+          row.obs = next.obs;
+          // The label of the new episode's first state; the terminal row's own teacherAction belongs to the last state.
+          if (next.info.teacherAction) row.info.nextTeacherAction = next.info.teacherAction;
         } else {
           slot.finished = true;
         }
