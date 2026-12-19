@@ -11,6 +11,7 @@ A profile is a set of flags in `PROFILES` in `src/config.js`. The physics and th
 | Flag | `human` (the game) | `training` (the environment) |
 | --- | --- | --- |
 | `training` (training driving rules) | no | yes |
+| `assists` (live-game driving aids) | yes | no |
 | `lamps` (road lamp posts exist) | yes | no |
 | `damage` (impacts add damage and damage tyres) | yes | no |
 | `tyreWear` (tyres wear as they work) | yes | no |
@@ -19,6 +20,10 @@ A profile is a set of flags in `PROFILES` in `src/config.js`. The physics and th
 
 - `training` is the existing training driving rules: no automatic braking when the pedal is released,
   and the episode ends on a rollover or off-map. The game keeps its own rules.
+- `assists` is the live-game driving aids: the parking/release interlock, automatic braking on pedal
+  release, speed-based steering limits and joystick shaping, extra angular damping, and rollover
+  checkpoint recovery. With `assists` off the fixed training handling is used. AI drive turns them
+  off unless Realistic mode is on; it keeps only the `isLost` off-map respawn, counted as a failure.
 - `fixedGrip` means tyre temperature, tyre wear, wetness and tyre damage do not change grip in
   training. The surface ratios in `GRIP` and the grip scale still apply.
 - Impacts are still detected in training, so `wallHit` works. Nothing is applied to the car:
