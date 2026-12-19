@@ -1,0 +1,33 @@
+
+> 3d-rl-car-racing@0.1.0 track:lapbot
+> node tools/lapBot.js
+
+
+20 m/s, lamp posts on: clean lap, 335.0 s, impacts {}
+
+20 m/s, lamp posts removed: clean lap, 335.0 s, impacts {}
+
+40 m/s, lamp posts on: reached the end with 8 failure(s), 191.9 s, impacts {"wall":1}
+  s  198 m   x   667   z  -954     1.6 m/s   damage (wall)
+  s 2194 m   x   558   z   937    36.1 m/s   off-track left
+  s 2424 m   x   418   z  1077    36.0 m/s   off-track left
+  s 2761 m   x    78   z  1053    38.2 m/s   off-track left
+  s 3035 m   x   301   z   960    38.5 m/s   off-track right
+  s 3710 m   x   327   z   366    -4.0 m/s   off-track right
+  s 4214 m   x  -124   z   572    36.8 m/s   off-track left
+  s 4625 m   x  -471   z   549    38.3 m/s   off-track left
+
+40 m/s, lamp posts removed: reached the end with 8 failure(s), 191.9 s, impacts {"wall":1}
+  s  198 m   x   667   z  -954     1.6 m/s   damage (wall)
+  s 2194 m   x   558   z   937    36.1 m/s   off-track left
+  s 2424 m   x   418   z  1077    36.0 m/s   off-track left
+  s 2761 m   x    78   z  1053    38.2 m/s   off-track left
+  s 3035 m   x   301   z   960    38.5 m/s   off-track right
+  s 3710 m   x   327   z   366    -4.0 m/s   off-track right
+  s 4214 m   x  -124   z   572    36.8 m/s   off-track left
+  s 4625 m   x  -471   z   549    38.3 m/s   off-track left
+
+lamp posts within half-width + 1 m of the centreline: 3 of 179 (0 on the asphalt)
+  #139   s  428 m   x  789.0   z  -764.5    7.5 m left    edge at 6.6 m   in margin
+  #141   s  489 m   x  813.3   z  -706.9    7.4 m left    edge at 6.6 m   in margin
+  # 13   s 2330 m   x  468.7   z   998.4    5.6 m right   edge at 4.8 m   in margin

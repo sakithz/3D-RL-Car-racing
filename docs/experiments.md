@@ -3,6 +3,9 @@
 Every training run, with the commit it ran on, exactly what changed and what came out. One change per
 experiment, so the differences between results can be put down to that change.
 
+The follow-up work (environment unification, a rerun of the same configs on merged `main`, shortcut checks, fixed-start
+evaluation) is in [post-e2-report.md](post-e2-report.md).
+
 Reproduce a run: `python python/train.py --config python/experiments/<name>.json --out runs/<name>`.
 Summarise it: `python python/summarise_run.py runs/<name>`. The `runs/` folder is git-ignored; it holds
 `progress.csv` (a line per 20,000 steps), `episodes.csv` (a line per episode), a checkpoint every 100,000

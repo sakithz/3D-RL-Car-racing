@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDriveClock } from '../src/ai/driveClock.js';
-import { createLapHistory, LAP_BOT } from '../src/ui/lapHistory.js';
+import { createLapHistory, LAP_REFERENCES } from '../src/ui/lapHistory.js';
 import { createLapTracker, createCheckpoints } from '../src/track/checkpoints.js';
 import { createLapSource } from '../src/rl/progress.js';
 import { pointAt, lapLength } from '../src/track/centreline.js';
@@ -74,7 +74,7 @@ test('ordered gates count a full Spa lap from the shared projection, including t
   assert.deepEqual(tracker.laps, [{ lap: 1, time: Math.ceil(lapLength) * dt }]);
 });
 
-test('lap history reloads driver attribution and keeps one lap bot reference', () => {
+test('lap history reloads driver attribution and keeps player laps only', () => {
   let value;
   const storage = () => ({ getItem: () => value, setItem: (_, data) => { value = data; } });
   const history = createLapHistory(storage);
@@ -86,7 +86,7 @@ test('lap history reloads driver attribution and keeps one lap bot reference', (
   history.driving(false);
   history.finish(410);
   assert.deepEqual(createLapHistory(storage).laps, [
-    LAP_BOT, { driver: 'Human', seconds: 390 }, { driver: 'AI', seconds: 420 },
+    { driver: 'Human', seconds: 390 }, { driver: 'AI', seconds: 420 },
     { driver: 'Human + AI', seconds: 410 },
   ]);
 });
@@ -100,7 +100,7 @@ test('unavailable, corrupt or full storage preserves in-memory timing', () => {
     const history = createLapHistory(storage);
     history.driving(true);
     history.finish(400);
-    assert.deepEqual(history.laps, [LAP_BOT, { driver: 'AI', seconds: 400 }]);
+    assert.deepEqual(history.laps, [{ driver: 'AI', seconds: 400 }]);
   }
 });
 
@@ -118,4 +118,10 @@ test('inference failure returns control to the human without skipping physics', 
   assert.equal(reported, failure);
   assert.equal(clock.active, false);
   assert.deepEqual(ticks, [null, null]);
+});
+
+test('the chart has two reference laps, labelled by speed, and the faster one is first', () => {
+  assert.deepEqual(LAP_REFERENCES.map(reference => reference.speedMs), [20.75, 16]);
+  assert.deepEqual(LAP_REFERENCES.map(reference => reference.lamps), [false, true]);
+  assert.ok(LAP_REFERENCES[0].seconds < LAP_REFERENCES[1].seconds);
 });

@@ -123,6 +123,13 @@ export function addRoadLamps(world, places, walls) {
     lamps,
     hit,
     pose,
+    /** Off: the posts stay in the world and keep their state, but cars pass through them. */
+    setCollidable(on) {
+      for (const lamp of lamps) lamp.collider.setEnabled(Boolean(on));
+    },
+    get collidable() {
+      return lamps.length === 0 || lamps[0].collider.isEnabled();
+    },
     get brokenCount() {
       return lamps.filter((lamp) => lamp.broken).length;
     },

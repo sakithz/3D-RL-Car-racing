@@ -1,0 +1,191 @@
+{
+  "screen": [
+    {
+      "checkpoint": "100000",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 0.0,
+      "mean_time_s": 7.066666666666661,
+      "mean_completion_s": null,
+      "mean_progress_m": 22.391592738490772,
+      "reasons": {
+        "no-progress": 1
+      }
+    },
+    {
+      "checkpoint": "200000",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 1.0,
+      "mean_time_s": 25.99999999999993,
+      "mean_completion_s": 25.99999999999993,
+      "mean_progress_m": 1015.510910803182,
+      "reasons": {
+        "segmentDone": 1
+      }
+    },
+    {
+      "checkpoint": "300000",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 0.0,
+      "mean_time_s": 40.0500000000003,
+      "mean_completion_s": null,
+      "mean_progress_m": 966.3003244141171,
+      "reasons": {
+        "no-progress": 1
+      }
+    },
+    {
+      "checkpoint": "400000",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 1.0,
+      "mean_time_s": 26.93333333333326,
+      "mean_completion_s": 26.93333333333326,
+      "mean_progress_m": 1014.7998747991439,
+      "reasons": {
+        "segmentDone": 1
+      }
+    },
+    {
+      "checkpoint": "500000",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 1.0,
+      "mean_time_s": 26.666666666666593,
+      "mean_completion_s": 26.666666666666593,
+      "mean_progress_m": 1014.8602831246983,
+      "reasons": {
+        "segmentDone": 1
+      }
+    },
+    {
+      "checkpoint": "600000",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 1.0,
+      "mean_time_s": 27.46666666666659,
+      "mean_completion_s": 27.46666666666659,
+      "mean_progress_m": 1014.0373184849395,
+      "reasons": {
+        "segmentDone": 1
+      }
+    },
+    {
+      "checkpoint": "700000",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 1.0,
+      "mean_time_s": 30.99999999999991,
+      "mean_completion_s": 30.99999999999991,
+      "mean_progress_m": 1013.4591566538279,
+      "reasons": {
+        "segmentDone": 1
+      }
+    },
+    {
+      "checkpoint": "800000",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 1.0,
+      "mean_time_s": 27.399999999999924,
+      "mean_completion_s": 27.399999999999924,
+      "mean_progress_m": 1013.7641229414489,
+      "reasons": {
+        "segmentDone": 1
+      }
+    },
+    {
+      "checkpoint": "900000",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 1.0,
+      "mean_time_s": 26.266666666666595,
+      "mean_completion_s": 26.266666666666595,
+      "mean_progress_m": 1013.3700728149936,
+      "reasons": {
+        "segmentDone": 1
+      }
+    },
+    {
+      "checkpoint": "final",
+      "episodes": 1,
+      "start": {
+        "startS": 1108.0,
+        "speed": 20,
+        "lateralOffset": 0,
+        "headingOffset": 0
+      },
+      "completion_rate": 1.0,
+      "mean_time_s": 25.866666666666596,
+      "mean_completion_s": 25.866666666666596,
+      "mean_progress_m": 1013.8139006438851,
+      "reasons": {
+        "segmentDone": 1
+      }
+    }
+  ],
+  "best": {
+    "checkpoint": "final",
+    "episodes": 20,
+    "start": {
+      "startS": 1108.0,
+      "speed": 20,
+      "lateralOffset": 0,
+      "headingOffset": 0
+    },
+    "completion_rate": 1.0,
+    "mean_time_s": 25.866666666666596,
+    "mean_completion_s": 25.866666666666596,
+    "mean_progress_m": 1013.8139006438851,
+    "reasons": {
+      "segmentDone": 20
+    }
+  }
+}

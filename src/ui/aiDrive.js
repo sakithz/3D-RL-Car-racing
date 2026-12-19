@@ -1,10 +1,17 @@
 import { ACTION_MAPPER_CONFIG } from '../rl/actionMapper.js';
 
-export function bindAiDrive(clock, notify) {
+export function bindAiDrive(clock, notify, aiProfile) {
   const button = document.getElementById('ai-drive');
   const timings = document.getElementById('ai-timings');
+  const realistic = document.getElementById('ai-realistic');
   let policy;
   button.hidden = false;
+  realistic.closest('label').hidden = false;
+  realistic.checked = aiProfile.realistic;
+  realistic.addEventListener('change', () => {
+    aiProfile.setRealistic(realistic.checked);
+    realistic.blur();
+  });
 
   function render() {
     button.setAttribute('aria-pressed', String(clock.active));
@@ -16,6 +23,7 @@ export function bindAiDrive(clock, notify) {
     console.error(error);
     policy?.dispose();
     policy = null;
+    aiProfile.leave();
     render();
     notify('AI unavailable · Human control');
   }
@@ -24,6 +32,7 @@ export function bindAiDrive(clock, notify) {
     button.blur();
     if (clock.active) {
       clock.setPolicy(null);
+      aiProfile.leave();
       render();
       return;
     }
@@ -52,6 +61,7 @@ export function bindAiDrive(clock, notify) {
           },
         };
       }
+      aiProfile.enter();
       clock.setPolicy(policy);
       render();
     } catch (error) {

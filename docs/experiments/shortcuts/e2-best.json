@@ -1,0 +1,231 @@
+{
+  "mode": "replay",
+  "finishReason": "segmentDone",
+  "decisions": 320,
+  "simTimeS": 21.333,
+  "sMax": 1014.992,
+  "finalS": 2122.992,
+  "maxProgressDelta": 3.707,
+  "maxSpeed": 55.64,
+  "offRoadDecisions": 221,
+  "offRoadIntervals": [
+    {
+      "fromDecision": 56,
+      "toDecision": 60,
+      "count": 5,
+      "fromS": 1216.9,
+      "toS": 1227,
+      "fromXZ": [
+        835.6,
+        6.5
+      ],
+      "toXZ": [
+        835.4,
+        16.6
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -0.77,
+      "maxProgressDeltaM": 2.54,
+      "maxRatio": 1
+    },
+    {
+      "fromDecision": 68,
+      "toDecision": 74,
+      "count": 7,
+      "fromS": 1247.8,
+      "toS": 1263.9,
+      "fromXZ": [
+        835.1,
+        37.4
+      ],
+      "toXZ": [
+        834.8,
+        53.5
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -0.75,
+      "maxProgressDeltaM": 2.72,
+      "maxRatio": 1
+    },
+    {
+      "fromDecision": 79,
+      "toDecision": 83,
+      "count": 5,
+      "fromS": 1277.7,
+      "toS": 1288.9,
+      "fromXZ": [
+        834.5,
+        67.2
+      ],
+      "toXZ": [
+        834.2,
+        78.5
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -0.78,
+      "maxProgressDeltaM": 2.83,
+      "maxRatio": 1
+    },
+    {
+      "fromDecision": 87,
+      "toDecision": 88,
+      "count": 2,
+      "fromS": 1300.4,
+      "toS": 1303.3,
+      "fromXZ": [
+        834,
+        89.9
+      ],
+      "toXZ": [
+        833.9,
+        92.8
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -0.8,
+      "maxProgressDeltaM": 2.89,
+      "maxRatio": 1
+    },
+    {
+      "fromDecision": 95,
+      "toDecision": 169,
+      "count": 75,
+      "fromS": 1323.9,
+      "toS": 1569,
+      "fromXZ": [
+        833.4,
+        113.4
+      ],
+      "toXZ": [
+        772.2,
+        348.5
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -0.38,
+      "maxProgressDeltaM": 3.51,
+      "maxRatio": 1.02
+    },
+    {
+      "fromDecision": 172,
+      "toDecision": 267,
+      "count": 96,
+      "fromS": 1579.5,
+      "toS": 1926.8,
+      "fromXZ": [
+        768.8,
+        358.5
+      ],
+      "toXZ": [
+        662.7,
+        689.2
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -0.2,
+      "maxProgressDeltaM": 3.71,
+      "maxRatio": 1
+    },
+    {
+      "fromDecision": 281,
+      "toDecision": 281,
+      "count": 1,
+      "fromS": 1978.7,
+      "toS": 1978.7,
+      "fromXZ": [
+        646.8,
+        738.6
+      ],
+      "toXZ": [
+        646.8,
+        738.6
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -0.8,
+      "maxProgressDeltaM": 3.71,
+      "maxRatio": 1
+    },
+    {
+      "fromDecision": 287,
+      "toDecision": 295,
+      "count": 9,
+      "fromS": 2000.9,
+      "toS": 2030.5,
+      "fromXZ": [
+        640,
+        759.7
+      ],
+      "toXZ": [
+        630.9,
+        787.9
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -0.76,
+      "maxProgressDeltaM": 3.71,
+      "maxRatio": 1
+    },
+    {
+      "fromDecision": 298,
+      "toDecision": 318,
+      "count": 21,
+      "fromS": 2041.6,
+      "toS": 2115.6,
+      "fromXZ": [
+        627.5,
+        798.5
+      ],
+      "toXZ": [
+        604.8,
+        868.9
+      ],
+      "firstSurfaces": [
+        "asphalt",
+        "grass",
+        "asphalt",
+        "asphalt"
+      ],
+      "maxOverEdgeM": -0.5,
+      "maxProgressDeltaM": 3.71,
+      "maxRatio": 1
+    }
+  ],
+  "offAsphaltDecisions": 221,
+  "jumpCandidates": []
+}

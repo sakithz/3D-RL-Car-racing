@@ -811,6 +811,10 @@ body.cockpit.cockpit-away #hud-cluster {
 #ai-drive:hover { background: #315870; }
 #ai-drive[aria-pressed="true"] { background: #6debb7; color: #10212c; }
 #ai-timings { color: #c4d6de; font-variant-numeric: tabular-nums; }
+.ai-option { display: flex; gap: 6px; align-items: flex-start; margin-top: 7px; color: #cbf4ff; font-size: 12px; line-height: 1.3; }
+.ai-option[hidden] { display: none; }
+.ai-option input { margin-top: 2px; accent-color: #6debb7; }
+.ai-option small { color: #9fb6c2; }
 #lap-chart {
   position: fixed;
   right: 12px;

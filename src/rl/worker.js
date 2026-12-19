@@ -39,9 +39,9 @@ async function loadScene() {
 }
 
 /**
- * The browser demo's decision-level environment (src/rl/policyEnv.js) in the interface of createContractEnv.
- * It is the same contract by another route: it checks termination on every tick, where contractEnv
- * checks once per decision. Its info carries extra keys (progressM, simTime, reason, lap).
+ * The demo/parity view (src/rl/policyEnv.js) in the interface of createContractEnv.
+ * It is a thin adapter over createContractEnv; its info also carries the legacy keys
+ * (progressM, simTime, reason, lap).
  */
 async function createPolicyBackend(settings) {
   const { createPolicyEnv } = await import('./policyEnv.js');

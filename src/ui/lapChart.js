@@ -1,12 +1,14 @@
 import { formatLapTime } from './hud.js';
-import { createLapHistory, LAP_BOT } from './lapHistory.js';
+import { createLapHistory, LAP_REFERENCES } from './lapHistory.js';
 
 const MAX_BARS = 10;
 const WIDTH = 220;
-const HEIGHT = 76;
-const TOP = 6;
+const HEIGHT = 96;
+// Room above the tallest reference line for its label.
+const TOP = 16;
 const BAR_GAP = 4;
 const COLOURS = { Human: '#87e3ff', AI: '#6debb7', 'Human + AI': '#c6afff' };
+const REFERENCE_COLOURS = ['#ffd079', '#c3d0da'];
 
 function svgElement(name, properties) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -19,15 +21,14 @@ export function createLapChart() {
   const panel = document.getElementById('lap-chart');
   const graph = panel.querySelector('svg');
   const caption = panel.querySelector('output');
-  const reference = panel.querySelector('strong');
-  reference.textContent = formatLapTime(LAP_BOT.seconds);
   graph.setAttribute('viewBox', `0 0 ${WIDTH} ${HEIGHT}`);
   panel.hidden = false;
 
   function draw() {
     const laps = history.laps;
-    const recent = laps.slice(1).slice(-MAX_BARS);
-    const scale = (HEIGHT - TOP) / Math.max(LAP_BOT.seconds, ...recent.map(lap => lap.seconds));
+    const recent = laps.slice(-MAX_BARS);
+    const top = Math.max(...LAP_REFERENCES.map(reference => reference.seconds), ...recent.map(lap => lap.seconds));
+    const scale = (HEIGHT - TOP) / top;
     const slot = WIDTH / MAX_BARS;
     graph.replaceChildren();
     for (const [i, lap] of recent.entries()) {
@@ -41,12 +42,17 @@ export function createLapChart() {
       bar.append(title);
       graph.append(bar);
     }
-    const y = HEIGHT - LAP_BOT.seconds * scale;
-    graph.append(svgElement('line', { x1: 0, x2: WIDTH, y1: y, y2: y, stroke: '#ffd079', 'stroke-dasharray': '5 3' }));
+    LAP_REFERENCES.forEach((reference, i) => {
+      const y = HEIGHT - reference.seconds * scale;
+      const colour = REFERENCE_COLOURS[i];
+      graph.append(svgElement('line', { x1: 0, x2: WIDTH, y1: y, y2: y, stroke: colour, 'stroke-dasharray': '5 3' }));
+      const label = svgElement('text', { x: WIDTH - 2, y: y - 2, 'text-anchor': 'end', fill: colour, 'font-size': 9 });
+      label.textContent = `Bot ${reference.speedMs} m/s · ${formatLapTime(reference.seconds)}`;
+      graph.append(label);
+    });
     const last = laps.at(-1);
-    caption.textContent = last === LAP_BOT ? 'Complete a lap to compare' :
-      `#${laps.length - 1} · ${last.driver} · ${formatLapTime(last.seconds)}`;
-    caption.style.color = COLOURS[last.driver] ?? '';
+    caption.textContent = last ? `#${laps.length} · ${last.driver} · ${formatLapTime(last.seconds)}` : 'Complete a lap to compare';
+    caption.style.color = last ? COLOURS[last.driver] : '';
   }
   draw();
   return {
