@@ -3,7 +3,10 @@ import { createLapSource, progressSample } from '../rl/progress.js';
 import { readState } from '../rl/state.js';
 import { lapLength, loadCentreline, pointAt } from '../track/centreline.js';
 import { bindAiDrive } from '../ui/aiDrive.js';
+import { bindGhost } from '../ui/ghostControl.js';
 import { createAiProfile } from './aiProfile.js';
+import { createStartPlacer } from '../rl/startPose.js';
+import { yawOf } from '../rl/state.js';
 import { createLapChart } from '../ui/lapChart.js';
 import { createWeather, initialConditions } from '../ui/weather.js';
 import R from '@dimforge/rapier3d-compat';
@@ -127,6 +130,20 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   const tracks = createTyreTracks();
   viewer.scene.add(tracks.mesh);
 
+  /** Shows the car that `physics.car` now holds: a new body or model needs a new view and a clean slate of effects. */
+  function rebindCar() {
+    viewer.scene.remove(carView.root);
+    car = physics.car;
+    carView = bindView(car);
+    carView.sync();
+    smoke.clear();
+    tyreSmoke.clear();
+    flames.clear();
+    weather.clearSpray();
+    tracks.disconnect();
+    viewer.scene.add(carView.root);
+  }
+
   const links = document.querySelectorAll('#views a[href^="?car="]');
   function markSelected() {
     for (const link of links) {
@@ -147,15 +164,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
         if (!models.has(id)) models.set(id, await loadCarScene(id));
         car = physics.changeCar(id);
         clock.clearDecision();
-        viewer.scene.remove(carView.root);
-        carView = bindView(car);
-        carView.sync();
-        smoke.clear();
-        tyreSmoke.clear();
-        flames.clear();
-        weather.clearSpray();
-        tracks.disconnect();
-        viewer.scene.add(carView.root);
+        rebindCar();
         // Only the car on screen keeps its scene in memory; another car reloads when picked again.
         for (const [key, scene] of models) {
           if (key === id) continue;
@@ -203,7 +212,25 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
     onError: (error) => aiDrive(error),
   });
   const aiProfile = collision ? createAiProfile(physics, weather) : null;
-  const aiDrive = collision ? bindAiDrive(clock, notify, aiProfile) : null;
+  const placeOnRoad = collision ? createStartPlacer(world, spawn.groundSurfaces) : null;
+  /** Puts the car on the road at lap distance `startS`, facing along the track at `speedMps`, as a fresh episode. */
+  function placeAtSegment({ startS, speedMps }) {
+    physics.restart(placeOnRoad({ startS, lateralOffset: 0, headingOffset: 0 }));
+    rebindCar();
+    const heading = yawOf(car.body.rotation());
+    car.body.setLinvel({ x: speedMps * Math.sin(heading), y: 0, z: speedMps * Math.cos(heading) }, true);
+    tracker?.resetToLastCheckpoint();
+    wrongWay = false;
+    simTime = 0;
+    // A car placed on the track is not on the grid: no start lights, and the AI is not held by them.
+    countdownStarted = true;
+    startSequence.finish();
+    clock.recover();
+    progress.reset(startS, progressSample(car.body, 0));
+    updateCamera(0, true);
+  }
+  const ghost = collision ? bindGhost({ scene: viewer.scene, collision, carScene: () => models.get(car.id), carId: () => car.id, notify }) : null;
+  const aiDrive = collision ? bindAiDrive(clock, notify, aiProfile, { placeAtSegment, progress, ghost }) : null;
   progress?.reset(0, progressSample(car.body, 0));
   let lapStartTime = 0;
   let lastLapTime = null;
@@ -287,6 +314,8 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
     simTime += stepSeconds;
     chart?.driving(Boolean(ai));
     progress?.getProgress(progressSample(car.body, stepSeconds));
+    aiDrive?.update();
+    if (ai) ghost?.tick();
     if (tracker) {
       const result = tracker.update({ progressInfo: progress.info, time: simTime });
       wrongWay = result.wrongWay;
@@ -338,6 +367,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
 
     carView.bodyDamage.flush();
     carView.sync(interpolation);
+    ghost?.sync();
     const forward = forwardSpeed(car);
     const speedKmh = Math.abs(forward) * 3.6;
     const rpm = isRevving(controls, car) ? revRpm(controls.throttle) : car.powertrain.state.rpm;
