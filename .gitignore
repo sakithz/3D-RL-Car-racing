@@ -19,3 +19,7 @@ runs/
 
 # Rust build output
 target/
+
+# Checkpoints kept on purpose under models/ (each folder has a README with its commit and config)
+!models/**/*.zip
+!models/**/*.pkl
