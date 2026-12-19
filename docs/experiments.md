@@ -286,3 +286,123 @@ interaction. The reward and termination settings were not changed.
   (`stage1-combes-stall-replay.json`).
 - Runs and checkpoints (`runs/e2-s42`, `runs/e2-s7`, `runs/e2-s123`, `runs/stage1-combes`) stay on this machine
   and are not committed. Each checkpoint includes `best-episode.json`, saved at every 100k steps.
+
+## Les Combes stall: no-progress as a failure (E3a)
+
+Stage 1 ended with the car braking to a stop about 20 m before the 18 m corner at 2,180 m and holding the brake until
+the no-progress timeout. This section tests one explanation and reports what the car does.
+
+**Code:** `7621404` on `main` (pushed with this section). **Run:** `python python/train.py --config python/experiments/e3a.json
+--out runs/e3a --warm-start models/e2-kemmel`, then `python python/load_checkpoint.py runs/e3a/<checkpoint> --segment combes
+--segment kemmel` for every checkpoint. Seed 42, 600,000 steps on 4 workers x 2 environments (574 s), PPO settings of E2, warm start
+from the committed E2 checkpoint (`models/e2-kemmel`, commit `ae290c0`), starts 70% Combes (s 2,000 to 2,600) and 30% Kemmel.
+
+### What changed in the code before the run
+
+- **Segment end per start (fix).** In Stage 1 every start in the mixture ended at the named segment's end, 2,600 m, so a Kemmel start
+  ran on through Les Combes. A start now carries the end of its own segment: Kemmel 2,121 m, Combes 2,600 m (`docs/rl-setup.md`,
+  tests in `tests/rlStartSampler.test.js` and `tests/rlTrainingSegment.test.js`). **This changes what "completion share" means in training
+  compared with Stage 1**: Kemmel starts now finish after at most 1,013 m of straight road.
+- **`noProgressIsFailure`** (worker setting, default `false` = the contract). When `true`, a no-progress timeout is a terminated episode
+  that takes the crash penalty; its reason name stays `no-progress`. Tests: `tests/rlNoProgressFailure.test.js`. In the run the
+  no-progress episodes returned -24.45 at the median, the same as a `left-road` crash. `reward.crashPenalty` was already
+  overridable; E3b would use it (5).
+- **Logging.** `progress.csv` has four more columns: `no_progress_share`, `stall_share` (share of all episodes that ended by no-progress after
+  more than 100 m), `no_progress_median_progress_m` and `no_progress_mean_speed_mps` (the new `speedMps` in the step info).
+
+### E3a: one change against Stage 1
+
+`noProgressIsFailure = true`, crash penalty unchanged at 25. Everything else is the Stage 1 setup.
+
+Training, per 20,000-step window (all episodes in the window; full rows in `docs/experiments/e3/e3a-curve.csv`):
+
+| Step | Episodes | `segmentDone` | Mean progress (m) | `no-progress` | Stalls (no-progress after 100 m) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 20k | 141 | 73% | 272 | 0% | 0% |
+| 100k | 156 | 82% | 243 | 0% | 0% |
+| 200k | 108 | 81% | 323 | 0% | 0% |
+| 300k | 107 | 73% | 283 | 0% | 0% |
+| 400k | 115 | 77% | 257 | 0% | 0% |
+| 440k | 116 | 77% | 269 | 0% | 0% |
+| 460k | 81 | 91% | 322 | 1% | 0% |
+| 480k | 80 | 86% | 336 | 11% | 2% |
+| 500k | 80 | 80% | 333 | 8% | 4% |
+| 540k | 79 | 87% | 305 | 8% | 5% |
+| 580k | 77 | 77% | 323 | 21% | 6% |
+| 600k | 78 | 67% | 272 | 28% | 15% |
+
+Whole run, 3,392 episodes: `segmentDone` 2,700, `left-road` 613, `no-progress` 78, `wrong-way` 1. The first no-progress episode is at
+step 455,240; none before. In the last 160,000 steps (647 episodes) there are 78 of them (12%). Stall speed at the end: 0.0 m/s in every window.
+For comparison, Stage 1 (no flag, `docs/experiments.md` above) had 22 to 51% completion and its no-progress episodes began at 320k.
+
+Perturbed evaluation, 50 starts per segment at the segment entrance (seed 20261219; `docs/experiments/e3/e3a-evaluation.csv`).
+The bot takes 20.40 s on Combes and 21.78 s on Kemmel from these starts.
+
+| Checkpoint | Combes completed | Combes ended by | Combes mean time | Kemmel completed | Kemmel mean time | Kemmel off-asphalt |
+| ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 100k | 0/50 | `left-road` at 140 m | 5.5 s | 50/50 | 31.3 s | 10.0% |
+| 200k | 0/50 | `left-road` at 143 m | 5.8 s | 50/50 | 35.6 s | 12.8% |
+| 300k | 0/50 | `left-road` at 140 m | 6.2 s | 50/50 | 40.7 s | 23.9% |
+| 400k | 0/50 | `left-road` at 145 m | 6.8 s | 50/50 | 38.0 s | 7.9% |
+| **500k** | **50/50** | `segmentDone` | **30.5 s** | **50/50** | **40.2 s** | 10.4% |
+| final (600k) | 0/50 | **`no-progress`** at 157 m | 13.3 s (timeout) | 50/50 | 39.8 s | 11.5% |
+
+Same checkpoints on 50 other starts (seed 20270101): 500k 50/50 on Combes (30.45 s) and 50/50 on Kemmel (40.25 s); final 0/50 on Combes
+(`no-progress`) and 50/50 on Kemmel. So picking the best of six checkpoints on the first seed did not inflate the result.
+Combes at 500k also has 6.2% of decisions off asphalt.
+
+### Gate
+
+**Passed by the 500k checkpoint, not by the final policy.** Combes 50/50 (needs at least 50%) and Kemmel 50/50 (needs at least 90%) at 500k.
+The final checkpoint is 0/50 on Combes. As instructed I stopped experimenting: E3b, E3c and the imitation warm start were **not** run.
+
+### Where the car stops (step 6)
+
+Traces are in `docs/experiments/e3/e3a-stall-traces.txt`; replays are `docs/replays/e3a-final-combes.json` (the stall) and
+`docs/replays/e3a-500000-combes.json` (the pass), loadable with `?debug`.
+
+- **Final policy, all 50 starts:** stops at s 2,155.4 to 2,159.8 (median 2,157.2), 20 to 25 m before the corner apex at 2,180 m. This is the Stage 1
+  place (2,158.7 m). The replay check reports 0 off-road decisions and 8 with a non-asphalt wheel.
+- **Speed before it:** about 16 to 18 m/s at the start, 23 to 24 m/s by s 2,075 to 2,100, braking from s 2,119 (22 m/s, throttleBrake -0.44) to
+  16 m/s at 2,137, 10 m/s at 2,149, 3 m/s at 2,155 and 0 m/s from 2,156. **It does not stop braking at the corner speed. It goes to a standstill.**
+- **Output while stopped:** throttleBrake about -0.79 and steer 0.22, unchanged for the 5 s of the timeout.
+- **What it sees:** the required-corner-speed observation (obs 18) reads about 14 to 15 m/s the whole time, so the information to drive
+  at 14 m/s is there. At 0 m/s the policy still brakes.
+- **Passing checkpoint (500k):** slows to 11 m/s at s 2,179 (throttleBrake -0.5), then throttleBrake +1.0 at the exit and 22 to 27 m/s on the following
+  straight; all 50 starts end at 2,600 m.
+
+### What this says about the explanation
+
+The explanation to test was that a free no-progress timeout (about -0.075) beats trying a corner that can cost -25.
+
+- **Supported, for most of the run.** With the failure flag there is not a single no-progress episode in the first 455,000 steps, where Stage 1 had them from 320k
+  and rising. Stalling becomes as costly as crashing (both about -24.5) and it disappears from the logs. Until 400k the evaluation shows a different failure
+  instead of a stall (`left-road` at 140 m), and the 500k checkpoint takes the corner.
+- **Not sufficient.** From 455k stalls come back, up to 28% of episodes at 600k, although each now costs the same as a crash. So the
+  free-timeout incentive was not the only thing producing the stop. A standstill appears to be a stable point for this policy: once stopped, the
+  learned action is to keep braking (-0.79) and a policy with a small action spread does not try throttle. That second mechanism is a reading of the trace, not a tested result.
+- **Not the observation, on this evidence.** The required speed is given and correct (14 to 15 m/s) and the car passes below it.
+
+### Which flag for the contract
+
+`noProgressIsFailure = true` is the only flag tested and the only one that passed. It removes the stall for most of training and gets the car through the corner in the
+500k checkpoint. It does not make the result stable: 100k steps later the final policy stalls again. I did not change the contract
+(`docs/rl-contract.md` still says a no-progress truncation takes no crash penalty). Adopting the flag means changing that sentence and the default of
+`noProgressIsFailure`; that is your decision.
+
+### Cautions
+
+- **One seed, one run.** The pass and the later collapse are each a single observation.
+- **No control for the segment-end fix.** E3a differs from Stage 1 in the flag, in the fix above (and so in the share of easy Kemmel starts in training), in the
+  code commit (`7621404` against `0786fd2`) and in the warm-start checkpoint (this machine's E2 against a retrained E2). A run with the fix and no flag would separate
+  the flag from the fix. The training completion shares are therefore not comparable with Stage 1's; the perturbed evaluation is.
+- **Checkpoints every 100k steps are too coarse.** The pass lies between 400k and 600k and was found only because 500k was saved.
+- **The policy is slow and rough on Kemmel.** 31 to 41 s against 29.2 s for the E2 checkpoint it started from and 21.8 s for the bot, with 8 to 24% of decisions off asphalt
+  against 2.4% for E2. Combes at 500k takes 30.5 s against 20.4 s for the bot.
+- **Not run:** E3b (crash penalty 5), E3c (both), the imitation warm start (E4). The gate was met, so by your rule they were not needed.
+
+### Files
+
+`python/experiments/e3a.json`, `e3b.json`, `e3c.json` (E3b and E3c written, not run); `python/load_checkpoint.py`; `models/e2-kemmel/`;
+`docs/experiments/e3/e3a-curve.csv`, `e3a-evaluation.csv`, `e3a-stall-traces.txt`; `docs/replays/e3a-500000-combes.json`, `e3a-final-combes.json`.
+The E3a checkpoints are on this machine only (`runs/e3a/`, git-ignored): the 500k one passes the gate.
