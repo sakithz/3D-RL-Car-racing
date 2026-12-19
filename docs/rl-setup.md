@@ -16,9 +16,12 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m pip check
 & $py -c "import sys,torch,numpy,gymnasium,stable_baselines3,onnx,onnxruntime,tensorboard,pytest; print(sys.version); print([(m.__name__,m.__version__) for m in (torch,numpy,gymnasium,stable_baselines3,onnx,onnxruntime,tensorboard,pytest)]); print('CUDA build',torch.version.cuda)"
 npm test
-& $py -m pytest -q python\tests
+& $py -m pytest -q python\tests -m "not slow"
 & $py python\benchmark.py
 ```
+
+Add `-m slow` to run the model tests as well: they train, resume, evaluate and export a
+small policy with PyTorch. CI runs only the tests that are not marked slow.
 
 The Windows Torch pin uses CPU wheels. Training explicitly selects CPU on every OS.
 Node tests have no Python dependency. The benchmark uses only the Python standard
@@ -35,14 +38,47 @@ transitions across four environments per worker. It does not measure PPO updates
 & .\.venv\Scripts\tensorboard.exe --logdir runs\dry\tensorboard
 ```
 
-The file selects the real simulator. Change backend to stub for transport-only development.
-Two workers with two worlds each and 250 steps per rollout give 1,000 transitions per
-update and 20 updates. The horizon is 360 simulated seconds to allow a full lap.
-The actor and critic each use two hidden layers of 256 units. Only observations are
-normalized. Episode return is therefore measured in metres. CSV rows in episodes.csv
-represent finished episodes. Lap completion is 0 or 1 and best time stays blank until a lap
-finishes. TensorBoard averages episode metrics per logging interval and counts reasons.
+The file selects the real simulator. Set `backend` to `stub` inside `vector.config` for
+transport-only development. Two workers with two worlds each and 250 steps per rollout give
+1,000 transitions per update and 20 updates. The horizon is 360 simulated seconds to allow a full lap.
+The actor and critic each use two hidden layers of 256 units. Observations are already scaled to
+[-1, 1] by the contract and are normalised again by the training wrapper.
+
+Rewards, termination and the observation all come from Node (`src/rl/contractEnv.js`); Python adds
+nothing. Episode return is therefore in reward units: 0.01 per metre of new progress, minus 0.001 per
+decision and a steering-change term, minus 25 for a crash, plus 5 per lap (`REWARD_CONFIG`).
+
+Files in the output directory:
+
+- `episodes.csv`: one row per finished episode with step, env, return, length (decisions),
+  progress (m), laps, best lap time (s, blank until a lap finishes) and the termination reason.
+- `progress.csv` and the console: every `log_every` steps (default 20,000) the mean and best
+  progress of the episodes that ended in that window, mean length, laps, mean return and the
+  termination reason counts.
+- `<steps>/`: a checkpoint, with `best-episode.json`: the replay of the episode that got furthest since the
+  previous checkpoint. Load it in the debug viewer (`?debug`) with its replay file loader.
+- `tensorboard/`: the same metrics for TensorBoard.
+
 Best times and counters restart per process. See [the wire contract](rl-contract.md).
+
+## The bridge
+
+`python/racing_env/worker.py` starts `node src/rl/worker.js '<json settings>'` and speaks the protocol
+of [the wire contract](rl-contract.md): `hello`, `reset`, `step`, `close`, one JSON line each way. The
+settings (all in `src/rl/workerConfig.js`, unknown keys are rejected):
+
+| Key | Meaning |
+| --- | --- |
+| `nEnvs`, `backend`, `autoReset`, `seed`, `car` | Environments per worker, `real` or `stub`, reset finished environments inside the worker, the base seed, the car |
+| `timeLimitS`, `noProgressWindowS`, `noProgressMetres` | The truncation limits (docs/rl-contract.md) |
+| `start` | Overrides of `START_SAMPLER_CONFIG` (`src/rl/startSampler.js`): `mode` is `random` (the default: anywhere on the lap, 20% the real line, offset up to 30% of the half-width, heading up to 5 degrees, speed 0 to 25 m/s), `segment` or `fixed` (the real start line, standing, no randomness) |
+| `reward` | Overrides of `REWARD_CONFIG`, for experiments. The contract file is not changed |
+
+Additions to the contract's messages: the `ready` reply also carries `actionLow`, `actionHigh` and
+`lapLength`, so Python builds both spaces from the handshake. A finished episode's `info` also has
+`start`, the reset options it began with, which is what the replay files record. Seeds in a `reset` message
+reseed that environment's start draws, so the same seeds give the same starts. Evaluation (`evaluate.py`)
+sets `start.mode` to `fixed`.
 
 ## Continue an interrupted run
 
