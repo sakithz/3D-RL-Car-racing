@@ -1,109 +1,143 @@
-# 3D-RL-Car-racing
+# 3D RL Car Racing
 
-## Project plan
+A browser racing game on the Circuit de Spa-Francorchamps 1992 layout, with a headless
+reinforcement-learning environment that runs the same car physics in Node.
 
-14 Dec 2026 · Alchemist
+The game uses Three.js for rendering and Rapier for physics. The training stack uses
+PPO from Stable-Baselines3 and can export a trained policy to ONNX. The browser can load
+that policy on demand with ONNX Runtime Web; an untrained demo actor is included so the
+AI drive path works out of the box. No trained policy is checked in yet.
 
-## Goal and scope
+## What the project is
 
-In five weeks, one car learns by reinforcement learning to drive fast, clean laps on one polished 3D track.
+- **Game:** drive a 2023 Porsche 911 GT3 RS or a Brabus G63 on a scaled Spa-Francorchamps
+  model, with weather, time of day, damage, tyre wear, audio and a local music player.
+- **Training environment:** the same Rapier world and vehicle code run headless in Node,
+  driven from Python through a newline-delimited JSON worker protocol.
+- **Observation and rewards:** a 19-value numeric observation with curvature look-ahead,
+  no ray sensors, and a reward built from progress, time, steering change, crashes and laps.
+- **Deployment:** Vite builds a static site. The browser can be driven by keyboard or
+  gamepad, or by the bundled untrained ONNX actor through ONNX Runtime Web. Set
+  `VITE_POLICY_URL` to serve a trained policy instead of `public/policy.onnx`.
 
-- **In:** one car, one quality track, value-based sensing, a demo video.
-- **Out:** opponent cars, pit stops, camera-image input.
-- **Optional:** a second simple layout, used only to test whether the car can drive or has memorised the track.
+Out of scope: opponent cars, pit stops, camera-image input.
 
-## Tools and setup
+## Run the game
 
-The project runs on the web, so anyone can open the demo from a link.
+Requires Node 22 or 24.
 
-| Part | Choice |
+```powershell
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite. Useful query parameters:
+
+| URL | View |
 | --- | --- |
-| 3D graphics | Three.js |
-| Car physics | Rapier |
-| Training | PPO from Stable-Baselines3 (Python) |
-| Training link | The same simulation run headless in Node, connected to Python |
-| Model in the browser | Exported to ONNX, run with ONNX Runtime Web |
-| Art | Free low-poly car and track assets |
-| Hardware | 6+ core CPU preferred, 16 GB RAM; GPU optional |
+| `/` | Porsche 911 GT3 RS on Spa |
+| `/?car=g63` | Brabus G63 on Spa |
+| `/?overview` | Full-track viewer |
+| `/?plane` | Flat test plane |
+| `/?debug` | Debug session with overlays |
 
-This was chosen over Unity with ML-Agents, which has ready-made sensors and training but is not the web build the team wants. The team builds the sensors and training link itself.
+Production build:
 
-## Agent design
+```powershell
+npm run build
+npm run preview
+```
 
-The car reads numbers, not pictures, and is paid for progress along the track.
+Controls: WASD or arrows to drive, Shift to boost, Space to brake, R to reset,
+Shift+R to repair, F to recenter the chase camera, I for the cockpit, P for music,
+Tab for the next track, U for the audio debug panel, V for surface colours and C for
+colliders. The timing panel has an **AI drive** button (loads the ONNX actor on first
+use) and **Take over** to return to manual control; lap times are charted against the
+lap bot. See [docs/ai-drive.md](docs/ai-drive.md).
 
-### Senses
+## Run training
 
-- Distances to the track edges from ray sensors
-- Its own speed and sideways slip
-- Angle and direction to the next checkpoints
+The full Windows setup, dry run and export commands are in
+[docs/rl-setup.md](docs/rl-setup.md). In short:
 
-### Actions
+```powershell
+py -3.12 -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r python\requirements.txt
+& $py python\train.py --config python\dry-run.json --out runs\dry
+& $py python\evaluate.py runs\dry\final --episodes 5
+& $py python\export_onnx.py runs\dry\final
+```
 
-- Steering, from full left to full right
-- Throttle and brake, as one continuous value
+The dry run uses PPO with 2 workers and 2 environments each, 250 steps per rollout and
+20,000 transitions on CPU. Training writes TensorBoard logs, checkpoints and an
+`episodes.csv` under `runs/`, which is git-ignored. The exporter compares ONNX output
+against Stable-Baselines3 before writing `policy.onnx`. For the 19-observation policy
+backend, set `vector.backend` to `"policy"` in the training config (see
+[docs/ai-drive.md](docs/ai-drive.md)).
 
-### Starting rewards (values to tune)
+## RL contract summary
 
-| Event | Reward |
+The complete contract, including the bridge protocol and ownership notes, is in
+[docs/rl-contract.md](docs/rl-contract.md).
+
+- **Decision rate:** one decision is 4 physics ticks at 60 Hz, so 15 decisions per second.
+- **Action:** two continuous values in `[-1, 1]`: `steer` (`-1` full left, `+1` full right)
+  and `throttleBrake` (`> 0` throttle, `< 0` brake).
+- **Observation:** 19 values, with no rays:
+  - forward and lateral speed, yaw rate, steering angle, previous steer and throttle/brake;
+  - lateral offset ratio, heading-error sine and cosine;
+  - signed curvature at 10, 20, 40, 80, 160 and 300 m ahead;
+  - left and right half-widths 40 m ahead, and the fraction of wheels off asphalt;
+  - required corner speed for the tightest curvature ahead.
+- **Reward:** `+0.01` per metre of new best progress, `-0.001` per decision,
+  `-0.005` per unit of steering change, `-25` on a crash and `+5` per completed lap.
+- **Termination:** `left-road`, `wall`, `flipped`, `wrong-way`.
+- **Truncation:** `time-limit` at 120 simulated seconds, or `no-progress` after 5 seconds
+  without 1 m of new best progress.
+
+## Repository layout
+
+| Path | Contents |
 | --- | --- |
-| Pass the next checkpoint | +1 |
-| Finish a lap | +5 |
-| Each decision step | −0.001 |
-| Hit a wall | −1 and restart the episode |
+| `src/` | Browser game: car, physics, track, audio, UI and RL modules |
+| `src/rl/` | Headless environment, observation, reward, termination and worker |
+| `src/ai/` | Browser ONNX policy runner and fixed-rate AI drive clock |
+| `python/` | PPO training, evaluation, ONNX export, parity fixtures and Python tests |
+| `assets/cars/` | Processed car models; `assets/cars/web/` holds the meshopt web copies |
+| `assets/processed/` | Built track, collision mesh, centreline and measurements |
+| `assets/raw/` | Raw source models, git-ignored |
+| `assets/audio/` | Generated ElevenLabs takes and the selection manifest |
+| `tools/` | Track, audio, car-measurement and benchmark commands |
+| `tests/` | Node test suite (`npm test`) |
+| `docs/` | RL contract, setup, track assets, calibration and licence audit |
+| `public/` | Static files copied into the build, including music and the demo `policy.onnx` |
 
-Checkpoints count only in order, so driving in circles or backwards earns nothing.
+## Current status
 
-## Training
+As of 19 December 2026:
 
-Many copies of the car train in parallel with PPO, starting on easy sections.
+- The browser game is playable on the Spa model with both cars, weather, time of day,
+  damage, tyre wear, audio, a HUD and a local music player.
+- AI driving is integrated: the timing panel loads the ONNX actor on demand through
+  ONNX Runtime Web, supports switching between human and AI, and charts recent lap times
+  against the lap bot. Lap history persists in local storage when available.
+- The headless RL environment, worker bridge, observation/reward/termination code,
+  PPO training scripts, evaluation and ONNX export are implemented.
+- An untrained demo actor is checked in at `public/policy.onnx`. No trained policy or
+  training run is committed; `runs/` is ignored.
+- CI runs the Node tests (including ONNX/WASM parity checks) and the production build.
+- The game is not yet clear for unrestricted public publication:
+  - the G63 model is CC BY-NC-ND 4.0 (non-commercial, no derivatives);
+  - `public/music` contains 22 commercial recordings with no licence in the repo;
+  - the ElevenLabs audio is free-plan output, so it is non-commercial and needs an
+    `elevenlabs.io` attribution.
 
-1. Check the controls by driving manually.
-2. Train on a short stretch until the car stays on the road.
-3. Extend to the full lap, starting from random checkpoints.
-4. Tune rewards one change at a time, and note each result.
-5. Save the model at intervals, so early and late driving can be compared.
-
-Track three numbers: average reward, share of laps completed, and best lap time.
-
-## Five-week schedule
-
-| Week | Build | Done when |
-| --- | --- | --- |
-| 1 | Track and car handling in Three.js and Rapier | You can lap it by keyboard |
-| 2 | Headless simulation and link to Python | Random actions run from Python |
-| 3 | Ray sensors, checkpoints, rewards, first training run | Reward starts rising |
-| 4 | Full training and tuning | Most laps finish with no wall hits |
-| 5 | Model in the browser, visuals, demo video | The public link works |
-
-## Risks and demo
-
-| Risk | Fallback |
-| --- | --- |
-| Car physics feels unstable | Simplify handling before training |
-| Car does not learn | Shorten the track section and recheck rewards |
-| Training is too slow | Run several headless copies in parallel |
-| Browser car drives differently from training | Use the same simulation code and time step in both |
-| Art takes too long | Stick to one free asset pack |
-
-The demo video shows an untrained car crashing, the same car part-way through training, then its best lap, with a chart of lap times.
-
-## Team of six
-
-Each person owns one part and hands it over on a set date.
-
-| Person | Owns | Delivers | By end of |
-| --- | --- | --- | --- |
-| 1 | Lead and integration | Git repo, weekly merges, hosted site | Every week |
-| 2 | Track and environment | 3D track, walls, checkpoints; optional test layout | Week 1 |
-| 3 | Car and physics | Drivable car, controls, camera follow | Week 1 |
-| 4 | Training link | Headless simulation connected to Python; ONNX export | Week 2 |
-| 5 | Agent design and training | Sensors, rewards, PPO runs, tuning log, charts | Week 4 |
-| 6 | Visuals and demo | Lighting, camera angles, on-screen stats, video, report | Week 5 |
-
-In week 1, person 4 builds the link against a simple stand-in car, while persons 5 and 6 test PPO on a sample environment and draft the report outline.
+See [CREDITS.md](CREDITS.md) and [docs/licences.md](docs/licences.md) for the full lists
+and the publish/do-not-publish reasons.
 
 ## Credits
 
-- Track: "Circuit de Spa-Francorchamps 1992 layout" by Dave Love, licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Sketchfab](https://sketchfab.com/3d-models/circuit-de-spa-francorchamps-1992-layout-a1223a21df954b9ebf8eb3b7c682eb99). Changes made: scaled to metres, split into a visual model and a collision model, and processed for the web (see `docs/track-assets.md`).
-- Sound effects generated with ElevenLabs (elevenlabs.io). Generated on the free plan; not licensed for commercial use.
+Track by Dave Love, Porsche model by Res1n, G63 model by Echoo, and sound effects
+generated with ElevenLabs. Full attribution and licence links are in
+[CREDITS.md](CREDITS.md).

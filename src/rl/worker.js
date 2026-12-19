@@ -22,6 +22,8 @@ import { parseWorkerConfig } from './workerConfig.js';
 console.log = console.info = console.debug = console.error;
 
 const RESET_KEYS = Object.keys(RESET_DEFAULTS);
+/** The info of a fresh episode, as the contract's reset reply has it. */
+const FRESH_INFO = Object.freeze({ termination: null, progress: 0, sMax: 0, laps: 0, lapTime: 0 });
 const slots = [];
 let config;
 let needsReset = true;
@@ -36,13 +38,28 @@ async function loadScene() {
   return (await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '')).scene;
 }
 
+/**
+ * The browser demo's decision-level environment (src/rl/policyEnv.js) in the interface of createContractEnv.
+ * It is the same contract by another route: it checks termination on every tick, where contractEnv
+ * checks once per decision. Its info carries extra keys (progressM, simTime, reason, lap).
+ */
+async function createPolicyBackend(settings) {
+  const { createPolicyEnv } = await import('./policyEnv.js');
+  const env = await createPolicyEnv(settings);
+  return {
+    reset: (options, seed) => ({ obs: env.reset(seed === undefined ? options : { ...options, seed }), info: { ...FRESH_INFO } }),
+    step: (action) => env.step(action),
+    dispose: env.dispose,
+  };
+}
+
 function dispose() {
   for (const { env } of slots.splice(0)) env.dispose();
 }
 
 async function hello() {
   if (!slots.length) {
-    const scene = config.backend === 'real' ? await loadScene() : undefined;
+    const scene = config.backend === 'stub' ? undefined : await loadScene();
     try {
       for (let i = 0; i < config.nEnvs; i++) {
         const settings = {
@@ -55,7 +72,8 @@ async function hello() {
           rewardConfig: config.reward,
           segmentEndS: config.start.mode === 'segment' ? config.start.segment.toS : null,
         };
-        const env = config.backend === 'real' ? await createContractEnv(settings) : await createStubEnv(settings);
+        const makers = { real: createContractEnv, policy: createPolicyBackend, stub: createStubEnv };
+        const env = await makers[config.backend](settings);
         const sampler = createStartSampler({ config: config.start, lapLength, halfWidthsAt });
         sampler.seed(config.seed + i);
         slots.push({ env, sampler });

@@ -83,12 +83,12 @@ export function projectOntoCentreline(centreline, [x, z]) {
  * Evenly spaced gates along the centreline. Checkpoint 0 sits on the start/finish line.
  * @returns {{ index: number, distance: number, position: number[], heading: number[] }[]}
  */
-export function createCheckpoints(centreline, count) {
+export function createCheckpoints(centreline, count, pose = poseAt) {
   if (count < 2) throw new Error('A lap needs at least 2 checkpoints');
   const spacing = centreline.length / count;
   return Array.from({ length: count }, (_, index) => {
     const distance = index * spacing;
-    const { position, tangent } = poseAt(centreline, distance);
+    const { position, tangent } = pose(centreline, distance);
     return { index, distance, position, heading: tangent };
   });
 }
@@ -127,19 +127,21 @@ export function createLapTracker(centreline, checkpoints, { startTime = 0 } = {}
   return {
     /**
      * Advance by one simulation sample.
-     * @param {{ position: number[], heading: number[], time: number }} sample
+     * Use an existing lap projection when the simulation already computes one.
+     * @param {{ position?: number[], heading?: number[], time: number, progressInfo?: {s: number, wrongWay: boolean} }} sample
      *   heading is the car's forward direction as an [x, z] unit vector
      * @returns {{ progress: number, wrongWay: boolean, passed: object[] }}
      */
-    update({ position, heading, time }) {
-      const hit = projectOntoCentreline(centreline, position);
-      let delta = hit.distance - lastDistance;
+    update({ position, heading, time, progressInfo }) {
+      const hit = progressInfo ? null : projectOntoCentreline(centreline, position);
+      const distance = progressInfo ? progressInfo.s : hit.distance;
+      let delta = distance - lastDistance;
       if (delta > length / 2) delta -= length;
       else if (delta < -length / 2) delta += length;
-      lastDistance = hit.distance;
+      lastDistance = distance;
       progress += delta;
 
-      wrongWay = heading[0] * hit.tangent[0] + heading[1] * hit.tangent[1] < WRONG_WAY_DOT;
+      wrongWay = progressInfo ? progressInfo.wrongWay : heading[0] * hit.tangent[0] + heading[1] * hit.tangent[1] < WRONG_WAY_DOT;
 
       const passed = [];
       while (progress >= gateTarget(nextGate)) {

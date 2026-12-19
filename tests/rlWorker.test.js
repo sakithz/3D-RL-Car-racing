@@ -102,3 +102,26 @@ test('the worker refuses settings it does not know, and says why', () => {
     assert.equal(JSON.parse(result.stdout).type, 'error');
   }
 });
+
+test('the demo\'s policy backend uses 19 observations, two actions and four ticks per decision', () => {
+  const config = { backend: 'policy', nEnvs: 1, autoReset: true, start: { mode: 'fixed' }, timeLimitS: 8 / 60 };
+  const { status, stderr, replies } = runWorker(config, [
+    { type: 'hello' },
+    { type: 'reset', seeds: [42], options: [{ startS: 0 }] },
+    { type: 'step', actions: [[1, 0.5]] },
+    { type: 'step', actions: [[1, 0.5]] },
+    { type: 'close' },
+  ]);
+  assert.equal(status, 0, stderr);
+  const [spec, reset, first, last] = replies;
+  assert.deepEqual(spec.obsLow, Array(19).fill(-1));
+  assert.deepEqual(spec.obsHigh, Array(19).fill(1));
+  assert.deepEqual(spec.actionLow, [-1, -1]);
+  assert.deepEqual(spec.actionHigh, [1, 1]);
+  assert.equal(first.info[0].simTime, 4 / 60);
+  assert.deepEqual(first.obs[0].slice(4, 6), [1, 0.5]);
+  assert.equal(last.info[0].termination, 'time-limit');
+  assert.equal(last.truncated[0], true);
+  assert.equal(last.info[0].terminalObs.length, 19);
+  assert.deepEqual(last.obs[0], reset.obs[0]);
+});

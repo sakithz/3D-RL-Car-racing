@@ -1,3 +1,17 @@
+import { longitudinal } from '../physics/telemetry.js';
+import { loadCentreline } from '../track/centreline.js';
+import { createLapProgress } from '../track/lapProgress.js';
+import { yawOf } from './state.js';
+
+export function progressSample(body, dt) {
+  const { x, z } = body.translation();
+  return { x, z, headingRad: yawOf(body.rotation()), speed: longitudinal(body).forward, dt };
+}
+
+export function createLapSource() {
+  return fromLapProgress(createLapProgress(loadCentreline()));
+}
+
 /**
  * Progress sources for the training environment.
  *
@@ -37,12 +51,21 @@ export function createDistanceProgress() {
  * @param {ReturnType<typeof import('../track/lapProgress.js').createLapProgress>} lapProgress
  */
 export function fromLapProgress(lapProgress) {
+  let info;
   return {
-    reset(startS) {
+    get info() { return info; },
+    reset(startS, sample) {
+      // Project the settled pose for observation zero without crediting any distance.
+      info = undefined;
+      if (sample) {
+        lapProgress.reset(startS);
+        info = { ...lapProgress.update(sample), progressDelta: 0, sMax: 0, laps: 0 };
+      }
       lapProgress.reset(startS);
     },
     getProgress(sample) {
-      return lapProgress.update(sample).sMax;
+      info = lapProgress.update(sample);
+      return info.sMax;
     },
   };
 }

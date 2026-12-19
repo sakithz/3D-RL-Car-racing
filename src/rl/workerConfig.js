@@ -12,7 +12,7 @@ import { TRAINING_SEGMENTS } from './trainingSegment.js';
 export const WORKER_DEFAULTS = Object.freeze({
   /** Environments inside this worker. */
   nEnvs: 1,
-  /** 'real' is the Rapier simulation. 'stub' is a toy for transport tests. */
+  /** 'real' is the Rapier simulation. 'policy' is the browser demo's equivalent (src/rl/policyEnv.js). 'stub' is a toy for transport tests. */
   backend: 'real',
   /** Reset a finished environment inside the worker and report its last observation in info.terminalObs. */
   autoReset: true,
@@ -28,7 +28,7 @@ export const WORKER_DEFAULTS = Object.freeze({
   reward: Object.freeze({}),
 });
 
-const BACKENDS = ['real', 'stub'];
+const BACKENDS = ['real', 'policy', 'stub'];
 
 function onlyKnownKeys(name, given, known) {
   for (const key of Object.keys(given)) {
