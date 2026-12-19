@@ -5,6 +5,7 @@ import R from '@dimforge/rapier3d-compat';
 import { PHYSICS } from '../src/config.js';
 import { addSpa } from '../src/physics/carSurfaces.js';
 import { createDrivingPhysics } from '../src/physics/drivingPhysics.js';
+import { createWorldOwner } from '../src/physics/worldOwner.js';
 import { createEnv } from '../src/rl/env.js';
 import { loadCollisionScene } from '../tests/helpers/loadCollisionScene.js';
 
@@ -39,17 +40,19 @@ function meanMs(runs, fn) {
  */
 async function physicsOnly(scene) {
   await R.init();
-  const world = new R.World({ x: 0, y: -PHYSICS.gravity, z: 0 });
-  world.timestep = PHYSICS.timeStepSeconds;
-  const spawn = addSpa(world, scene);
-  const sim = createDrivingPhysics(world, 'porsche', spawn, { training: true });
-  const drive = { steering: BENCH.steerRad, throttle: BENCH.throttle, brake: 0 };
-  for (let i = 0; i < BENCH.warmupTicks; i++) sim.step(drive);
-  const start = process.hrtime.bigint();
-  for (let i = 0; i < BENCH.stepTicks; i++) sim.step(drive);
-  const stepsPerSecond = BENCH.stepTicks / (elapsedMs(start) / MS_PER_SECOND);
-  world.free();
-  return stepsPerSecond;
+  const owner = createWorldOwner(R, { x: 0, y: -PHYSICS.gravity, z: 0 }, { timeStepSeconds: PHYSICS.timeStepSeconds });
+  const { world } = owner;
+  try {
+    const spawn = addSpa(world, scene);
+    const sim = createDrivingPhysics(world, 'porsche', spawn, { training: true });
+    const drive = { steering: BENCH.steerRad, throttle: BENCH.throttle, brake: 0 };
+    for (let i = 0; i < BENCH.warmupTicks; i++) sim.step(drive);
+    const start = process.hrtime.bigint();
+    for (let i = 0; i < BENCH.stepTicks; i++) sim.step(drive);
+    return BENCH.stepTicks / (elapsedMs(start) / MS_PER_SECOND);
+  } finally {
+    owner.dispose();
+  }
 }
 
 /** The training environment: the training profile, through the public API. */
