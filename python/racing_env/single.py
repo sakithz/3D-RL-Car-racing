@@ -5,7 +5,11 @@ from .worker import NodeWorker
 
 
 def spaces(spec):
-    observations = gym.spaces.Box(-np.inf, np.inf, (len(spec["fields"]),), np.float32)
+    if "obsLow" in spec:
+        observations = gym.spaces.Box(np.asarray(spec["obsLow"], np.float32),
+                                      np.asarray(spec["obsHigh"], np.float32))
+    else:
+        observations = gym.spaces.Box(-np.inf, np.inf, (len(spec["fields"]),), np.float32)
     actions = gym.spaces.Box(np.asarray(spec["low"], np.float32),
                              np.asarray(spec["high"], np.float32))
     return observations, actions
