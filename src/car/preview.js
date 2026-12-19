@@ -3,13 +3,14 @@ import { GridHelper, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
 import { PHYSICS } from '../config.js';
 import { addPlane, addSpa } from '../physics/carSurfaces.js';
 import { createVehicle } from '../physics/vehicle.js';
+import { createWorldOwner } from '../physics/worldOwner.js';
 import { loadCarModel } from './model.js';
 
 // A stationary suspension test for inspecting the car without driving controls.
 export async function previewCar(viewer, track, id) {
   await R.init();
-  const world = new R.World({ x: 0, y: -9.81, z: 0 });
-  world.timestep = PHYSICS.timeStepSeconds;
+  const owner = createWorldOwner(R, { x: 0, y: -9.81, z: 0 }, { timeStepSeconds: PHYSICS.timeStepSeconds });
+  const { world } = owner;
   const spawn = track ? addSpa(world, track) : addPlane(world);
   if (!track) {
     const floor = new Mesh(new PlaneGeometry(200, 200), new MeshStandardMaterial({ color: 0x46505b }));
@@ -26,5 +27,5 @@ export async function previewCar(viewer, track, id) {
   view.sync();
   viewer.scene.add(view.root);
   viewer.focusCar(view.root);
-  world.free();
+  owner.dispose();
 }
