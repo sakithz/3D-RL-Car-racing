@@ -459,3 +459,79 @@ differs between them, so training followed different paths (two runs on the same
 The seeds 7 and 123 retrains from the teammates gave 22.1 s and 21.0 s, so 21 to 22 s is typical of E2 and the 29.2 s checkpoint is the slow and rougher one.
 That makes `models/e2-kemmel` a weak warm start for the time comparisons: E3a began from a policy that already took 29 s on Kemmel.
 It does not change the pass or fail results, which concern completion.
+
+## Part 1: stable training with self-selected checkpoints
+
+**Code:** `7fda23c` for all three runs. All runs: warm start `models/e2-kemmel`, seed 42, 4 workers x 2 environments, Combes setup of E3a (70% Combes, 30% Kemmel starts,
+each ending at its own segment's end), checkpoints every 20,000 steps, held-out evaluation every 40,000 steps. Curves with the new diagnostics:
+`docs/experiments/part1/*-curve.csv`; held-out scores: `*-heldout.csv`; final tests: `final-test.csv`. Configs: `python/experiments/e3-ctrl.json`, `e5.json`, `e3b.json`.
+
+### What was added
+
+- **Logging every 20k steps** (`progress.csv`): policy `log_std` (mean over the 2 action dimensions), `entropy`, `approx_kl`, `clip_fraction`,
+  `explained_variance`, `value_loss` (mean over the PPO updates of the window) and `no_progress_mean_throttle_brake` (the throttleBrake of the last decision of the no-progress episodes).
+- **Held-out evaluation** (`python/racing_env/heldout.py`): every 40,000 steps, 30 deterministic perturbed starts per segment of the mixture, held-out seed 20270201 (never a training or final-test seed), run in
+  batches of 8 on a separate set of workers. The best checkpoint is kept in `runs/<name>/best/` by (lowest completion share across segments, then lower mean completion time).
+  The run stops if that completion is 30 points or more under its best for 3 evaluations in a row. The final policy is also evaluated at the end.
+- **Cost of the evaluation:** 13 to 25 s each (mean 16.6 s in E3-ctrl, 17.7 s in E5, 16.4 s in E3b; the lap of 60 episodes in 8 environments).
+  Total 249 s of 846 s (29%), 353 s of 1,114 s (32%) and 213 s of 679 s (31%) of the wall-clock time of the three runs.
+- `learning_rate_end` (linear decay) and the PPO overrides (`ent_coef`, `target_kl`, ...) for a warm start (a loaded model otherwise keeps the checkpoint's own settings).
+
+### Results
+
+Final test = 50 fresh starts per segment, seed 20261219, deterministic policy, bot reference Combes 20.40 s and Kemmel 21.78 s. The "best" checkpoint is the one the held-out callback chose.
+
+| Run | What differs | Chosen by held-out | Combes | Kemmel | Off-asphalt (Combes / Kemmel) | Final policy of the run |
+| --- | --- | --- | --- | --- | --- | --- |
+| E3-ctrl | flag **off**, 600k | 480k | 50/50, 30.41 s | 50/50, 41.07 s | 11.0% / 9.8% | Combes **0/50** (`no-progress`) |
+| E5 | flag on, lr 3e-4 to 3e-5, target_kl 0.02, ent 0.003, 800k | 800k (the last) | 50/50, 33.68 s | 50/50, 51.90 s | 6.7% / 17.1% | the same checkpoint, 50/50 both |
+| E3b | crash penalty **5**, flag off, 600k planned | 360k | 50/50, **19.85 s** | 50/50, **26.74 s** | 0.0% / **35.6%** | Combes **0/50** (`left-road`, 9.3 s) |
+| E3a (Stage 2, for reference) | flag on, 500k picked by hand | n/a | 50/50, 30.5 s | 50/50, 40.2 s | 6.2% / 10.4% | Combes 0/50 |
+
+**Gate 1 passes** with all three: each best checkpoint has at least 90% on both segments on the 50 fresh starts. The committed checkpoint is `models/e3b-combes` (see below).
+
+### E3-ctrl: the flag is not what made E3a pass
+
+- With the flag **off** the run is **identical to E3a for its first 440,000 steps**: the same per-window completion shares, the same first no-progress episode at step 455,240. A no-progress episode
+  is the only place where the flag acts, so until one occurs the two runs are the same run. (This is also a determinism check on this machine.)
+- E3-ctrl passes at 480k and 520k (held-out 100%) and then drops to 0% at 560k and 600k. **The pass and the relapse both happen without the failure flag.**
+  So E3a's pass came from something that E3-ctrl shares with it and Stage 1 did not have: the segment-end fix (a Kemmel start ended at 2,121 m instead of running through
+  Les Combes) and/or the warm start (this machine's E2, 29 s on Kemmel; Stage 1 used the teammates' faster E2 policy). I cannot separate those two with these runs.
+- Relapse in training: no-progress episodes 0% to 2% until 480k, then 7% (560k), 18% (580k), 19% (600k). The mean throttleBrake at those endings is -0.39, -0.52, -0.33
+  (the car brakes to a halt; E3a was -0.79).
+
+### E5: the stability recipe did not stabilise and was slower
+
+- Stalls **still happen with the failure penalty on and a decayed learning rate**: the first no-progress episode is at step 589,288, and the share of episodes that stall reaches 37% (33% after 100 m) at 700k.
+  Each of those costs about -22 (median return -21.8): a stall is as expensive as a crash and the policy still goes there.
+- The held-out Combes completion was **0% at every checkpoint from 40k to 760k** and 100% at 800k. The run passed only because it ended on a good window; E3-ctrl/E3a had it at 460k to 540k with a constant learning rate.
+  The decay and the higher entropy coefficient made it slower to learn Combes, and the passing policy is the slowest and roughest of the three on Kemmel (51.9 s, 17.1% off-asphalt).
+- Not run: a longer E5 to see whether the stalls fade after 800k. The held-out early stop did not fire (it never had a good score to fall from).
+
+### E3b: a smaller crash penalty learns Les Combes at once, but drives roughly
+
+- With the crash penalty at 5 the policy completes Combes in the **first held-out evaluation (40k steps: 100%)**, with no no-progress episode at all in 480k steps and 89% of training episodes completed in the first 20k.
+  That supports the hypothesis of the Les Combes analysis (a penalty of 25 makes attempting the corner a bad bet until it is nearly always successful).
+- Its held-out score oscillates a lot (73%, 83%, 37%, 97%, 73%, 90%, 100%, 100%, then 30%, 33%, 0%), and the early stop fired at 480,008 steps after three evaluations at least 30 points under the best.
+  The selected checkpoint (360k) is the fastest of all: **Combes 19.85 s, faster than the bot's 20.40 s, and Kemmel 26.74 s against the bot's 21.78 s**.
+- The final policy fails (`left-road` on Combes, 0/50), so the selection was necessary, not a formality.
+- **It is not clean on Kemmel**: 35.6% of its decisions have a wheel off the asphalt (E2 had 2.4%). Looking at 10 Kemmel starts: both E3b-360k and the E2 checkpoint drive at 70% of the half-width off the centre line
+  (mean absolute `lateralOffsetRatio` 0.71 and 0.65), but E3b-360k drives at 38 m/s on average (max 46) against 35 m/s, and 2,783 of its 16,032 wheel-surface samples are grass (17%), against 30 grass and 133 kerb samples of 17,524 for E2.
+  So with a small crash penalty and a progress reward the policy runs along the road edge, with wheels on the grass, because it costs nothing. That is the reason to consider an off-asphalt penalty (Part 4).
+
+### Which diagnostic moves before the stall starts
+
+None gives an early warning in these runs.
+
+- **E3-ctrl:** `explained_variance` falls from 0.98 to 0.88 and 0.73 in the windows at 460k and 480k, the windows where the stalls begin (first at 455k); `value_loss` is unchanged until later. It moves *with* the stalls, not before.
+- **E5:** `explained_variance` is 0.98 to 0.99 up to 600k, drops to 0.95 at 620k when the share of stalls jumps to 28%; `value_loss` rises from 0.5 to 1.2 then. `approx_kl` and `clip_fraction` fall steadily with the learning rate (0.0102 to 0.0037 and 0.094 to 0.029) and were not different before the stalls.
+- **E3b (no stalls, but a collapse):** `log_std` falls steadily from -1.74 to -1.94 and `entropy` from -0.64 to -1.03 over the run (the policy narrows as it gets faster), and `explained_variance` dips to 0.46 in the windows at 360k and 380k just before the held-out score fell at 400k.
+  Entropy narrowing is the only slow trend that precedes the collapse, but it is monotone through the good checkpoints as well, so I cannot give a threshold.
+- The signal that worked was the held-out score itself: it saw every relapse (E3-ctrl 560k, E3b 400k to 480k) and kept the passing checkpoint.
+
+### Caveats
+
+- One seed (42) per configuration. E3b's oscillation means another seed could select a different checkpoint.
+- Held-out and final-test sets are small (30 and 50 starts) and all start at the entrance of the segment with perturbed pose, not mid-segment.
+- E3-ctrl and E3a differ from Stage 1 in two ways at once (segment-end fix, warm start); E3b differs from E3-ctrl in only the crash penalty.
+- The 35.6% off-asphalt counts kerbs and grass alike (any wheel not on asphalt).
