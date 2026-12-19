@@ -69,16 +69,23 @@ settings (all in `src/rl/workerConfig.js`, unknown keys are rejected):
 
 | Key | Meaning |
 | --- | --- |
-| `nEnvs`, `backend`, `autoReset`, `seed`, `car` | Environments per worker, `real` or `stub`, reset finished environments inside the worker, the base seed, the car |
+| `nEnvs`, `backend`, `autoReset`, `seed`, `car` | Environments per worker, `real`, `policy` or `stub`, reset finished environments inside the worker, the base seed, the car |
 | `timeLimitS`, `noProgressWindowS`, `noProgressMetres` | The truncation limits (docs/rl-contract.md) |
 | `start` | Overrides of `START_SAMPLER_CONFIG` (`src/rl/startSampler.js`): `mode` is `random` (the default: anywhere on the lap, 20% the real line, offset up to 30% of the half-width, heading up to 5 degrees, speed 0 to 25 m/s), `segment` or `fixed` (the real start line, standing, no randomness) |
-| `reward` | Overrides of `REWARD_CONFIG`, for experiments. The contract file is not changed |
+| `noProgressIsFailure` | Experiment flag, `false` (the contract) by default. When `true` a no-progress timeout is a terminated episode that takes the crash penalty; its reason stays `no-progress` |
+| `reward` | Overrides of `REWARD_CONFIG`, for experiments, for example `{"crashPenalty": 5}`. The contract file is not changed |
 
 Additions to the contract's messages: the `ready` reply also carries `actionLow`, `actionHigh` and
 `lapLength`, so Python builds both spaces from the handshake. A finished episode's `info` also has
 `start`, the reset options it began with, which is what the replay files record. Seeds in a `reset` message
 reseed that environment's start draws, so the same seeds give the same starts. Evaluation (`evaluate.py`)
 sets `start.mode` to `fixed`.
+
+The training log (`progress.csv`, every `log_every` steps) ends with four columns that show a stalled policy:
+`no_progress_share` (share of episodes that ended by the no-progress limit), `stall_share` (the share of all
+episodes that ended by it after more than 100 m, so the car got going and then stopped),
+`no_progress_median_progress_m` and `no_progress_mean_speed_mps` (forward speed at that ending, from the step
+`info.speedMps`). A policy that has learned to stop shows a high stall share with a speed near 0.
 
 **How `segmentDone` is decided.** In `segment` mode an episode ends as `segmentDone` (a truncation, no crash
 penalty) when `startS + sMax` reaches the end of its segment. A start drawn from the sampler carries its own
