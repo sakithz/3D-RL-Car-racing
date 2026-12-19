@@ -16,4 +16,11 @@ export const TRAINING_SEGMENTS = Object.freeze({
    * (s 2181), which is the first braking zone after it.
    */
   kemmel: Object.freeze({ fromS: 1108, toS: 2121, speedMinMps: 15, speedMaxMps: 25 }),
+  /**
+   * Stage 1 of the widening: from 2,000 m, on the approach to the Les Combes braking zone (the target
+   * speed starts falling at about 2,000 m and is 15 m/s at the 18 m radius corner at 2,180 m), through
+   * the chicane and the right-hand corner sequence that follows (last corner at about 2,435 m), to
+   * 2,600 m, which is 165 m past that corner on the next straight (the bot's speed is 55 m/s there).
+   */
+  combes: Object.freeze({ fromS: 2000, toS: 2600, speedMinMps: 15, speedMaxMps: 25 }),
 });
