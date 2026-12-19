@@ -1,0 +1,13 @@
+run,checkpoint,step,segment,episodes,completed,mean_time_s,mean_completion_s,mean_progress_m,off_asphalt_fraction,reasons
+e3-ctrl,best,480000,combes,50,50,30.408,30.408,600.6,0.1104,"{""segmentDone"": 50}"
+e3-ctrl,best,480000,kemmel,50,50,41.075,41.075,1013.7,0.0979,"{""segmentDone"": 50}"
+e3-ctrl,final,final,combes,50,0,16.088,,176.5,,"{""no-progress"": 50}"
+e3-ctrl,final,final,kemmel,50,50,43.785,43.785,1013.5,0.0645,"{""segmentDone"": 50}"
+e5,best,800000,combes,50,50,33.683,33.683,600.7,0.0674,"{""segmentDone"": 50}"
+e5,best,800000,kemmel,50,50,51.901,51.901,1013.1,0.1709,"{""segmentDone"": 50}"
+e5,final,final,combes,50,50,33.683,33.683,600.7,0.0674,"{""segmentDone"": 50}"
+e5,final,final,kemmel,50,50,51.901,51.901,1013.1,0.1709,"{""segmentDone"": 50}"
+e3b,best,360000,combes,50,50,19.855,19.855,601.3,0.0,"{""segmentDone"": 50}"
+e3b,best,360000,kemmel,50,50,26.739,26.739,1014.2,0.3564,"{""segmentDone"": 50}"
+e3b,final,final,combes,50,0,9.34,,270.2,,"{""left-road"": 50}"
+e3b,final,final,kemmel,50,50,28.72,28.72,1014.0,0.0,"{""segmentDone"": 50}"
