@@ -1,9 +1,9 @@
 """Record (observation, bot action) pairs through the real contract environment, over the whole lap.
 
-    python python/imitation/record.py [--out runs/imitation/data.npz] [--samples 300000]
+    python -m imitation.record (from python/) [--out runs/imitation/data.npz] [--samples 300000]
 
 The bot is the speed-profile lap bot, attached to the worker as a teacher (worker setting `teacher`): every state
-comes back with info.teacherAction. The bot drives with correlated Gaussian noise added to its action, at a noise
+comes back with info.teacherAction. The bot drives with bursts of noise added to its action, at a noise
 level drawn per episode, so the car leaves the bot's line and the data contains the bot's recoveries. The label
 stored is always the bot's CLEAN action for the state, never the noisy one that was executed. Starts are random
 over the lap (the sampler's random mode, with a chance of the standing start line), speeds 0 to 35 m/s.
@@ -23,19 +23,34 @@ from racing_env.vector import RacingVecEnv
 ACTION_LOW, ACTION_HIGH = -1.0, 1.0  # the contract's action bounds
 
 
-class CorrelatedNoise:
-    """AR(1) Gaussian noise per action dimension with stationary standard deviation `std`."""
+class BurstNoise:
+    """Offsets that last a few decisions, then stop: random pushes the bot has to recover from.
 
-    def __init__(self, rng, std, correlation, size=2):
-        self.rng, self.std, self.correlation, self.size = rng, std, correlation, size
-        self.value = rng.normal(0.0, std, size) if std else np.zeros(size)
+    `std` is one standard deviation per action dimension. Each decision a burst may start (probability
+    `probability`); it holds one offset drawn from N(0, std) for a number of decisions drawn from
+    `length_range` (inclusive). Between bursts the offset is zero.
+    """
+
+    def __init__(self, rng, std, probability, length_range):
+        self.rng, self.probability, self.length_range = rng, probability, length_range
+        self.std = np.atleast_1d(np.asarray(std, dtype=float))
+        self.remaining = 0
+        self.offset = np.zeros_like(self.std)
 
     def next(self):
-        if not self.std:
-            return self.value
-        innovation = self.rng.normal(0.0, self.std * np.sqrt(1.0 - self.correlation ** 2), self.size)
-        self.value = self.correlation * self.value + innovation
-        return self.value
+        if self.remaining == 0 and self.std.any() and self.rng.random() < self.probability:
+            self.remaining = int(self.rng.integers(self.length_range[0], self.length_range[1] + 1))
+            self.offset = self.rng.normal(0.0, 1.0, self.std.shape) * self.std
+        if self.remaining == 0:
+            return np.zeros_like(self.std)
+        self.remaining -= 1
+        return self.offset
+
+
+def make_noise(rng, steer_std, config):
+    """The noise of one episode: `steer_std` on steer, the configured multiple of it on throttleBrake."""
+    return BurstNoise(rng, [steer_std, steer_std * config.throttle_brake_noise_ratio], config.burst_probability,
+                      config.burst_length_decisions)
 
 
 def worker_settings(config):
@@ -52,7 +67,7 @@ def record(config=RECORDING):
         labels = [info["teacherAction"] for info in env.reset_infos]
         buffers = [[] for _ in range(env.num_envs)]
         levels = [float(rng.choice(config.noise_levels)) for _ in range(env.num_envs)]
-        noises = [CorrelatedNoise(rng, level, config.noise_correlation) for level in levels]
+        noises = [make_noise(rng, level, config) for level in levels]
         kept_obs, kept_actions, kept_episodes, kept_levels = [], [], [], []
         outcomes = Counter()
         by_level = {level: Counter() for level in config.noise_levels}
@@ -82,7 +97,7 @@ def record(config=RECORDING):
                 buffers[index] = []
                 labels[index] = info["nextTeacherAction"]
                 levels[index] = float(rng.choice(config.noise_levels))
-                noises[index] = CorrelatedNoise(rng, levels[index], config.noise_correlation)
+                noises[index] = make_noise(rng, levels[index], config)
         total = sum(outcomes.values())
         meta = {"config": {key: (list(value) if isinstance(value, tuple) else value)
                            for key, value in vars(config).items()},
