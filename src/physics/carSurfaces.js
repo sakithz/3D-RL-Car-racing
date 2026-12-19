@@ -5,7 +5,7 @@ import R from '@dimforge/rapier3d-compat';
 import { SAFETY, TRACK } from '../config.js';
 import { ASPHALT, COLLISION_GROUP, surfaceOf } from '../track/collisionGroups.js';
 import { catchAllTop, createRoadDistance } from '../track/respawnRule.js';
-import { addVoidBarriers, boundaryEdges, edgesNeedingBarrier } from './voidBarriers.js';
+import { addRoadClosure } from './roadClosure.js';
 import { addRoadLamps } from './lampSystem.js';
 import { createNearestRoad } from '../track/nearestRoad.js';
 
@@ -59,7 +59,6 @@ export function addSpa(world, track, { lamps: withLamps = true } = {}) {
   const groundSurfaces = new Map();
   const walls = new Map();
   const roadTriangles = [];
-  const groundTriangles = [];
   const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, minZ: Infinity, maxZ: -Infinity };
   track.traverse((mesh) => {
     if (!mesh.isMesh) return;
@@ -92,22 +91,15 @@ export function addSpa(world, track, { lamps: withLamps = true } = {}) {
     );
     if (surface === COLLISION_GROUP.WALL) walls.set(collider.handle, barriers.get(name.split('/')[1]) ?? 'wall');
     else groundSurfaces.set(collider.handle, surface);
-    const corners = trianglesOf(indices, positions);
-    for (const triangle of corners) if (surface !== COLLISION_GROUP.WALL) groundTriangles.push(triangle);
-    if (surface === ASPHALT) for (const triangle of corners) roadTriangles.push(triangle);
+    if (surface === ASPHALT) roadTriangles.push(...trianglesOf(indices, positions));
   });
   const floorY = catchAllTop(bounds.minY);
   // The training profile has no lamp posts: no bodies, no colliders, and no lamp state to carry over.
   const lamps = withLamps ? addRoadLamps(world, spaLamps, walls) : null;
   addCatchAllGround(world, bounds);
+  // Only visible obstacles block the car. Open terrain edges use normal off-map recovery.
+  const closure = addRoadClosure(world, walls);
   world.step();
-  // Invisible barriers where the ground ends, so a car stops at the edge instead of falling to the catch-all.
-  const hasGroundAt = (x, z) => {
-    const hit = world.castRay(new R.Ray({ x, y: 2000, z }, { x: 0, y: -1, z: 0 }), 4000, true);
-    return hit !== null && (groundSurfaces.has(hit.collider.handle)
-      || (walls.has(hit.collider.handle) && walls.get(hit.collider.handle) !== 'lamp'));
-  };
-  addVoidBarriers(R, world, edgesNeedingBarrier(boundaryEdges(groundTriangles), hasGroundAt), walls);
   const [x, z] = TRACK.startLine.source.map((value) => value * scale);
   const ray = new R.Ray({ x, y: 2000, z }, { x: 0, y: -1, z: 0 });
   const hit = world.castRay(ray, 4000, true, undefined, undefined, undefined, undefined, (collider) =>
@@ -119,6 +111,7 @@ export function addSpa(world, track, { lamps: withLamps = true } = {}) {
     y: 2000 - hit.timeOfImpact,
     z,
     yaw: TRACK.startLine.headingRad,
+    closure,
     groundSurfaces,
     walls,
     lamps,

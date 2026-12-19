@@ -6,39 +6,25 @@
 
 | Group | Triangles | What it is |
 | --- | --- | --- |
-| `road` | 3,559 | Driving surface: the base road and the overlay and junction pieces, plus the seam skirts described below. |
+| `road` | 3,686 | Driving surface: the base road and the overlay and junction pieces, plus the seam skirts described below. |
 | `pit-lane` | 406 | The pit lane with its entry arc and pit boxes. Kept as its own group, so it can be checked and treated separately. |
-| `wall` | 16,029 | All boundary walls: guardrail (`grdrl`), wide walls (`segwide`), tyre walls (`twall`) and tree line (`pinewall`). Solid for the car, not road. |
+| `wall` | 16,186 | All boundary walls: guardrail (`grdrl`), wide walls (`segwide`), tyre walls (`twall`) and tree line (`pinewall`). Solid for the car, not road. |
 
-Total: 31,617 triangles. The v0 file had 3,773.
+Total: 31,914 triangles. The v0 file had 3,773.
 
 ### Walls
 
-Every barrier mesh is collision, with no near-road cutoff:
-
-- `grdrl` (guardrail): 9,097 triangles kept, including sections more than 10 m from the road from the earlier rule.
-- `twall` (tyre walls): 5,778 triangles kept.
-- `segwide` (wide wall segments): 333 triangles kept (`Object_5` 270, `Object_6` 63).
-- `pinewall` (tree line): 821 triangles kept as the outer map boundary.
-
-Region exclusions still remove wall triangles inside cut regions. The old 10 m guardrail rule and visual-only walls were removed so the car cannot pass through a visible barrier or drive out of the map. Polygon `group` regions (the pit lane) only regroup road meshes; they must not turn wall triangles into drivable surface.
+The guardrail, tyre wall, wide wall and tree line colliders use the same triangles as the visible model. The pit lane region only regroups road meshes. The two panels closing the La Source spur are defined in `src/physics/roadClosure.js`. The renderer draws those same colliders, including their exact endpoints.
 
 ### Lamp posts
 
 The 179 lamp posts along Spa are not part of the GLB collision file. `addSpa` and `addPlane` add a rigid body and cuboid collider for each post shaft from `assets/processed/road-lamps.json` (via `src/track/roadLamps.js` and `src/physics/lampSystem.js`), matching its position, yaw and cross-section. The collider covers the exposed 8 m shaft; the visual shaft extends 2 m below the base for slopes. The elevated arms and bulbs remain visual only. Wheel ground rays only sample the surface map, so the chassis hits a post while the suspension rays cannot climb it. Posts count as walls for impact detection and damage. Light impacts lower post health and lean the post; when health reaches zero the body switches to dynamic and falls under gravity. Broken posts stay in the world and their lights go dark.
 
-## What is excluded, and why
+## Road coverage
 
-Regions are applied to the triangle centre, in source units. Removed counts are from the last build.
+Keep the complete road surface, including the La Source runoff and public road, junctions, pit access and paddock. Removing triangles under visible pavement left holes and generated invisible walls across the kerb at 3.1% and the east junction at 9.5%. The physical closure at La Source remains in place independently of the ground.
 
-| Region | Triangles removed | Reason |
-| --- | --- | --- |
-| `north-extension` | 29 | Public road north of the hairpin, cut square at the terrain edge. Not part of the lap. |
-| `north-spur` | 27 | Dead-end spur north of the lap apex (waypoint 33). About 45 m long, ending in a sharp wedge. 21 triangles are the wedge; 6 are the tip of the overlay beside it. The cut is at source z -5510, north of the apex at -5500, so the apex road stays. |
-| `west-stub` | 16 | Straight road leaving the circuit to the west, cut at the terrain edge. |
-| `east-stub` | 7 | Short straight leaving the main straight to the east, cut at the terrain edge. |
-| `dead-end-roadpit` | 19 | Road piece at the bottom right that runs to a dead end. |
-| `paddock-main`, `paddock-south` | 23, 39 | Paved paddock areas beside the main straight. |
+`tests/trackCollisionCoverage.test.js` compares the visual and collision assets across the circuit, checks the runtime wall registry and drives both cars over the grandstand kerb.
 
 ## Seams between pieces
 
@@ -106,7 +92,7 @@ These are not fixed. They need a decision.
 - **Surface lookup.** `addSpa` returns `groundSurfaces`, a map from collider handle to surface. It is the same mechanism the ground ray already used (the `roads` set), now holding every ground surface. The spawn ray accepts asphalt only.
 - **Grip.** `GRIP` in `src/config.js`: asphalt 1, kerb 0.9, grass 0.5, gravel 0.35. Placeholders for the car owner. The car code only reads the table.
 - **Catch-all.** An invisible cuboid under the whole track, reaching 50 m beyond its bounding box, with its top 5 m below the lowest collision vertex.
-- **Invisible edge barriers.** Spa builds 783 fixed cuboid colliders and zero barrier triangles. They sit just outside exposed terrain edges and holes, wherever a probe 1.5 m outward from the edge finds no ground. Each cuboid is 0.5 m deep and extends from 1 m below its edge midpoint to 3 m above it. The collider centres span X −652.10 to 1053.52 m, Y 10.74 to 109.41 m and Z −1086.82 to 1233.25 m. They share the guardrails' Rapier collision groups and register as wall surfaces.
+- **Terrain edges.** Exposed terrain edges and mesh seams no longer generate solid walls. A car that leaves the terrain falls to the catch-all and uses normal recovery.
 - **Respawn rule.** `src/track/respawnRule.js`: `isLost` (below the catch-all, resting on the catch-all, or more than 120 m from the road). Airborne over the road or grass is not lost. `respawnIfLost(tracker, car)` calls the tracker's own `resetToLastCheckpoint()`. The limits are in `SAFETY`; a test checks that the off-road limit in the manifest matches.
 - **Tests.** `tests/offroad.test.js` (11 tests): surface names, grip table, manifest limit, respawn rule, at least 20 off-road drops (24, grass and gravel), balls and boxes on all 24 do not fall through (24/24 each), six flat 60 m/s grass runs (all pass, clearance 13 to 15 cm, slowest 49.8 m/s), and a ball on road, kerb and grass reports the right surface.
 

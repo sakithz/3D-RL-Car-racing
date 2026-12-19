@@ -74,7 +74,7 @@ booleans, strings and arrays only.
 | `surfaces` | array of 4 strings | Surface under each wheel: `asphalt`, `kerb`, `grass`, `gravel`, or `air` with no contact. |
 | `flipped` | boolean | True when the car is upside down (the upright component of its up vector is below `ROLLOVER.uprightMin`). |
 | `isLost` | boolean | True when the car is off the map (the physics ended the episode for off-map). |
-| `wallHit` | boolean | True when this tick had an impact with a wall, guardrail, invisible edge barrier, tyre stack, tree or lamp post. The RL termination evaluator reports `wall`. |
+| `wallHit` | boolean | True when this tick had an impact with a wall, guardrail, road closure, tyre stack, tree or lamp post. The RL termination evaluator reports `wall`. |
 | `progressM` | number, m | Progress since reset, from the progress source. Not in the original list; added for reward design. |
 | `terminated` | boolean | The episode ended because of the car: `isLost`, `flipped`, or damage (not possible in training). |
 | `truncated` | boolean | The episode ended because of a limit: time limit or no progress. |
