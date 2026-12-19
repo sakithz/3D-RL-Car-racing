@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runLap } from '../tools/lib/lapRun.js';
-import { PROFILES } from '../src/config.js';
+import { createReferenceLapRunner } from '../tools/lib/referenceRun.js';
 import { LAP_REFERENCES } from '../src/ui/lapHistory.js';
 import { loadCollisionScene } from './helpers/loadCollisionScene.js';
 
@@ -30,14 +30,27 @@ test('a failure is recorded with its position and cause, and the run carries on 
   assert.ok(second.s > first.s);
 });
 
-test('the chart reference laps are the clean laps the runner measures', async () => {
-  const [fast, slow] = LAP_REFERENCES;
-  const fastLap = await runLap({ scene, targetSpeed: fast.speedMs, lamps: false, flags: PROFILES.training });
-  assert.equal(fastLap.finished, true);
-  assert.deepEqual(fastLap.failures, []);
-  assert.deepEqual(fastLap.impacts, {});
-  assert.ok(Math.abs(fastLap.timeS - fast.seconds) < 1e-6, `${fast.speedMs} m/s took ${fastLap.timeS}`);
-  const slowLap = await runLap({ scene, targetSpeed: slow.speedMs, lamps: true });
-  assert.deepEqual(slowLap.failures, []);
-  assert.ok(Math.abs(slowLap.timeS - slow.seconds) < 1e-6, `16 m/s took ${slowLap.timeS}`);
+test('the chart reference laps are the clean laps the runners measure', async () => {
+  const [speedProfileReference, purePursuitReference] = LAP_REFERENCES;
+  const runner = await createReferenceLapRunner({ scene });
+  try {
+    const speedProfileLap = runner.runLap();
+    assert.equal(speedProfileLap.clean, true);
+    assert.ok(
+      Math.abs(speedProfileLap.timeS - speedProfileReference.seconds) < 1e-6,
+      `speed-profile lap took ${speedProfileLap.timeS}`,
+    );
+  } finally {
+    runner.dispose();
+  }
+  const purePursuitLap = await runLap({
+    scene,
+    targetSpeed: purePursuitReference.speedMs,
+    lamps: true,
+  });
+  assert.deepEqual(purePursuitLap.failures, []);
+  assert.ok(
+    Math.abs(purePursuitLap.timeS - purePursuitReference.seconds) < 1e-6,
+    `16 m/s took ${purePursuitLap.timeS}`,
+  );
 });
