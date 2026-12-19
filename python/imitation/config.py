@@ -29,11 +29,15 @@ class RecordingConfig:
     seed: int = 20270301  # worker seed and noise seed; recorded in the data file
     time_limit_s: float = 120.0  # episode limit, s (the training limit)
     start_speed_max_mps: float = 35.0  # random starts draw 0 to this speed, m/s
-    # Per-episode standard deviation of the injected action noise, in action units ([-1, 1]). 0 is a clean run.
-    noise_levels: tuple = (0.0, 0.05, 0.1, 0.2, 0.3)
-    # AR(1) coefficient per decision: noise is correlated for about 1 / (1 - c) decisions (0.9 is 10 decisions, 0.67 s),
-    # slow enough to push the car off its line, so the data contains the recoveries.
-    noise_correlation: float = 0.9
+    # The noise is a series of BURSTS: the executed action is pushed off the bot's by a constant offset for a few
+    # decisions, then the bot is left to recover. (Continuous noise, even of std 0.01, crashed 96% of episodes: the bot
+    # is only marginally stable at 50 m/s and the repository's own noisy recording uses 0.001.)
+    # Per-episode standard deviation of the burst offset on STEER, action units ([-1, 1]). 0 is a clean run.
+    noise_levels: tuple = (0.0, 0.002, 0.005, 0.01)
+    # The throttleBrake burst std is this many times the steer one (the pedal axis is far more forgiving).
+    throttle_brake_noise_ratio: float = 10.0
+    burst_probability: float = 1.0 / 90.0  # chance per decision that a burst starts (one every 6 s on average)
+    burst_length_decisions: tuple = (5, 15)  # a burst lasts this many decisions (inclusive range), 0.33 to 1 s
     clean_reasons: tuple = ("time-limit",)  # an episode that ends any other way is discarded
     braking_throttle_brake: float = -0.3  # throttleBrake below this counts as a braking-zone sample
 
@@ -57,11 +61,12 @@ class DaggerConfig:
     """DAgger rounds: drive the current policy, label the visited states with the bot, retrain on everything."""
     iterations: int = 3
     samples_per_iteration: int = 100_000  # visited states labelled in each iteration
-    policy_noise_std: float = 0.1  # exploration noise on the policy's action while collecting, action units
-    mixing_beta: float = 0.5  # share of decisions in the first iteration taken by the bot, decays by half each time
-    full_lap_starts: int = 20  # the standing-start laps run to measure each iteration
-    epochs: int = 30
-    lap_timeout_s: float = 400.0  # a full-lap evaluation episode ends here, s
+    mixing_beta: float = 0.5  # chance per decision that the bot's action is executed in iteration 0; halves each iteration
+    standing_start_share: float = 0.25  # share of collection episodes that start on the standing line
+    time_limit_s: float = 400.0  # collection episode limit, s (a whole lap fits)
+    epochs: int = 30  # retraining epochs on the aggregated data, continuing from the current weights
+    learning_rate: float = 3e-4  # Adam learning rate at the start of a retraining, decayed to PretrainConfig's end
+    seed: int = 20270501
 @dataclass(frozen=True)
 class LapEvaluationConfig:
     """Whole-lap evaluation."""
