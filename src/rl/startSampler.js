@@ -4,7 +4,9 @@
  *
  * Modes:
  *   'random'   startS anywhere on the lap, with a chance of the real start line instead.
- *   'segment'  startS inside [fromS, toS] with its own start speed range.
+ *   'segment'  startS inside [fromS, toS] with its own start speed range. The start also carries
+ *              `segmentEndS`, the toS of the segment it was drawn from, so that in a mixture each
+ *              episode ends at the end of its own segment (an episode reaching it ends as `segmentDone`).
  *   'fixed'    always the real start line, standing: no randomness. Used for evaluation.
  */
 import { RESET_DEFAULTS } from './defaults.js';
@@ -78,7 +80,7 @@ function pickByWeight(random, entries) {
  * @param {typeof START_SAMPLER_CONFIG} deps.config
  * @param {number} deps.lapLength lap length, m
  * @param {(s: number) => { left: number, right: number }} deps.halfWidthsAt road half-widths, m
- * @returns {{ seed: (seed: number) => void, next: () => { startS: number, lateralOffset: number, headingOffset: number, speed: number } }}
+ * @returns {{ seed: (seed: number) => void, next: () => { startS: number, lateralOffset: number, headingOffset: number, speed: number, segmentEndS?: number } }}
  */
 export function createStartSampler({ config = START_SAMPLER_CONFIG, lapLength, halfWidthsAt }) {
   const { mode, segment } = config;
@@ -114,7 +116,7 @@ export function createStartSampler({ config = START_SAMPLER_CONFIG, lapLength, h
     if (mode === 'segment') {
       const range = config.mixture ? pickByWeight(random, config.mixture) : segment;
       const startS = between(random, range.fromS, range.toS);
-      return { startS, ...pose(startS), speed: between(random, range.speedMinMps, range.speedMaxMps) };
+      return { startS, ...pose(startS), speed: between(random, range.speedMinMps, range.speedMaxMps), segmentEndS: range.toS };
     }
     if (random() < config.lineProbability) return { ...LINE_START };
     const startS = between(random, 0, lapLength);
