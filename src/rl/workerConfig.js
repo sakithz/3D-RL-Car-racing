@@ -6,6 +6,7 @@
 import { ENV_DEFAULTS } from './defaults.js';
 import { REWARD_CONFIG } from './reward.js';
 import { START_MODES, START_SAMPLER_CONFIG } from './startSampler.js';
+import { TRAINING_SEGMENTS } from './trainingSegment.js';
 
 /** Worker settings and their defaults. Times are in seconds, distances in metres. */
 export const WORKER_DEFAULTS = Object.freeze({
@@ -58,7 +59,12 @@ export function parseWorkerConfig(raw = {}) {
   if (config.start.mode !== undefined && !START_MODES.includes(config.start.mode)) {
     throw new RangeError(`start.mode must be one of ${START_MODES.join(', ')}, got ${config.start.mode}`);
   }
-  config.start = { ...START_SAMPLER_CONFIG, ...config.start, segment: { ...START_SAMPLER_CONFIG.segment, ...config.start.segment } };
+  const { segmentName } = config.start;
+  if (segmentName && !(segmentName in TRAINING_SEGMENTS)) {
+    throw new RangeError(`start.segmentName must be one of ${Object.keys(TRAINING_SEGMENTS).join(', ')}, got ${segmentName}`);
+  }
+  const segment = { ...START_SAMPLER_CONFIG.segment, ...(segmentName ? TRAINING_SEGMENTS[segmentName] : {}), ...config.start.segment };
+  config.start = { ...START_SAMPLER_CONFIG, ...config.start, segment };
   config.reward = { ...REWARD_CONFIG, ...config.reward };
   return Object.freeze(config);
 }
