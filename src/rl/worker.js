@@ -88,6 +88,7 @@ async function hello() {
           noProgressWindowS: config.noProgressWindowS,
           noProgressMetres: config.noProgressMetres,
           rewardConfig: config.reward,
+          // The end used when a reset gives explicit options. A start drawn from the sampler carries its own.
           segmentEndS: config.start.mode === 'segment' ? config.start.segment.toS : null,
         }),
         create: (settings) => makers[config.backend](settings),
