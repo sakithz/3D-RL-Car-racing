@@ -6,11 +6,11 @@
 
 | Group | Triangles | What it is |
 | --- | --- | --- |
-| `road` | 3,559 | Driving surface: the base road and the overlay and junction pieces, plus the seam skirts described below. |
+| `road` | 3,673 | Driving surface: the base road and the overlay and junction pieces, plus the seam skirts described below. |
 | `pit-lane` | 406 | The pit lane with its entry arc and pit boxes. Kept as its own group, so it can be checked and treated separately. |
 | `wall` | 16,029 | All boundary walls: guardrail (`grdrl`), wide walls (`segwide`), tyre walls (`twall`) and tree line (`pinewall`). Solid for the car, not road. |
 
-Total: 31,617 triangles. The v0 file had 3,773.
+Total: 31,735 triangles. The v0 file had 3,773.
 
 ### Walls
 
@@ -33,12 +33,10 @@ Regions are applied to the triangle centre, in source units. Removed counts are 
 
 | Region | Triangles removed | Reason |
 | --- | --- | --- |
-| `north-extension` | 29 | Public road north of the hairpin, cut square at the terrain edge. Not part of the lap. |
-| `north-spur` | 27 | Dead-end spur north of the lap apex (waypoint 33). About 45 m long, ending in a sharp wedge. 21 triangles are the wedge; 6 are the tip of the overlay beside it. The cut is at source z -5510, north of the apex at -5500, so the apex road stays. |
-| `west-stub` | 16 | Straight road leaving the circuit to the west, cut at the terrain edge. |
-| `east-stub` | 7 | Short straight leaving the main straight to the east, cut at the terrain edge. |
-| `dead-end-roadpit` | 19 | Road piece at the bottom right that runs to a dead end. |
-| `paddock-main`, `paddock-south` | 23, 39 | Paved paddock areas beside the main straight. |
+| `north-extension` | 117 | Public road north of the hairpin, cut square at the terrain edge. Not part of the lap. |
+| `north-spur` | 83 | Dead-end spur north of the lap apex (waypoint 33). The visible red-and-white closure marks this cut. |
+
+Keep the east and west junctions, pit access and paddock in the collision mesh. Excluding these pieces caused the automatic edge guards to cross visible asphalt, including the east junction at 635.5 m.
 
 ## Seams between pieces
 
@@ -106,7 +104,7 @@ These are not fixed. They need a decision.
 - **Surface lookup.** `addSpa` returns `groundSurfaces`, a map from collider handle to surface. It is the same mechanism the ground ray already used (the `roads` set), now holding every ground surface. The spawn ray accepts asphalt only.
 - **Grip.** `GRIP` in `src/config.js`: asphalt 1, kerb 0.9, grass 0.5, gravel 0.35. Placeholders for the car owner. The car code only reads the table.
 - **Catch-all.** An invisible cuboid under the whole track, reaching 50 m beyond its bounding box, with its top 5 m below the lowest collision vertex.
-- **Invisible edge barriers.** Spa builds 783 fixed cuboid colliders and zero barrier triangles. They sit just outside exposed terrain edges and holes, wherever a probe 1.5 m outward from the edge finds no ground. Each cuboid is 0.5 m deep and extends from 1 m below its edge midpoint to 3 m above it. The collider centres span X −652.10 to 1053.52 m, Y 10.74 to 109.41 m and Z −1086.82 to 1233.25 m. They share the guardrails' Rapier collision groups and register as wall surfaces.
+- **Edge barriers.** Spa builds 682 fixed cuboid colliders and zero barrier triangles. They sit just outside exposed terrain edges and holes, wherever a probe 1.5 m outward from the edge finds no ground. Each cuboid is 0.5 m deep and extends from 1 m below its edge midpoint to 3 m above it. They share the guardrails' Rapier collision groups and register as wall surfaces.
 - **Respawn rule.** `src/track/respawnRule.js`: `isLost` (below the catch-all, resting on the catch-all, or more than 120 m from the road). Airborne over the road or grass is not lost. `respawnIfLost(tracker, car)` calls the tracker's own `resetToLastCheckpoint()`. The limits are in `SAFETY`; a test checks that the off-road limit in the manifest matches.
 - **Tests.** `tests/offroad.test.js` (11 tests): surface names, grip table, manifest limit, respawn rule, at least 20 off-road drops (24, grass and gravel), balls and boxes on all 24 do not fall through (24/24 each), six flat 60 m/s grass runs (all pass, clearance 13 to 15 cm, slowest 49.8 m/s), and a ball on road, kerb and grass reports the right surface.
 

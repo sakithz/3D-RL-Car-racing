@@ -160,14 +160,14 @@
       "material": "Meshesroadpitroadpit1Mtl",
       "role": "collision",
       "group": "road",
-      "reason": "Pit-road pieces. The dead-end piece is cut out by an exclusion; the real pit lane is regrouped."
+      "reason": "Keep the pit-road apron continuous with the real pit lane, which is regrouped."
     },
     {
       "node": "Object_25",
       "material": "Meshesroadroad1x0171Mtl",
       "role": "collision",
       "group": "road",
-      "reason": "Base road surface of the lap (also holds the west and east stubs, removed by exclusions)."
+      "reason": "Keep the east and west road junctions connected so the void guard cannot block visible asphalt."
     },
     {
       "node": "Object_26",
@@ -235,7 +235,7 @@
       "material": "Meshesroadroadrold0021Mtl",
       "role": "collision",
       "group": "road",
-      "reason": "Road overlay beside the base road (pit boxes and paddock); not stacked (checked). Paddock piece excluded. Seams are bridged by the build."
+      "reason": "Keep the pit boxes and paddock paved. Seams are bridged by the build."
     },
     {
       "node": "Object_34",
@@ -506,61 +506,6 @@
           -5510
         ]
       ]
-    },
-    {
-      "id": "west-stub",
-      "action": "exclude",
-      "type": "piece",
-      "material": "Meshesroadroad1x0171Mtl",
-      "seed": [
-        -3000,
-        1450
-      ],
-      "reason": "Straight road leaving the circuit to the west, cut square at the terrain edge."
-    },
-    {
-      "id": "east-stub",
-      "action": "exclude",
-      "type": "piece",
-      "material": "Meshesroadroad1x0171Mtl",
-      "seed": [
-        5100,
-        -3220
-      ],
-      "reason": "Short straight road leaving the main straight to the east, cut at the terrain edge. Not in the original exclusion list; found while mapping the paddock."
-    },
-    {
-      "id": "dead-end-roadpit",
-      "action": "exclude",
-      "type": "piece",
-      "material": "Meshesroadpitroadpit1Mtl",
-      "seed": [
-        2850,
-        6260
-      ],
-      "reason": "Road piece at the bottom right that runs to a dead end; not part of the lap."
-    },
-    {
-      "id": "paddock-main",
-      "action": "exclude",
-      "type": "piece",
-      "material": "Meshesroadroadrold0021Mtl",
-      "seed": [
-        4400,
-        -3300
-      ],
-      "reason": "Paved paddock area beside the main straight."
-    },
-    {
-      "id": "paddock-south",
-      "action": "exclude",
-      "type": "piece",
-      "material": "Meshesroadroadrold20051Mtl",
-      "seed": [
-        4500,
-        -2200
-      ],
-      "reason": "Paved area south of the paddock."
     },
     {
       "id": "pit-lane",

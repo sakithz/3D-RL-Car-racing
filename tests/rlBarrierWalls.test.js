@@ -11,17 +11,12 @@ import { loadCollisionScene } from './helpers/loadCollisionScene.js';
 
 const scene = await loadCollisionScene();
 
-/**
- * Pose aimed at the invisible edge barrier at the left road edge, 635.5 m along the lap (5516 m
- * on the centreline before the start line moved to the pit straight)
- * (barrier midpoint about x = 834.5, z = -560.4, outward +X). The car reaches it while all
- * four wheels are still on asphalt when the wall terminates the run.
- */
+// Approach the visible La Source closure on asphalt.
 const BARRIER_CHECK = Object.freeze({
-  startS: 635.5,
-  lateralOffset: 3,
-  headingOffset: 0.35,
-  speed: 8,
+  startS: 189,
+  lateralOffset: 0,
+  headingOffset: 0,
+  speed: 16,
   throttle: 0.5,
   maxTicks: 60,
   timeLimitS: 1000,
@@ -47,7 +42,7 @@ test('Spa edge barrier colliders share the collision groups of guardrails', asyn
   assert.deepEqual(edgeBarriers, guardrails);
 });
 
-test('driving into an invisible edge barrier reports wallHit and wall termination', async (t) => {
+test('driving into the La Source closure reports wallHit and wall termination', async (t) => {
   const env = await createEnv({
     scene,
     timeLimitS: BARRIER_CHECK.timeLimitS,
@@ -87,8 +82,29 @@ test('driving into an invisible edge barrier reports wallHit and wall terminatio
     reason = termination.update(state, progress, env.timeStepSeconds);
   }
 
-  assert.equal(state.wallHit, true, 'impact with the invisible edge barrier must set wallHit on the terminal tick');
+  assert.equal(state.wallHit, true, 'impact with the visible closure must set wallHit on the terminal tick');
   assert.equal(reason, TERMINATION_REASON.wallHit);
   assert.equal(reason, 'wall');
   assert.ok(state.surfaces.every((surface) => surface === 'asphalt'), `surfaces ${state.surfaces}`);
 });
+
+// The east road used to be missing from the collision mesh. Its automatic
+// edge guard blocked the paved junction at x = 834.5 m, z = -560.4 m.
+for (const car of ['porsche', 'g63']) {
+  test(car + ' can drive across the east junction without a phantom wall', async (t) => {
+    const env = await createEnv({ scene, car });
+    t.after(env.dispose);
+    const formerWallX = 834.5;
+    const clearanceM = 5;
+    const seconds = 1;
+    const start = env.reset({ startS: 635.5, lateralOffset: 3, headingOffset: 1.45, speed: 8 });
+    assert.ok(start.position.x < formerWallX);
+    for (let i = 0; i < seconds / env.timeStepSeconds; i++) {
+      const state = env.step({ steering: 0, throttle: 0.5, brake: 0 });
+      assert.equal(state.wallHit, false);
+      assert.equal(state.isLost, false);
+      assert.ok(state.surfaces.every(surface => surface === 'asphalt'));
+    }
+    assert.ok(env.state().position.x > formerWallX + clearanceM);
+  });
+}
