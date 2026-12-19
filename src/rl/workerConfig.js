@@ -24,6 +24,8 @@ export const WORKER_DEFAULTS = Object.freeze({
   noProgressMetres: ENV_DEFAULTS.noProgressMetres,
   /** True (the contract): a no-progress timeout is terminated and takes the crash penalty, reason 'no-progress'. False: the old free truncation. */
   noProgressIsFailure: CONTRACT_ENV_DEFAULTS.noProgressIsFailure,
+  /** True: every reply carries the speed-profile bot's action for each state in info.teacherAction (imitation learning). */
+  teacher: false,
   /** Overrides of START_SAMPLER_CONFIG. */
   start: Object.freeze({}),
   /** Overrides of REWARD_CONFIG, for experiments. The contract file is not changed. */
@@ -73,6 +75,7 @@ export function parseWorkerConfig(raw = {}) {
   if (!BACKENDS.includes(config.backend)) throw new RangeError(`backend must be one of ${BACKENDS.join(', ')}, got ${config.backend}`);
   if (typeof config.autoReset !== 'boolean') throw new TypeError('autoReset must be true or false');
   if (typeof config.noProgressIsFailure !== 'boolean') throw new TypeError('noProgressIsFailure must be true or false');
+  if (typeof config.teacher !== 'boolean') throw new TypeError('teacher must be true or false');
   for (const name of ['seed', 'timeLimitS', 'noProgressWindowS', 'noProgressMetres']) {
     if (!Number.isFinite(config[name])) throw new TypeError(`${name} must be a finite number, got ${config[name]}`);
   }
