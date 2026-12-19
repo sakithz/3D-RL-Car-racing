@@ -4,8 +4,9 @@ A browser racing game on the Circuit de Spa-Francorchamps 1992 layout, with a he
 reinforcement-learning environment that runs the same car physics in Node.
 
 The game uses Three.js for rendering and Rapier for physics. The training stack uses
-PPO from Stable-Baselines3 and can export a trained policy to ONNX. There is no trained
-policy checked in yet, and the browser does not yet load an ONNX model.
+PPO from Stable-Baselines3 and can export a trained policy to ONNX. The browser can load
+that policy on demand with ONNX Runtime Web; an untrained demo actor is included so the
+AI drive path works out of the box. No trained policy is checked in yet.
 
 ## What the project is
 
@@ -15,8 +16,9 @@ policy checked in yet, and the browser does not yet load an ONNX model.
   driven from Python through a newline-delimited JSON worker protocol.
 - **Observation and rewards:** a 19-value numeric observation with curvature look-ahead,
   no ray sensors, and a reward built from progress, time, steering change, crashes and laps.
-- **Deployment:** Vite builds a static site. ONNX export exists for a future in-browser
-  inference path; the current browser game is driven by keyboard or gamepad input.
+- **Deployment:** Vite builds a static site. The browser can be driven by keyboard or
+  gamepad, or by the bundled untrained ONNX actor through ONNX Runtime Web. Set
+  `VITE_POLICY_URL` to serve a trained policy instead of `public/policy.onnx`.
 
 Out of scope: opponent cars, pit stops, camera-image input.
 
@@ -49,7 +51,9 @@ npm run preview
 Controls: WASD or arrows to drive, Shift to boost, Space to brake, R to reset,
 Shift+R to repair, F to recenter the chase camera, I for the cockpit, P for music,
 Tab for the next track, U for the audio debug panel, V for surface colours and C for
-colliders.
+colliders. The timing panel has an **AI drive** button (loads the ONNX actor on first
+use) and **Take over** to return to manual control; lap times are charted against the
+lap bot. See [docs/ai-drive.md](docs/ai-drive.md).
 
 ## Run training
 
@@ -68,7 +72,9 @@ $py = ".\.venv\Scripts\python.exe"
 The dry run uses PPO with 2 workers and 2 environments each, 250 steps per rollout and
 20,000 transitions on CPU. Training writes TensorBoard logs, checkpoints and an
 `episodes.csv` under `runs/`, which is git-ignored. The exporter compares ONNX output
-against Stable-Baselines3 before writing `policy.onnx`.
+against Stable-Baselines3 before writing `policy.onnx`. For the 19-observation policy
+backend, set `vector.backend` to `"policy"` in the training config (see
+[docs/ai-drive.md](docs/ai-drive.md)).
 
 ## RL contract summary
 
@@ -96,7 +102,8 @@ The complete contract, including the bridge protocol and ownership notes, is in
 | --- | --- |
 | `src/` | Browser game: car, physics, track, audio, UI and RL modules |
 | `src/rl/` | Headless environment, observation, reward, termination and worker |
-| `python/` | PPO training, evaluation, ONNX export and Python tests |
+| `src/ai/` | Browser ONNX policy runner and fixed-rate AI drive clock |
+| `python/` | PPO training, evaluation, ONNX export, parity fixtures and Python tests |
 | `assets/cars/` | Processed car models; `assets/cars/web/` holds the meshopt web copies |
 | `assets/processed/` | Built track, collision mesh, centreline and measurements |
 | `assets/raw/` | Raw source models, git-ignored |
@@ -104,7 +111,7 @@ The complete contract, including the bridge protocol and ownership notes, is in
 | `tools/` | Track, audio, car-measurement and benchmark commands |
 | `tests/` | Node test suite (`npm test`) |
 | `docs/` | RL contract, setup, track assets, calibration and licence audit |
-| `public/` | Static files copied into the build, including music |
+| `public/` | Static files copied into the build, including music and the demo `policy.onnx` |
 
 ## Current status
 
@@ -112,11 +119,14 @@ As of 19 December 2026:
 
 - The browser game is playable on the Spa model with both cars, weather, time of day,
   damage, tyre wear, audio, a HUD and a local music player.
+- AI driving is integrated: the timing panel loads the ONNX actor on demand through
+  ONNX Runtime Web, supports switching between human and AI, and charts recent lap times
+  against the lap bot. Lap history persists in local storage when available.
 - The headless RL environment, worker bridge, observation/reward/termination code,
   PPO training scripts, evaluation and ONNX export are implemented.
-- `npm test` passes 375 Node tests, and CI runs the tests and the production build.
-- No trained policy, ONNX model or training run is committed. `runs/` is ignored, and
-  no in-browser ONNX runtime is wired yet.
+- An untrained demo actor is checked in at `public/policy.onnx`. No trained policy or
+  training run is committed; `runs/` is ignored.
+- CI runs the Node tests (including ONNX/WASM parity checks) and the production build.
 - The game is not yet clear for unrestricted public publication:
   - the G63 model is CC BY-NC-ND 4.0 (non-commercial, no derivatives);
   - `public/music` contains 22 commercial recordings with no licence in the repo;
