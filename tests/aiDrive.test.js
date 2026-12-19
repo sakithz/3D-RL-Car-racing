@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { createDriveClock } from '../src/ai/driveClock.js';
 import { createLapHistory, LAP_REFERENCES } from '../src/ui/lapHistory.js';
+import { formatReferenceTime } from '../src/ui/lapChart.js';
 import { createLapTracker, createCheckpoints } from '../src/track/checkpoints.js';
 import { createLapSource } from '../src/rl/progress.js';
 import { pointAt, lapLength } from '../src/track/centreline.js';
@@ -120,8 +122,17 @@ test('inference failure returns control to the human without skipping physics', 
   assert.deepEqual(ticks, [null, null]);
 });
 
-test('the chart has two reference laps, labelled by speed, and the faster one is first', () => {
-  assert.deepEqual(LAP_REFERENCES.map(reference => reference.speedMs), [20.75, 16]);
+test('the generated lap reference JSON exists', () => {
+  assert.equal(existsSync(new URL('../src/ui/lapReferences.json', import.meta.url)), true);
+});
+
+test('the chart has the speed-profile and 16 m/s reference laps, fastest first', () => {
+  assert.deepEqual(LAP_REFERENCES.map(reference => reference.label), ['Speed-profile bot', 'Bot 16 m/s']);
   assert.deepEqual(LAP_REFERENCES.map(reference => reference.lamps), [false, true]);
+  assert.equal(LAP_REFERENCES[1].speedMs, 16);
   assert.ok(LAP_REFERENCES[0].seconds < LAP_REFERENCES[1].seconds);
+  assert.equal(
+    `${LAP_REFERENCES[0].label} ${formatReferenceTime(LAP_REFERENCES[0].seconds)}`,
+    'Speed-profile bot 2:49.9',
+  );
 });
