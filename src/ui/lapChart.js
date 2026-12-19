@@ -16,6 +16,12 @@ function svgElement(name, properties) {
   return node;
 }
 
+export function formatReferenceTime(seconds) {
+  const tenths = Math.round(seconds * 10);
+  const minutes = Math.floor(tenths / 600);
+  return `${minutes}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
+}
+
 export function createLapChart() {
   const history = createLapHistory();
   const panel = document.getElementById('lap-chart');
@@ -47,7 +53,7 @@ export function createLapChart() {
       const colour = REFERENCE_COLOURS[i];
       graph.append(svgElement('line', { x1: 0, x2: WIDTH, y1: y, y2: y, stroke: colour, 'stroke-dasharray': '5 3' }));
       const label = svgElement('text', { x: WIDTH - 2, y: y - 2, 'text-anchor': 'end', fill: colour, 'font-size': 9 });
-      label.textContent = `Bot ${reference.speedMs} m/s · ${formatLapTime(reference.seconds)}`;
+      label.textContent = `${reference.label} ${formatReferenceTime(reference.seconds)}`;
       graph.append(label);
     });
     const last = laps.at(-1);
