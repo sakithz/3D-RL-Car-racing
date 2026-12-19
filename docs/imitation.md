@@ -29,6 +29,19 @@ Definitions used below:
 - Seeds: lap tests use `EVALUATION.lap_test_seeds` (20270401 standing, 20270402 random). "Fresh" starts add 1000 to them. The held-out seed of the fine-tune (20270201) is another one.
 - A policy is **deterministic** in every evaluation, with the observation normalisation of its own checkpoint.
 
+## Which code each run used
+
+The runs were launched from the working tree on top of `1e91380`, before the files were committed one by one; the committed files below have the content the runs used (later edits to them are tests, docstrings and the `--lap-episodes`/`--seed-shift`/observer additions).
+
+| Run | Commits |
+| --- | --- |
+| Recording (3.1) | `0542984` (config), `1ebde54` (record) |
+| Pretraining (3.2) | the `1e91380` series (`pretrain.py`, `dataset.py`) |
+| Evaluation of every checkpoint | `1c376c8` (`evaluate.py`) on `1e91380` |
+| DAgger (3.3) | `5e12768` |
+| E6 fine-tune (3.4) | `19c8a29` (`train.py`, held-out laps), `420839a` (config) |
+| Quality report (Part 4) | `fbc25dd`; the observer hook is in `python/racing_env/heldout.py` of this series |
+
 ## 3.1 Recording
 
 `python -m imitation.record` (config `RECORDING`). The bot drives the real contract environment from random starts (anywhere on the lap, 0 to 35 m/s),
