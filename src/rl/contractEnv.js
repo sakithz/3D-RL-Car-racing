@@ -58,7 +58,8 @@ function progressSample(state, dt) {
  * @param {number} [settings.noProgressWindowS]
  * @param {number} [settings.noProgressMetres]
  * @param {typeof REWARD_CONFIG} [settings.rewardConfig] the reward weights; the contract's by default
- * @param {number | null} [settings.segmentEndS] lap distance at which the episode ends as a success, m; none by default
+ * @param {number | null} [settings.segmentEndS] lap distance at which an episode ends as a success, m; none by default.
+ *   A start can carry its own `segmentEndS` (the start sampler does), which then replaces this one for that episode.
  */
 export async function createContractEnv(settings) {
   const options = { ...ENV_DEFAULTS, ...settings };
@@ -87,18 +88,21 @@ export async function createContractEnv(settings) {
     },
   });
   const mapper = createActionMapper();
-  const segmentEndS = options.segmentEndS ?? null;
+  const defaultSegmentEndS = options.segmentEndS ?? null;
 
   let state = null;
   let startS = 0;
+  let segmentEndS = defaultSegmentEndS;
   let previous = null;
   let baseSMax = 0;
   let lapTimeS = 0;
   let ended = true;
 
   function reset(startOptions = {}, seed) {
-    const start = { ...RESET_DEFAULTS, ...startOptions };
+    const { segmentEndS: startSegmentEndS, ...resetOptions } = startOptions;
+    const start = { ...RESET_DEFAULTS, ...resetOptions };
     startS = start.startS;
+    segmentEndS = startSegmentEndS ?? defaultSegmentEndS;
     state = env.reset(seed === undefined ? start : { ...start, seed });
     lapProgress.reset(start.startS);
     const projected = lapProgress.update(progressSample(state, initialProgressDtS));
