@@ -10,7 +10,7 @@ import { loadCollisionScene } from './helpers/loadCollisionScene.js';
 
 await R.init();
 const scene = await loadCollisionScene();
-const HUMAN_RUN = { lamps: true, damage: true, tyreWear: true, fixedGrip: false };
+const HUMAN_RUN = { lamps: true, damage: true, tyreWear: true, fixedGrip: false, assists: true };
 
 /** Records the weather visuals that createAiProfile asks for. */
 function recordingWeather() {
@@ -33,10 +33,11 @@ function gameSession(t) {
   return { world, spawn, sim };
 }
 
-test('the AI run profile is the training profile\'s run rules, with fixed grip and clear dry conditions', () => {
+test('the AI run profile is the training profile\'s run rules, with fixed grip, no assists and clear dry conditions', () => {
   assert.deepEqual(AI_RUN_PROFILE, {
     lamps: PROFILES.training.lamps, damage: PROFILES.training.damage,
     tyreWear: PROFILES.training.tyreWear, fixedGrip: PROFILES.training.fixedGrip,
+    assists: PROFILES.training.assists,
   });
   assert.deepEqual(AI_CONDITIONS, { ambientC: 20, wetness: 0 });
 });
