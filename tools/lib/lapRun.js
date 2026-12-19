@@ -3,6 +3,7 @@ import R from '@dimforge/rapier3d-compat';
 import { PHYSICS } from '../../src/config.js';
 import { addSpa } from '../../src/physics/carSurfaces.js';
 import { createDrivingPhysics } from '../../src/physics/drivingPhysics.js';
+import { createWorldOwner } from '../../src/physics/worldOwner.js';
 import { halfWidthsAt, lapLength, loadCentreline, pointAt } from '../../src/track/centreline.js';
 import { createLapProgress } from '../../src/track/lapProgress.js';
 import { createPurePursuit, LAP_BOT } from './purePursuit.js';
@@ -53,8 +54,8 @@ function causeOf(session, result, lastImpact) {
  */
 export async function runLap({ scene, targetSpeed, lamps, distanceM = lapLength, flags = { training: true } }) {
   await R.init();
-  const world = new R.World({ x: 0, y: -PHYSICS.gravity, z: 0 });
-  world.timestep = PHYSICS.timeStepSeconds;
+  const owner = createWorldOwner(R, { x: 0, y: -PHYSICS.gravity, z: 0 }, { timeStepSeconds: PHYSICS.timeStepSeconds });
+  const { world } = owner;
   try {
     const spawn = addSpa(world, scene);
     if (!lamps) removeLamps(world, spawn);
@@ -101,6 +102,6 @@ export async function runLap({ scene, targetSpeed, lamps, distanceM = lapLength,
       lastImpact = null;
     }
   } finally {
-    world.free();
+    owner.dispose();
   }
 }
