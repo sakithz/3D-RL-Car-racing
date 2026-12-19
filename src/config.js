@@ -42,6 +42,9 @@ export const PHYSICS = Object.freeze({
  * training environment (src/rl/env.js) uses `training`. Documented in docs/rl-env.md.
  *
  *  - training: the training driving rules (no automatic braking, episode ends on rollover or off-map).
+ *  - assists: the live-game driving aids: automatic parking/release interlock, automatic braking on
+ *    pedal release, speed-based steering limits and joystick shaping, and extra angular damping.
+ *    Training turns them off; AI drive does too unless Realistic mode is on.
  *  - lamps: road lamp posts exist and can be hit and broken.
  *  - damage: impacts add to the car's damage score and damage the tyres and suspension.
  *  - tyreWear: tyres wear as they work.
@@ -51,13 +54,36 @@ export const PHYSICS = Object.freeze({
  */
 export const PROFILES = Object.freeze({
   human: Object.freeze({
-    training: false, lamps: true, damage: true, tyreWear: true, fixedGrip: false,
+    training: false, assists: true, lamps: true, damage: true, tyreWear: true, fixedGrip: false,
     timeStepSeconds: PHYSICS.timeStepSeconds,
   }),
   training: Object.freeze({
-    training: true, lamps: false, damage: false, tyreWear: false, fixedGrip: true,
+    training: true, assists: false, lamps: false, damage: false, tyreWear: false, fixedGrip: true,
     timeStepSeconds: PHYSICS.timeStepSeconds,
   }),
+});
+
+/**
+ * Values of the live-game driving assists. A profile's `assists` flag switches all of them;
+ * the same numbers are used as the fixed training handling when it is off.
+ */
+export const DRIVING_ASSISTS = Object.freeze({
+  /** Brake applied while coasting with neither pedal pressed, 0..1. */
+  releaseBrake: 0.35,
+  /** Speed below which a coasting car is held parked, m/s. */
+  parkSpeedMs: 0.25,
+  /** Extra angular damping on the chassis with assists (1/s). Training uses none. */
+  angularDamping: 0.2,
+  /** Steering lock used when assists are off, rad. */
+  fixedMaxSteerRad: 0.54,
+  /** Steering rate scale when assists are off (multiplies the tuning rate). */
+  fixedSteeringRateScale: 0.85,
+  /** Wheel follow rates when assists are off (1/s): turning in and returning to centre. */
+  fixedSteerInRate: 6,
+  fixedSteerReturnRate: 9,
+  /** Joystick shaping: target = input * (base + curve * input^2). */
+  steerShapingBase: 0.82,
+  steerShapingCurve: 0.18,
 });
 
 /** A car is upside down (flipped) when the upright component of its body's up vector is below this. */
