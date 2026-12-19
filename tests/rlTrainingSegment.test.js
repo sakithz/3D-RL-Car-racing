@@ -63,3 +63,24 @@ test('segment starts are drawn inside the segment at 15 to 25 m/s', () => {
     assert.ok(fromS < toS);
   }
 });
+
+test('in a mixture each start ends at the end of its own segment, not at one common end', () => {
+  const near = { weight: 1, fromS: 1500, toS: 1530, speedMinMps: 18, speedMaxMps: 22 };
+  const far = { weight: 1, fromS: 1800, toS: 1830, speedMinMps: 18, speedMaxMps: 22 };
+  const config = { nEnvs: 1, autoReset: true, start: { mode: 'segment', mixture: [near, far] } };
+  const seen = new Set();
+  for (const seed of [1, 7, 12]) { // seeds 1 draws the far segment first, 7 and 12 the near one
+    const steps = Array(150).fill({ type: 'step', actions: [[0, 0.3]] });
+    const { replies } = runWorker(config, [{ type: 'hello' }, { type: 'reset', seeds: [seed] }, ...steps, { type: 'close' }]);
+    const done = replies.filter((r) => r.type === 'step').find((r) => r.terminated[0] || r.truncated[0]);
+    assert.ok(done, `seed ${seed}: the episode never ended`);
+    const { start } = done.info[0];
+    const own = start.startS <= near.toS ? near : far;
+    seen.add(own);
+    assert.equal(done.info[0].termination, SEGMENT_DONE_REASON, `seed ${seed}`);
+    assert.equal(start.segmentEndS, own.toS);
+    assert.ok(start.startS + done.info[0].sMax >= own.toS);
+    assert.ok(start.startS + done.info[0].sMax < own.toS + 10, `ran on to ${start.startS + done.info[0].sMax}`);
+  }
+  assert.equal(seen.size, 2, 'both segments should have been drawn');
+});
