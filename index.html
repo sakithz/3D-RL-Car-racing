@@ -45,6 +45,7 @@
     <div id="hud" hidden>
       <dl id="hud-timing">
         <div><dt>Lap</dt><dd id="hud-lap-value">1</dd></div>
+        <div id="hud-progress" hidden><dt>Progress</dt><dd>0.0%</dd></div>
         <div><dt>Lap time</dt><dd id="hud-lap-time-value">0:00.000</dd></div>
         <div><dt>Last</dt><dd id="hud-last-lap-value">-</dd></div>
         <div><dt>Best</dt><dd id="hud-best-lap-value">-</dd></div>
@@ -52,6 +53,13 @@
         <div><dt>Tyres</dt><dd id="hud-tyres"></dd></div>
         <div><dt>Damage</dt><dd id="hud-damage">0%</dd></div>
       </dl>
+      <button id="ai-drive" type="button" aria-pressed="false" hidden>AI drive</button>
+      <small id="ai-timings" hidden></small>
+      <section id="lap-chart" aria-label="Lap history" hidden>
+        <header>Lap times <span>Lap bot <strong></strong></span></header>
+        <svg role="img" aria-label="Recent lap times with dashed lap bot reference"></svg>
+        <output></output>
+      </section>
       <div id="hud-cluster">
         <div id="hud-dials">
           <div id="hud-tacho"></div>
