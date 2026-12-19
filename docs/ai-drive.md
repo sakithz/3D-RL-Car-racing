@@ -2,13 +2,28 @@
 
 Select **AI drive** in the timing panel. The first click loads the WebAssembly runtime and the exported actor. **Take over** returns control to the human. The timing readout includes module loading, WASM initialization, model download and session creation. The mean measures only prediction, including tensor conversion. The number in parentheses counts decisions.
 
-The included policy is an untrained SB3 PPO actor with a positive throttle bias so it moves. It will hit barriers. AI uses the same interactive handling, weather, damage and checkpoint recovery as a human. The parity rollouts both use the headless training profile.
+The included policy is an untrained SB3 PPO actor with a positive throttle bias so it moves. It will hit barriers. AI uses the same interactive handling and checkpoint recovery as a human. The parity rollouts both use the headless training profile.
 
-The chart shows the last ten laps. Hover a bar for driver and time. Cyan indicates human, green indicates AI and lavender indicates both drivers in one lap. The dashed line is a clean Porsche lap measured with the existing pure-pursuit bot at 16 m/s with lamps enabled. History survives reloads when local storage is writable.
+## Run profile
+
+AI drive runs under the training profile (`PROFILES.training` in `src/config.js`): lamp posts are not collidable, impacts add no damage, tyres do not wear, grip is fixed (surface ratio only) and the weather is clear and dry at 20 °C. The physics step is fixed at 1/60 s, as in every mode. Taking over restores the player's settings: the flags, weather, damage, tyre state and lamp posts, as they were when AI started. The car's own position and speed carry over. `src/car/aiProfile.js` holds this switch; `physics.snapshot()` and `physics.restore()` in `src/physics/drivingPhysics.js` hold the saved state.
+
+The live session keeps the human rules that the training environment does not have: automatic braking when the pedal is released, and recovery to the last checkpoint instead of ending the episode. Dents already on the body stay visible during an AI run, though its damage score is zero.
+
+**Realistic mode** (off by default) runs the AI under the player's own settings: weather, damage, tyre wear and lamp posts. The policy was not trained for it. Turning it on during a run restores the player's settings at once.
+
+## Lap chart
+
+The chart shows the last ten player laps. Hover a bar for driver and time. Cyan indicates human, green indicates AI and lavender indicates both drivers in one lap. The two dashed lines are reference laps for the pure-pursuit bot, each labelled with its speed:
+
+- **20.75 m/s, lamps removed:** 5:23.050. The fastest clean Porsche lap found, under the training profile. 20.875, 21, 25, 30 and 40 m/s all recorded failures (off-track, stalls or impacts).
+- **16 m/s, lamps enabled:** 6:53.117. The earlier reference, kept for comparison.
+
+`npm test` re-runs both laps through `runLap` (`tools/lib/lapRun.js`) and checks the times and that there are no failures. The 20.75 m/s lap also has no impacts. History survives reloads when local storage is writable and holds player laps only.
 
 ## Running a trained actor
 
-Set `vector.backend` to `"policy"` in the training configuration to use the 19 observations and 2 actions from [the contract](rl-contract.md). The older `real` bridge uses 8 observations and 3 controls and produces incompatible checkpoints.
+Set `vector.config.backend` to `"policy"` in the training configuration to train on the browser's decision-level environment (`src/rl/policyEnv.js`). Both `"policy"` and the default `"real"` use the 19 observations and 2 actions from [the contract](rl-contract.md). The default training configuration, `python/dry-run.json`, sets `"real"`. This does not affect the browser, which loads the exported ONNX file.
 
 Run `python python/export_onnx.py <checkpoint>` in the training environment. Serve the resulting `policy.onnx` at a URL accessible to the browser. Set `VITE_POLICY_URL` to that URL before starting Vite or building. Leave it unset to use the demo in `public/policy.onnx`. Normalization, deterministic mean and clipping are embedded in the export.
 
