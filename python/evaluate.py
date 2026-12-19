@@ -17,6 +17,8 @@ from racing_env.vector import RacingVecEnv
 
 FIXED_EPISODES = 20
 FIXED_SPEED_MPS = 20
+PERTURBED_EPISODES = 50
+PERTURBED_SEED = 20261219  # the fixed seed of the perturbed starts; the same 50 starts for every checkpoint
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -29,6 +31,62 @@ def fixed_start(worker):
     distance = float(subprocess.check_output(["node", "--input-type=module", "-e", script,
                                               json.dumps(worker)], text=True, cwd=ROOT))
     return dict(startS=distance, speed=FIXED_SPEED_MPS, lateralOffset=0, headingOffset=0)
+
+
+def perturbed_starts(worker, count=PERTURBED_EPISODES, seed=PERTURBED_SEED):
+    """The seeded robustness starts (tools/lib/perturbedStarts.js) at the entrance of the worker's segment."""
+    if worker.get("start", {}).get("mode") != "segment":
+        raise ValueError("--perturbed requires a segment checkpoint or --segment")
+    script = """import { parseWorkerConfig } from './src/rl/workerConfig.js';
+    import { perturbedStarts } from './tools/lib/perturbedStarts.js';
+    import { halfWidthsAt } from './src/track/centreline.js';
+    const config = parseWorkerConfig(JSON.parse(process.argv[1]));
+    console.log(JSON.stringify(perturbedStarts({ segment: config.start.segment, count: Number(process.argv[2]),
+      seed: Number(process.argv[3]), halfWidthsAt })));"""
+    output = subprocess.check_output(["node", "--input-type=module", "-e", script, json.dumps(worker), str(count),
+                                      str(seed)], text=True, cwd=ROOT)
+    return json.loads(output)
+
+
+def is_off_asphalt(surfaces):
+    return any(surface != "asphalt" for surface in surfaces)
+
+
+def evaluate_perturbed(env, model, starts, car="porsche"):
+    """Deterministic episodes from each start. Reports completion, time, reasons and off-asphalt decisions.
+
+    Off-asphalt decisions are counted over the completed episodes only: a decision counts when any of the
+    four wheels reports a surface other than asphalt (kerbs count as off asphalt).
+    """
+    rows = []
+    for start in starts:
+        env.set_options(start)
+        obs = env.reset()
+        decisions = off_decisions = 0
+        while True:
+            action, _ = model.predict(obs, deterministic=True)
+            obs, _, done, infos = env.step(action)
+            decisions += 1
+            off_decisions += is_off_asphalt(infos[0]["surfaces"])
+            if done[0]:
+                break
+        info = infos[0]
+        if info["start"] != start:
+            raise RuntimeError(f'Unexpected start {info["start"]}')
+        rows.append(dict(start=start, termination=info["termination"], lapTime=info["lapTime"],
+                         sMax=info["sMax"], decisions=decisions, offAsphaltDecisions=off_decisions))
+    completed = [row for row in rows if row["termination"] == "segmentDone"]
+    reasons = Counter(row["termination"] for row in rows)
+    completed_decisions = sum(row["decisions"] for row in completed)
+    summary = dict(episodes=len(rows), completion_rate=len(completed) / len(rows),
+                   mean_time_s=mean(row["lapTime"] for row in rows),
+                   mean_completion_s=mean(row["lapTime"] for row in completed) if completed else None,
+                   mean_progress_m=mean(row["sMax"] for row in rows), reasons=dict(reasons),
+                   completed_decisions=completed_decisions,
+                   off_asphalt_decision_fraction=(sum(row["offAsphaltDecisions"] for row in completed)
+                                                  / completed_decisions) if completed_decisions else None,
+                   seed=PERTURBED_SEED, car=car)
+    return summary, rows
 
 
 def evaluate_fixed(env, model, start, count=FIXED_EPISODES, car="porsche"):
@@ -71,9 +129,17 @@ def main():
     parser.add_argument("--replay", type=Path, help="Save first fixed-start episode for the replay viewer")
     parser.add_argument("--decisions", type=int, help="Evaluate exactly this many decisions across resets")
     parser.add_argument("--trace", type=Path, help="Save deterministic actions and progress for parity checks")
+    parser.add_argument("--perturbed", action="store_true",
+                        help="50 deterministic episodes from the segment entrance with seeded lateral offset "
+                             "(+/-30%% of half-width), heading offset (+/-3 deg) and speed (10 to 25 m/s)")
+    parser.add_argument("--segment", help="Evaluate on this named segment (src/rl/trainingSegment.js) instead of "
+                                          "the checkpoint's own start settings")
+    parser.add_argument("--episodes-out", type=Path, help="Write the per-episode rows of --perturbed as JSON")
     args = parser.parse_args()
     if args.episodes is None:
-        args.episodes = FIXED_EPISODES if args.fixed_start else 5
+        args.episodes = PERTURBED_EPISODES if args.perturbed else FIXED_EPISODES if args.fixed_start else 5
+    if args.perturbed and (args.fixed_start or args.decisions or args.trace or args.replay):
+        parser.error("--perturbed is its own mode: do not combine it with fixed-start, decisions, trace or replay")
     if args.episodes < 1 or (args.fixed_start and (args.decisions or args.trace)) or (args.replay and not args.fixed_start):
         parser.error("Use positive --episodes and --replay only with fixed-start, separate from trace mode")
     if args.decisions is not None and args.decisions <= 0:
@@ -81,7 +147,9 @@ def main():
     config = json.loads((args.checkpoint / "config.json").read_text())
     torch.set_num_threads(config.get("threads", 1))
     worker = dict(config["vector"].get("config", {}))
-    if not args.fixed_start:
+    if args.segment:
+        worker["start"] = {"mode": "segment", "segmentName": args.segment}
+    if not args.fixed_start and not args.perturbed and not args.segment:
         worker["start"] = {"mode": "fixed"}
     vector = dict(config["vector"], workers=1, per_worker=1, config=worker)
     base = RacingVecEnv(**vector)
@@ -90,6 +158,15 @@ def main():
         env.training = env.norm_reward = False
         model = PPO.load(args.checkpoint / "policy.zip", device="cpu")
         env.seed(config["ppo"]["seed"])
+        if args.perturbed:
+            starts = perturbed_starts(worker, args.episodes)
+            summary, rows = evaluate_perturbed(env, model, starts, worker.get("car", "porsche"))
+            summary["checkpoint"] = str(args.checkpoint)
+            summary["segment"] = worker["start"].get("segmentName") or "checkpoint"
+            if args.episodes_out:
+                args.episodes_out.write_text(json.dumps(rows, indent=2))
+            print(json.dumps(summary))
+            return
         if args.fixed_start:
             summary, replay = evaluate_fixed(env, model, fixed_start(worker), args.episodes, worker.get("car", "porsche"))
             if args.replay:
