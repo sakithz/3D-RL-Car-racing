@@ -64,7 +64,8 @@ def test_crash():
         worker.process.kill()
         with pytest.raises(RuntimeError, match="Node worker .* crashed") as exc:
             worker.request(type="step", actions=[FULL_THROTTLE])
-    assert "exit code -9" in str(exc.value)
+    # A killed process reports -9 on POSIX and 1 on Windows, so check only that a code was read.
+    assert "exit code" in str(exc.value) and "still running" not in str(exc.value)
 
 
 def test_crashed_worker_reports_stderr_and_exit_code():
