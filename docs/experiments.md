@@ -535,3 +535,99 @@ None gives an early warning in these runs.
 - Held-out and final-test sets are small (30 and 50 starts) and all start at the entrance of the segment with perturbed pose, not mid-segment.
 - E3-ctrl and E3a differ from Stage 1 in two ways at once (segment-end fix, warm start); E3b differs from E3-ctrl in only the crash penalty.
 - The 35.6% off-asphalt counts kerbs and grass alike (any wheel not on asphalt).
+
+## Part 2: the trained policies in the browser
+
+Pieces, all in `src/` (tests in `tests/aiPolicyCatalog.test.js`, `aiGhostRunner.test.js`, `policyParity.trained.test.js`, `startLights.test.js`):
+
+- **Policy choice**: `src/ai/policyCatalog.js` lists the policies and their files; `?policy=<id>` or the "Policy" menu under "AI options" picks one. The demo `policy.onnx` is unchanged and stays the default (the parity tests use it).
+  Trained policies are in `public/policies/`: `e3b-combes` (E3b, Kemmel and Les Combes), `imitation-dagger2` (DAgger, a whole lap).
+- **Start at segment** (AI options): puts the car on the road at the policy's training segment (`combes`: s 2,000 m; `imitation-dagger2`: the start line, standing), on the centre line facing along the track, at 20 m/s (0 for the lap),
+  as a fresh episode (`physics.restart` with the same start placer as training). A HUD line shows `s 2,293 m · segment ends 2,600 m`, and AI drive ends with "Segment complete" at the end (for the lap, when the distance gained reaches the lap length).
+  Without the option AI drive starts from the normal spawn as before.
+- **Ghost replay**: AI options, "Ghost replay" (a `.json` file of the debug viewer's episode format) or `?ghost=<url>`. The recorded actions are replayed in a second headless world on the live game's physics ticks
+  (`src/ai/ghostRunner.js`) and drawn as a translucent green copy of the car (`ghostView.js`). It starts and ends with AI drive. `public/replays/e3b-combes-from-segment-start.json` is the headless episode of
+  `models/e3b-combes` from the Combes segment start (made by `python/evaluate.py --fixed-start --segment combes --replay`); in the browser it runs on top of the AI car, which is a direct check that both follow the same path.
+- **Parity with SB3** (2.3). Fixtures from `python/parity_fixture.py`: 1,000 observations and a 500-decision closed loop on the real environment.
+
+  | Policy | 1,000 observations (limit 1e-4) | Closed loop, 500 decisions: peak action error | Peak progress drift | Terminations |
+  | --- | --- | ---: | ---: | --- |
+  | `e3b-combes`, 2 episodes (Combes then Kemmel starts) | pass | 1.6e-4 | 2.6 mm | identical |
+  | `imitation-dagger2`, a standing start | pass | 3.1e-3 (a braking zone) | 2.2 mm | identical |
+
+  The closed-loop limits for a trained policy are 1e-2 in action and 1e-2 m in progress: the demo policy meets 1e-3, a trained policy feeds its floating-point differences back through the physics for 500 decisions.
+
+### A bug found by the browser run, fixed
+
+The first browser run of "start at segment" **did not drive**. The AI was held by the start lights (the car is locked while the lights run, about 5 s of real time; in the headless software-rendered browser, at about 1 frame a second, about 40 s):
+the car was placed at s 2,000 at 20 m/s, coasted with no input into the guardrail at Les Combes (s 2,185), stopped, and only started to drive when the lights ended.
+Placing the car at a segment now ends the start sequence (`createStartSequence().finish()`), since the car is not on the grid. Test: `tests/startLights.test.js`.
+
+### 2.4 Production build, 10 runs from the segment start
+
+`npm run build`, `vite preview`, headless Edge (software rendering, about 0.7 to 0.9 frames a second; the physics clock consumes all real time, so the simulation is unaffected). `e3b-combes`, "Start at segment" on (Combes, s 2,000 m, 20 m/s),
+a fresh page load per run (`docs/experiments/part2/browser-runs.jsonl`):
+
+| | Browser (10 runs) | Headless, same start |
+| --- | --- | --- |
+| Completed the segment | **10/10** | 1/1 (deterministic: two environments gave the same 19.667 s and 601.84 m) |
+| Decisions to the segment end | 285 to 299 in all 10 (the counter shows every 15th) | 295 (19.667 s) |
+| Time (HUD lap timer, refreshed once per frame) | 19.85 to 20.63 s, mean 20.29 s | 19.667 s |
+| Auto-brake / recoveries | 0 / 0 in all runs | not applicable |
+| Mean inference time | 0.55 to 1.06 ms per decision (WASM) | |
+| Load time of the model | 105 to 289 ms | |
+
+The browser times agree with the headless time to within the resolution of the HUD (one frame is about 1.2 s here); the decision counts are the same. I cannot resolve differences below that from the HUD,
+so I do not claim the trajectories are identical, only that nothing in the browser changes the outcome. In a screenshot 10 s into a run with the ghost loaded, the translucent ghost sits on the AI car (the same path, as expected).
+
+What the browser changes for AI drive (by design, `src/car/aiProfile.js`): the **training run profile** (no lamp collisions, no damage, no tyre wear, fixed grip, no assists) and **forced clear weather** (20 degrees, dry), because the policies were trained that way;
+"Realistic mode" runs the player's own settings, for which they were not trained (not tested here). Frame rate does not change the driving (fixed 60 Hz physics, 15 Hz decisions). The only browser-side error line is Edge's own
+"Could not establish connection. Receiving end does not exist." (an extension message, nothing from the game).
+The whole standing lap with `imitation-dagger2`: **3/3 runs** reached the lap end (the HUD ended at s 1 m after 6,698 m gained, 2,550 decisions = 170.0 s, the headless mean being 170.0 s), with no auto-brake or recovery events.
+In two of the three the final toast was "Guardrail impact": after "Segment complete" the car is handed to the human with no input and rolls into the barrier, which is after the run.
+
+Limits: the headless browser is not a real GPU session, and the panel gets crowded in a small window, so the extra AI controls are folded into an "AI options" section.
+
+## Part 3: imitation, results
+
+The full write-up is [imitation.md](imitation.md) (recording statistics, pretraining losses, DAgger table, the fine-tune, parity). Evidence: `docs/experiments/part3/`.
+
+- 3.1: 300,600 samples from 167 clean whole episodes; the bot is clean in 55% of the noisy 120 s episodes; braking zones are 21.3% of the samples.
+- 3.2: pretrained alone (MSE): Kemmel 50/50, Combes 25/50, 0/20 random laps, **0/20 standing laps**. The Huber loss gives the same validation error (0.00028 against 0.00027 MSE) and a worse policy (Combes 1/50).
+- 3.3: DAgger needed **2 iterations** to complete a standing lap: iteration 2 completes **14/20 standing laps at 170.04 s** (the bot: 169.87 s), 7/20 random laps, Combes 49/50. Iteration 3 lost the lap again (0/20).
+- 3.4: PPO fine-tune of iteration 2 (1M steps, the specified settings): **0% held-out at all 10 evaluations**; the car stops leaving the start line (all 20 standing starts end `no-progress`); it neither keeps nor improves the imitation policy. Not tuned.
+- 3.5: `models/imitation-dagger2/` exported to `public/policies/imitation-dagger2.onnx`, parity tests pass (Part 2 above).
+
+### Gate 3
+
+**Passed**: the best full-lap policy (DAgger iteration 2) completes **14/20 = 70%** of the 20 standing starts, **32/50 = 64%** of 50 fresh standing starts and 15/20 = 75% of 20 more (the quality run), in all cases at the bot's lap time.
+Iteration 2 was picked using the first 20 standing starts, so the fresh sets (64% and 75%) are the honest numbers.
+
+## Part 4: quality report and the three proposals
+
+In [imitation.md](imitation.md), "Part 4". In short: the lap time is **+0.18 s** over the bot (170.05 against 169.87 s), **0.34%** of decisions off asphalt, mean offset 0.025 of the half-width. 37 of the 50
+failures in the quality run (all 5 standing, 32 of 45 random) are one `wall` at s 6,500 to 6,599, the last corner, where the failing laps are 0.37 of the half-width to the left, at normal speed. Proposed (not implemented):
+targeted DAgger with a held-out selection; a critic warm-up and a small `log_std` before any PPO fine-tune; an off-asphalt penalty for RL runs only. Speed shaping and a longer horizon are not supported by the failure map.
+
+## Every experiment, with its final test
+
+Final test = 50 perturbed starts at the segment entrance with the fixed seed 20261219 (deterministic policy), Kemmel / Combes; "off" is the share of decisions with a wheel off asphalt. Lap rows use
+20 standing starts (and 20 random laps) instead. Times are the mean completion time.
+
+| Experiment | Checkpoint | Kemmel | Combes | Whole lap (20 standing) | Notes |
+| --- | --- | --- | --- | --- | --- |
+| E1, E1b, E2 (Kemmel only) | E2 `models/e2-kemmel` | 50/50, 29.23 s, off 2.4% | not trained for it | no | E1 and E1b: before the final-test definition (training-window completion only, see above) |
+| E2 retrain by the teammates (seed 42) | `e2-s42` (not on this disk) | 50/50, 21.01 s, off 0.79% | | no | another machine |
+| Stage 1 (Combes widening) | last checkpoint | | stalled at s 2,180 | no | `no-progress`, section "Les Combes stall" |
+| E3a | 500k, hand-picked | 50/50, 40.2 s, off 10.4% | 50/50, 30.5 s, off 6.2% | no | final policy 0/50 on Combes |
+| E3-ctrl (flag off) | 480k, held-out chosen | 50/50, 41.07 s, off 9.8% | 50/50, 30.41 s, off 11.0% | no | final policy 0/50 on Combes |
+| E5 (stability recipe) | 800k (the last) | 50/50, 51.90 s, off 17.1% | 50/50, 33.68 s, off 6.7% | no | slower, not stabler |
+| E3b (crash penalty 5) | 360k, held-out chosen | 50/50, 26.74 s, off 35.6% | 50/50, 19.85 s, off 0.0% | no | final policy 0/50 on Combes |
+| Imitation, MSE pretrain | `runs/imitation/pretrain/mse` | 50/50, 21.86 s | **25/50**, 20.48 s | **0/20** (0/20 random) | validation MSE 0.00027 |
+| Imitation, Huber pretrain | `.../huber` | 50/50, 21.83 s | 1/50 | 0/20 (0/20 random) | |
+| DAgger iteration 1 | | 50/50, 21.77 s | 7/50 | 0/20 (0/20 random) | |
+| **DAgger iteration 2** | `models/imitation-dagger2` | 50/50, 21.79 s | **49/50**, 20.54 s | **14/20, 170.04 s** (fresh: 32/50 and 15/20; random 7/20, fresh 31/50 and 55/100) | **best policy** |
+| DAgger iteration 3 | | 50/50, 21.83 s | 49/50, 20.55 s | 0/20 (0/20 random) | |
+| E6 (PPO fine-tune of iteration 2, 1M) | `best` (100k) and `final` | | | **0/20 each** (0/20 random) | all `no-progress` at the line |
+
+The bot, on the same starts: Kemmel 21.78 s, Combes 20.40 s, standing lap 169.87 s.
