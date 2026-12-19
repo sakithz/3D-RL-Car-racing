@@ -460,54 +460,6 @@
   ],
   "regions": [
     {
-      "id": "north-extension",
-      "action": "exclude",
-      "type": "polygon",
-      "reason": "Public road north of the hairpin, cut square at the terrain edge; not part of the lap.",
-      "polygon": [
-        [
-          3300,
-          -6600
-        ],
-        [
-          4400,
-          -6600
-        ],
-        [
-          4400,
-          -5700
-        ],
-        [
-          3300,
-          -5700
-        ]
-      ]
-    },
-    {
-      "id": "north-spur",
-      "action": "exclude",
-      "type": "polygon",
-      "reason": "Dead-end spur north of the lap apex (waypoint 33, source z -5500), including the overlay tip. Cut at z -5510 so the apex road stays.",
-      "polygon": [
-        [
-          3660,
-          -6000
-        ],
-        [
-          3985,
-          -6000
-        ],
-        [
-          3985,
-          -5510
-        ],
-        [
-          3660,
-          -5510
-        ]
-      ]
-    },
-    {
       "id": "pit-lane",
       "action": "group",
       "group": "pit-lane",

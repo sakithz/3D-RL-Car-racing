@@ -12,7 +12,7 @@ test('both approaches to the closed La Source spur show a wall at the physical i
   t.after(() => world.free());
   const spawn = addSpa(world, await loadCollisionScene());
   world.step();
-  const closure = createRoadClosure(world, spawn.walls);
+  const closure = createRoadClosure(spawn.closure);
   closure.computeBoundingBox();
   assert.ok(closure.boundingBox.min.x > 655 && closure.boundingBox.max.x < 685, "only the spur entrance");
   const direction = new Vector3(0, 0, -1);

@@ -1,14 +1,6 @@
-import { Box2, BoxGeometry, Color, InstancedMesh, MeshStandardMaterial, Object3D, Vector2 } from 'three';
-import R from '@dimforge/rapier3d-compat';
-import manifest from '../../tools/config/collisionManifest.json' with { type: 'json' };
-import { TRACK } from '../config.js';
-import { VOID_BARRIER } from '../physics/voidBarriers.js';
+import { BoxGeometry, Color, InstancedMesh, MeshStandardMaterial, Object3D } from 'three';
+import { CLOSURE } from '../physics/roadClosure.js';
 
-// The render mesh continues onto the closed public road beyond La Source.
-// The cut follows triangle edges, so a panel can straddle the rectangular exclusion.
-const spur = manifest.regions.find(region => region.id === 'north-spur');
-const boundary = new Box2().setFromPoints(spur.polygon.map(([x, z]) =>
-  new Vector2(x, z).multiplyScalar(TRACK.metresPerSourceUnit)));
 const PANEL_WIDTH_M = 2;
 const BASE_HEIGHT_M = 0.22;
 const BLOCK_HEIGHT_M = 1.15;
@@ -17,30 +9,19 @@ const PAINT = [0xd32621, 0xf3f1e6];
 const STEEL = 0x505963;
 const CONCRETE = 0x888986;
 
-export function createRoadClosure(world, walls) {
+export function createRoadClosure(closure) {
   const parts = [];
   const transform = new Object3D();
-  for (const [handle, type] of walls) {
-    if (type !== VOID_BARRIER.impactType) continue;
-    const collider = world.getCollider(handle);
-    if (collider.shapeType() !== R.ShapeType.Cuboid) continue;
+  for (const collider of closure) {
     const centre = collider.translation();
     const rotation = collider.rotation();
     const half = collider.halfExtents();
-    const ends = [-half.x, half.x].map(x => new Vector2(
-      centre.x + x * (1 - 2 * rotation.y ** 2),
-      centre.z - x * 2 * rotation.w * rotation.y,
-    ));
-    // Only mark panels crossing the circuit-facing lip. Distant terrain edges
-    // can have large bounding boxes that overlap the spur without touching it.
-    if (!ends.some(end => boundary.containsPoint(end))) continue;
-    if (!ends.some(end => end.y > boundary.max.y && end.x >= boundary.min.x && end.x <= boundary.max.x)) continue;
 
     // Use the physical footprint and ground level, including the buried foundation.
-    const ground = centre.y - half.y + VOID_BARRIER.belowMetres;
+    const ground = centre.y - half.y + CLOSURE.belowMetres;
     const length = half.x * 2;
     const depth = half.z * 2;
-    const height = VOID_BARRIER.heightMetres;
+    const height = CLOSURE.heightMetres;
     function box(x, bottom, width, rise, thickness, colour) {
       transform.quaternion.copy(rotation);
       transform.position.set(centre.x, ground + bottom + rise / 2, centre.z);
@@ -50,7 +31,7 @@ export function createRoadClosure(world, walls) {
       parts.push({ matrix: transform.matrix.clone(), colour });
     }
 
-    box(0, -VOID_BARRIER.belowMetres, length, VOID_BARRIER.belowMetres + BASE_HEIGHT_M, depth, CONCRETE);
+    box(0, -CLOSURE.belowMetres, length, CLOSURE.belowMetres + BASE_HEIGHT_M, depth, CONCRETE);
     const count = Math.ceil(length / PANEL_WIDTH_M);
     const width = length / count;
     for (let i = 0; i < count; i++) {

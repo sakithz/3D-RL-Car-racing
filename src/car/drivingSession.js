@@ -82,7 +82,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   const world = new R.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS.timeStepSeconds;
   const spawn = collision ? addSpa(world, collision) : addPlane(world);
-  if (collision) viewer.scene.add(createRoadClosure(world, spawn.walls));
+  if (collision) viewer.scene.add(createRoadClosure(spawn.closure));
 
   const gantryAheadMetres = 7.5;
   const startGantry = createStartLightGantry(viewer.scene, {
