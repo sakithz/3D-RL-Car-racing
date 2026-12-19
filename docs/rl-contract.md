@@ -85,12 +85,12 @@ object, `REWARD_CONFIG`, with units. On each decision:
 | New best progress | `progressScale` | `0.01` reward/m | `+0.01 * progressDeltaM` |
 | Time | `timePenaltyPerDecision` | `0.001` reward/decision | `-0.001` every decision |
 | Steering change | `steerChangePenalty` | `0.005` reward per unit steering change | `-0.005 * |steer_t - steer_{t-1}|` |
-| Crash | `crashPenalty` | `25` reward per crash | `-25` once when the episode terminates for `left-road`, `wall`, `flipped` or `wrong-way` |
+| Crash | `crashPenalty` | `25` reward per crash | `-25` once when the episode terminates for `left-road`, `wall`, `flipped`, `wrong-way` or `no-progress` |
 | Lap | `lapBonus` | `5` reward/lap | `+5` per lap completed on the transition |
 
 `progressDeltaM` is the metres of new best progress only (`progressInfo.progressDelta`
-from the lap tracker; old ground driven again gives 0). Time-limit and
-no-progress truncations do not take the crash penalty.
+from the lap tracker; old ground driven again gives 0). A time-limit truncation does
+not take the crash penalty. A no-progress timeout does (see Termination): a stall must never cost less than a crash.
 
 ### Crash penalty arithmetic
 
@@ -123,13 +123,13 @@ precedence over truncated reasons.
 | `wall` | `state.wallHit` is true on this decision after an impact with a wall, guardrail, invisible edge barrier, tyre stack, tree or lamp post. Landings have a separate impact type. |
 | `flipped` | `state.flipped` is true (car upside down past the rollover limit). |
 | `wrong-way` | `progressInfo.wrongWay` is true continuously for more than `wrongWayThresholdS = 1.0 s`; the timer resets when the car points the right way again. |
+| `no-progress` | No new best progress of at least `noProgressMetres = 1.0 m` has been made in `noProgressWindowS = 5.0 s`. Creeping forward by less than 1 m does not reset the window. It is a terminated reason with the crash penalty and keeps the name `no-progress`. Rationale: a stall must never cost less than a crash, or a policy can learn to park before a corner. The contract's first version made it a free truncation (`noProgressIsFailure = false`); the worker setting still restores that. |
 
 **Truncated** (`truncated = true`):
 
 | Reason | Rule |
 | --- | --- |
 | `time-limit` | Elapsed simulated time reaches `timeLimitS = 120 s`. |
-| `no-progress` | No new best progress of at least `noProgressMetres = 1.0 m` has been made in `noProgressWindowS = 5.0 s`. Creeping forward by less than 1 m does not reset the window. |
 
 `tickSeconds = 1 / 60 s` for all tick-based counters. A symmetric race is
 avoided by checking terminated rules before truncated rules.
