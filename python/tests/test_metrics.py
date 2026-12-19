@@ -75,5 +75,16 @@ def test_stall_metrics_are_empty_without_no_progress_episodes_or_speeds():
 
 
 def test_log_columns_end_with_the_stall_metrics():
-    assert LOG_COLUMNS[-4:] == ["no_progress_share", "stall_share", "no_progress_median_progress_m",
-                                "no_progress_mean_speed_mps"]
+    assert LOG_COLUMNS[-5:] == ["no_progress_share", "stall_share", "no_progress_median_progress_m",
+                                "no_progress_mean_speed_mps", "no_progress_mean_throttle_brake"]
+
+
+def test_the_throttle_brake_at_a_no_progress_ending_is_the_last_decisions_action():
+    episodes = Episodes(2, io.StringIO())
+    episodes.update(1, [np.array([0.0, 0.5]), np.array([0.0, 0.5])], [0.0, 0.0], [False, False], [info(), info()])
+    episodes.update(2, [np.array([0.0, -0.9]), np.array([0.0, -0.7])], [0.0, 0.0], [True, True],
+                    [info(120, "no-progress"), info(900, "segmentDone")])
+    summary = episodes.take_window()
+    assert summary["no_progress_mean_throttle_brake"] == -0.9
+    episodes.update(3, [np.zeros(2)], [0.0], [True], [info(10, "wall")])
+    assert episodes.take_window()["no_progress_mean_throttle_brake"] is None
