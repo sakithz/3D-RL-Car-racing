@@ -14,12 +14,12 @@ The live session keeps the human rules that the training environment does not ha
 
 ## Lap chart
 
-The chart shows the last ten player laps. Hover a bar for driver and time. Cyan indicates human, green indicates AI and lavender indicates both drivers in one lap. The two dashed lines are reference laps for the pure-pursuit bot, each labelled with its speed:
+The chart shows the last ten player laps. Hover a bar for driver and time. Cyan indicates human, green indicates AI and lavender indicates both drivers in one lap. The two dashed lines are generated reference laps:
 
-- **20.75 m/s, lamps removed:** 5:23.050. The fastest clean Porsche lap found, under the training profile. 20.875, 21, 25, 30 and 40 m/s all recorded failures (off-track, stalls or impacts).
-- **16 m/s, lamps enabled:** 6:53.117. The earlier reference, kept for comparison.
+- **Speed-profile bot 2:49.9:** a clean standing lap from the speed-profile reference driver under the training profile with lamp posts removed.
+- **Bot 16 m/s 6:53.1:** the clean pure-pursuit lap with lamp posts enabled, kept for comparison.
 
-`npm test` re-runs both laps through `runLap` (`tools/lib/lapRun.js`) and checks the times and that there are no failures. The 20.75 m/s lap also has no impacts. History survives reloads when local storage is writable and holds player laps only.
+`npm run track:reference -- references` runs both laps and writes `src/ui/lapReferences.json`, which the chart imports. `npm test` checks that the JSON file exists and re-runs both laps through their runners to match the stored times and confirm there are no failures. History survives reloads when local storage is writable and holds player laps only.
 
 ## Running a trained actor
 
