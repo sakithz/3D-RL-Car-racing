@@ -12,6 +12,7 @@ import { createDrivingInput } from '../input/drivingInput.js';
 import { addPlane, addSpa } from '../physics/carSurfaces.js';
 import { createDrivingPhysics } from '../physics/drivingPhysics.js';
 import { createCheckpoints, createLapTracker } from '../track/checkpoints.js';
+import { createRoadClosure } from '../track/roadClosure.js';
 import { createStartLightGantry } from '../track/startLights.js';
 import { createStartSequence } from '../track/startSequence.js';
 import { createDrivingCamera } from '../ui/drivingCamera.js';
@@ -81,6 +82,7 @@ export async function startDrivingSession(viewer, { collision = null, carId = 'p
   const world = new R.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = PHYSICS.timeStepSeconds;
   const spawn = collision ? addSpa(world, collision) : addPlane(world);
+  if (collision) viewer.scene.add(createRoadClosure(world, spawn.walls));
 
   const gantryAheadMetres = 7.5;
   const startGantry = createStartLightGantry(viewer.scene, {
