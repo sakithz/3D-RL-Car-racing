@@ -13,7 +13,7 @@
  *   contract.dispose()             frees the physics world.
  */
 import { ACTION_MAPPER_CONFIG, createActionMapper } from './actionMapper.js';
-import { ENV_DEFAULTS, RESET_DEFAULTS } from './defaults.js';
+import { CONTRACT_ENV_DEFAULTS, ENV_DEFAULTS, RESET_DEFAULTS } from './defaults.js';
 import { createEnv } from './env.js';
 import { OBSERVATION_CONFIG, OBSERVATION_SIZE, createObsBuilder } from './obsBuilder.js';
 import { REWARD_CONFIG, createReward } from './reward.js';
@@ -58,8 +58,8 @@ function progressSample(state, dt) {
  * @param {number} [settings.noProgressWindowS]
  * @param {number} [settings.noProgressMetres]
  * @param {typeof REWARD_CONFIG} [settings.rewardConfig] the reward weights; the contract's by default
- * @param {boolean} [settings.noProgressIsFailure] experiment flag, false by default (the contract): when true a
- *   no-progress timeout is terminated and takes the crash penalty. Its reason name stays 'no-progress'.
+ * @param {boolean} [settings.noProgressIsFailure] true by default (the contract): a no-progress timeout is terminated and
+ *   takes the crash penalty, and its reason name stays 'no-progress'. False gives the old free truncation.
  * @param {number | null} [settings.segmentEndS] lap distance at which an episode ends as a success, m; none by default.
  *   A start can carry its own `segmentEndS` (the start sampler does), which then replaces this one for that episode.
  */
@@ -78,7 +78,7 @@ export async function createContractEnv(settings) {
   });
   const lapProgress = createLapProgress(loadCentreline());
   const obsBuilder = createObsBuilder({ curvatureAt, halfWidthsAt }, OBSERVATION_CONFIG);
-  const noProgressIsFailure = options.noProgressIsFailure === true;
+  const noProgressIsFailure = options.noProgressIsFailure ?? CONTRACT_ENV_DEFAULTS.noProgressIsFailure;
   const rewardConfig = options.rewardConfig ?? REWARD_CONFIG;
   const reward = createReward(noProgressIsFailure
     ? { ...rewardConfig, crashReasons: [...rewardConfig.crashReasons, TERMINATION_REASON.noProgress] }
