@@ -21,6 +21,15 @@ export const ENV_DEFAULTS = Object.freeze({
   progress: 'lap',
 });
 
+/** Defaults of the contract environment (src/rl/contractEnv.js), on top of ENV_DEFAULTS. */
+export const CONTRACT_ENV_DEFAULTS = Object.freeze({
+  /**
+   * A no-progress timeout is a terminated episode that takes the crash penalty (its reason stays 'no-progress').
+   * A stall must never cost less than a crash. False restores the first contract, where it was a free truncation.
+   */
+  noProgressIsFailure: true,
+});
+
 /** Defaults for env.reset(options). Each one places the car the same as a fresh world would. */
 export const RESET_DEFAULTS = Object.freeze({
   /** Distance along the lap from the start line, in metres. Wraps at the lap length. */
