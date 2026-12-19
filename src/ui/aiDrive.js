@@ -1,0 +1,64 @@
+import { ACTION_MAPPER_CONFIG } from '../rl/actionMapper.js';
+
+export function bindAiDrive(clock, notify) {
+  const button = document.getElementById('ai-drive');
+  const timings = document.getElementById('ai-timings');
+  let policy;
+  button.hidden = false;
+
+  function render() {
+    button.setAttribute('aria-pressed', String(clock.active));
+    button.textContent = clock.active ? 'AI driving · Take over' : 'AI drive';
+    timings.hidden = !clock.active;
+  }
+
+  function failed(error) {
+    console.error(error);
+    policy?.dispose();
+    policy = null;
+    render();
+    notify('AI unavailable · Human control');
+  }
+
+  button.addEventListener('click', async () => {
+    button.blur();
+    if (clock.active) {
+      clock.setPolicy(null);
+      render();
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Loading AI…';
+    try {
+      if (!policy) {
+        const start = performance.now();
+        const { loadBrowserPolicy } = await import('../ai/browserPolicy.js');
+        const runner = await loadBrowserPolicy();
+        const loadMs = performance.now() - start;
+        let totalMs = 0;
+        let count = 0;
+        timings.textContent = 'Loaded in ' + loadMs.toFixed(1) + ' ms';
+        policy = {
+          dispose: runner.dispose,
+          async predict(obs) {
+            const before = performance.now();
+            const action = await runner.predict(obs);
+            totalMs += performance.now() - before;
+            count++;
+            if (count % ACTION_MAPPER_CONFIG.decisionRateHz === 0) {
+              timings.textContent = `Load ${loadMs.toFixed(1)} ms · Mean ${(totalMs / count).toFixed(3)} ms (${count})`;
+            }
+            return action;
+          },
+        };
+      }
+      clock.setPolicy(policy);
+      render();
+    } catch (error) {
+      failed(error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return failed;
+}
