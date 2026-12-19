@@ -2,13 +2,26 @@ import { createInterface } from 'node:readline';
 import { readFile } from 'node:fs/promises';
 import { ASSET_PATHS } from '../config.js';
 import { loadCentreline } from '../track/centreline.js';
+import { OBSERVATION_NAMES, OBSERVATION_LOW, OBSERVATION_HIGH } from './obsBuilder.js';
+import { ACTION_MAPPER_CONFIG } from './actionMapper.js';
 import { CONTROL_LIMITS } from './defaults.js';
 
 console.log = console.info = console.debug = console.error;
 const version = 1;
-const fields = ['x', 'z', 'sinYaw', 'cosYaw', 'forward', 'lateral', 'yawRate', 'steeringAngle'];
-const controls = Object.keys(CONTROL_LIMITS);
-const bounds = Object.values(CONTROL_LIMITS);
+const legacyFields = ['x', 'z', 'sinYaw', 'cosYaw', 'forward', 'lateral', 'yawRate', 'steeringAngle'];
+const legacyControls = Object.keys(CONTROL_LIMITS);
+const limits = ACTION_MAPPER_CONFIG;
+const policySpec = {
+  fields: OBSERVATION_NAMES, obsLow: OBSERVATION_LOW, obsHigh: OBSERVATION_HIGH,
+  controls: ['steer', 'throttleBrake'],
+  low: [limits.steerMin, limits.throttleBrakeMin], high: [limits.steerMax, limits.throttleBrakeMax],
+};
+const legacySpec = {
+  fields: legacyFields, controls: legacyControls,
+  low: Object.values(CONTROL_LIMITS).map(([min]) => min),
+  high: Object.values(CONTROL_LIMITS).map(([, max]) => max),
+};
+let spec;
 const { lapLength } = loadCentreline();
 const slots = [];
 let autoReset, ready = false;
@@ -28,12 +41,19 @@ function dispose() {
   ready = false;
 }
 
+async function environmentFactory(backend) {
+  if (backend === 'policy') return (await import('./policyEnv.js')).createPolicyEnv;
+  if (backend === 'stub') return (await import('./stub.js')).createEnv;
+  return (await import('./env.js')).createEnv;
+}
+
 async function init({ count, backend = 'real', config = {}, auto = false }) {
   validate(!slots.length && Number.isSafeInteger(count) && count > 0, 'Expected initial positive count');
-  validate(['stub', 'real'].includes(backend) && typeof auto === 'boolean', 'Invalid backend or auto');
+  validate(['stub', 'real', 'policy'].includes(backend) && typeof auto === 'boolean', 'Invalid backend or auto');
   validate(config && typeof config === 'object' && !Array.isArray(config), 'Invalid config');
-  const { createEnv } = backend === 'stub' ? await import('./stub.js') : await import('./env.js');
-  const scene = backend === 'real' ? await loadScene() : undefined;
+  spec = backend === 'policy' ? policySpec : legacySpec;
+  const createEnv = await environmentFactory(backend);
+  const scene = backend === 'stub' ? undefined : await loadScene();
   try {
     for (let i = 0; i < count; i++) {
       const env = await createEnv({ ...config, profile: 'training', progress: 'lap', scene });
@@ -44,7 +64,7 @@ async function init({ count, backend = 'real', config = {}, auto = false }) {
     throw error;
   }
   autoReset = auto;
-  return { version, count, fields, controls, low: bounds.map(b => b[0]), high: bounds.map(b => b[1]), lapLength };
+  return { version, count, ...spec, lapLength };
 }
 
 function observe({ position, yaw, localVelocity, yawRate, steeringAngle }) {
@@ -56,12 +76,13 @@ function observe({ position, yaw, localVelocity, yawRate, steeringAngle }) {
 
 function reset(slot, options) {
   const state = slot.env.reset(options);
+  if (spec === policySpec) return state;
   slot.progress = state.progressM;
   return observe(state);
 }
 
-function advance(slot, action) {
-  const state = slot.env.step(Object.fromEntries(controls.map((name, i) => [name, action[i]])));
+function legacyStep(slot, action) {
+  const state = slot.env.step(Object.fromEntries(legacyControls.map((name, i) => [name, action[i]])));
   const { progressM, simTime } = state;
   const reward = progressM - slot.progress;
   slot.progress = progressM;
@@ -69,19 +90,24 @@ function advance(slot, action) {
   const terminated = state.terminated || lap;
   const truncated = state.truncated && !terminated;
   const info = { progressM, simTime, lap, reason: lap ? 'lap' : state.reason };
-  let obs = observe(state);
+  return { obs: observe(state), reward, terminated, truncated, info };
+}
+
+function advance(slot, action) {
+  const row = spec === policySpec ? slot.env.step(action) : legacyStep(slot, action);
+  const { terminated, truncated, info } = row;
   if (terminated || truncated) {
     if (autoReset) {
-      info.terminal_observation = obs;
-      obs = reset(slot, {});
+      info.terminal_observation = row.obs;
+      row.obs = reset(slot, {});
     } else ready = false;
   }
-  return { obs, reward, terminated, truncated, info };
+  return row;
 }
 
 function validAction(row) {
-  return Array.isArray(row) && row.length === controls.length &&
-    row.every((x, i) => Number.isFinite(x) && x >= bounds[i][0] && x <= bounds[i][1]);
+  return Array.isArray(row) && row.length === spec.controls.length &&
+    row.every((x, i) => Number.isFinite(x) && x >= spec.low[i] && x <= spec.high[i]);
 }
 
 async function dispatch(msg) {
