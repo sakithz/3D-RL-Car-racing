@@ -48,16 +48,17 @@ function causeOf(session, result, lastImpact) {
  * @param {number} options.targetSpeed m/s
  * @param {boolean} options.lamps false removes the lamp posts from this run's world
  * @param {number} [options.distanceM] stop after this much of the lap
+ * @param {object} [options.flags] run-profile flags for createDrivingPhysics; default is the old bot setting (training rules, damage on)
  * @returns {Promise<{ finished: boolean, timeS: number, failures: object[], impacts: Record<string, number> }>}
  */
-export async function runLap({ scene, targetSpeed, lamps, distanceM = lapLength }) {
+export async function runLap({ scene, targetSpeed, lamps, distanceM = lapLength, flags = { training: true } }) {
   await R.init();
   const world = new R.World({ x: 0, y: -PHYSICS.gravity, z: 0 });
   world.timestep = PHYSICS.timeStepSeconds;
   try {
     const spawn = addSpa(world, scene);
     if (!lamps) removeLamps(world, spawn);
-    const session = createDrivingPhysics(world, LAP_RUN.car, spawn, { training: true });
+    const session = createDrivingPhysics(world, LAP_RUN.car, spawn, { ...flags });
     const drive = createPurePursuit({ pointAt }, { wheelbaseM: session.car.spec.wheelbase, config: LAP_BOT });
     const progress = createLapProgress(loadCentreline());
     const dt = PHYSICS.timeStepSeconds;
