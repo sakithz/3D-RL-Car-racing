@@ -406,3 +406,56 @@ The explanation to test was that a free no-progress timeout (about -0.075) beats
 `python/experiments/e3a.json`, `e3b.json`, `e3c.json` (E3b and E3c written, not run); `python/load_checkpoint.py`; `models/e2-kemmel/`;
 `docs/experiments/e3/e3a-curve.csv`, `e3a-evaluation.csv`, `e3a-stall-traces.txt`; `docs/replays/e3a-500000-combes.json`, `e3a-final-combes.json`.
 The E3a checkpoints are on this machine only (`runs/e3a/`, git-ignored): the 500k one passes the gate.
+
+## Contract change, evaluation definition and reconciliation (Part 0)
+
+### The no-progress default (decided by the project owner)
+
+`noProgressIsFailure` is now `true` by default (`CONTRACT_ENV_DEFAULTS` in `src/rl/defaults.js`, `docs/rl-contract.md`): a no-progress
+timeout is a terminated episode with the crash penalty, reason name `no-progress` unchanged. Rationale: a stall must never cost less than a crash.
+Experiment configs written before this change ran with the old free truncation. To keep them reproducible each now sets
+`"noProgressIsFailure": false` explicitly: `e1`, `e1b`, `e2`, `e2-seed7`, `e2-seed123`, `stage1-combes` and `e3b`. `e3a` and `e3c` already set
+it to `true`. `models/e2-kemmel/config.json` is a verbatim copy of `e2.json` as it was trained and so does not carry the key; that checkpoint was trained with
+the old truncation.
+
+### One evaluation definition
+
+Defined in `python/racing_env/evaluation_config.py` (`EVALUATION`) and `tools/lib/perturbedStarts.js` (`PERTURBED_START_CONFIG`). Every comparison from now on uses it.
+
+| Item | Value |
+| --- | --- |
+| Start position | the entrance of the named segment (Kemmel s 1,108 m, Combes s 2,000 m) |
+| Lateral offset | up to 30% of the road half-width on the drawn side (`lateralFractionOfHalfWidth = 0.3`) |
+| Heading offset | up to 3 degrees either way (`headingOffsetDeg = 3`) |
+| Start speed | 10 to 25 m/s (`speedMinMps`, `speedMaxMps`) |
+| Segment end | each start ends at its own segment's end (Kemmel 2,121 m, Combes 2,600 m) |
+| Policy | deterministic (mean action), VecNormalize statistics frozen |
+| Training seeds | 42, 7, 123 (worker and PPO seeds) |
+| Held-out seeds (in-training callback; selection and early stop) | 20270201, 30 starts per segment, every 40,000 steps |
+| Final-test seeds (reporting only) | 20261219, 50 starts per segment (the seed of every number before this section) |
+
+The three lists share no value; `python/tests/test_evaluation_config.py` enforces that. The callback and its early stop use `held_out_episodes`,
+`held_out_every_steps`, `early_stop_drop_points` and `early_stop_patience` from the same config object.
+(E3a was verified on seed 20270101, which is in none of these lists; that was a one-off check and is not reused.)
+
+### Why E2 was 29.2 s in the E3a report and 21.0 s earlier
+
+The two numbers are **two different checkpoints evaluated with the same definition**, not two evaluation setups.
+
+- `models/e2-kemmel` (my E2 retrain, commit `ae290c0`, trained on this Windows machine): 29.23 s, 2.4% of decisions off asphalt, 50/50.
+- `e2-s42` (the teammates' E2 retrain, commit `0786fd2`, trained on another machine, not on this disk): 21.005 s, 0.79% off asphalt, 50/50
+  (`docs/experiments/robustness/e2-s42-final-kemmel.json`).
+
+Checks run for this section:
+1. The 50 starts are identical. I compared all 50 start rows (position, lateral offset, heading offset, speed) of the teammates' per-episode file with
+   the ones my evaluation draws: equal. Both use seed 20261219, the Kemmel entrance, the same ranges and the same segment end (2,121 m: Kemmel-only
+   configs had that end before the fix too).
+2. The code is not the cause. `models/e2-kemmel` evaluated on a checkout of `0786fd2` (the teammates' commit) gives exactly 29.233 s, 2.40%
+   off asphalt and 50/50, the same as on current `main`. So three code versions agree on this checkpoint.
+3. The first start shows the gap: lap time 21.13 s (teammates' policy, 317 decisions) against 29.27 s (this one, 439 decisions).
+
+So the difference is the policy. Both runs used the same config and seed 42, but they ran on different machines and floating-point summation
+differs between them, so training followed different paths (two runs on the same machine and commit are bit-identical, shown in `docs/audit.md`).
+The seeds 7 and 123 retrains from the teammates gave 22.1 s and 21.0 s, so 21 to 22 s is typical of E2 and the 29.2 s checkpoint is the slow and rougher one.
+That makes `models/e2-kemmel` a weak warm start for the time comparisons: E3a began from a policy that already took 29 s on Kemmel.
+It does not change the pass or fail results, which concern completion.
