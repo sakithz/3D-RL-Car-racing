@@ -12,6 +12,7 @@
     "track:centreline": "node tools/buildCentreline.js",
     "track:routes": "node tools/routeChoices.js",
     "track:lapbot": "node tools/lapBot.js",
+    "track:reference": "node tools/referenceBot.js",
     "track:segments": "node tools/chooseTrainingSegment.js",
     "env:benchmark": "node tools/benchmarkEnv.js",
     "feel:measure": "node tools/measureFeel.js",
