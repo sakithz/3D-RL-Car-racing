@@ -10,6 +10,11 @@ const BAR_GAP = 4;
 const COLOURS = { Human: '#87e3ff', AI: '#6debb7', 'Human + AI': '#c6afff' };
 const REFERENCE_COLOURS = ['#ffd079', '#c3d0da'];
 
+/** Clean laps only: an assisted lap is kept in history but left off the chart. */
+export function cleanChartLaps(laps) {
+  return laps.filter(lap => !lap.assisted);
+}
+
 function svgElement(name, properties) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', name);
   for (const [key, value] of Object.entries(properties)) node.setAttribute(key, value);
@@ -31,7 +36,7 @@ export function createLapChart() {
   panel.hidden = false;
 
   function draw() {
-    const laps = history.laps;
+    const laps = cleanChartLaps(history.laps);
     const recent = laps.slice(-MAX_BARS);
     const top = Math.max(...LAP_REFERENCES.map(reference => reference.seconds), ...recent.map(lap => lap.seconds));
     const scale = (HEIGHT - TOP) / top;
@@ -63,8 +68,8 @@ export function createLapChart() {
   draw();
   return {
     driving: history.driving,
-    finish(seconds) {
-      history.finish(seconds);
+    finish(seconds, assisted = false) {
+      history.finish(seconds, assisted);
       draw();
     },
   };
