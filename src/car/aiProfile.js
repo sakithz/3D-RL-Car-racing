@@ -11,6 +11,7 @@ export const AI_RUN_PROFILE = Object.freeze({
   damage: false,
   tyreWear: false,
   fixedGrip: true,
+  assists: false,
 });
 
 /** Conditions of the headless training environment: createEnv starts clear and dry at 20 °C. */
