@@ -4,7 +4,6 @@
     "per_worker": 2,
     "config": {
       "backend": "real",
-      "noProgressIsFailure": false,
       "seed": 42,
       "timeLimitS": 120,
       "start": {
@@ -21,13 +20,14 @@
           }
         ]
       },
+      "noProgressIsFailure": false,
       "reward": {
         "crashPenalty": 5
       }
     }
   },
   "steps": 600000,
-  "checkpoint_every": 100000,
+  "checkpoint_every": 20000,
   "log_every": 20000,
   "threads": 1,
   "ppo": {
@@ -41,5 +41,9 @@
   "policy": {
     "log_std_init": -1.0,
     "initial_mean_throttle_brake": 0.5
+  },
+  "heldout": {
+    "workers": 4,
+    "per_worker": 2
   }
 }
