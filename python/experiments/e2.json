@@ -4,6 +4,7 @@
     "per_worker": 2,
     "config": {
       "backend": "real",
+      "noProgressIsFailure": false,
       "seed": 42,
       "timeLimitS": 120,
       "start": {
