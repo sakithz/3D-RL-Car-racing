@@ -1,0 +1,69 @@
+{
+  "policy": "runs/lap-polish2/final",
+  "policy_sha256": {
+    "policy.zip": "afd1cb818ecc919b91c2c99d20e971d7fe718d9a8031d27dfb6e5fc308a54ba8",
+    "normalize.pkl": "0cd513e810c600fa6770909f51847929ccb3a37c90f2b73861a603c1ff22ac9d",
+    "policy.onnx": "03a2cf5f31858a9b6334be8e5da9528d1961ffe9fc019c88db93d08f24afaaab"
+  },
+  "deterministic": true,
+  "normalization": {
+    "file": "runs/lap-polish2/final/normalize.pkl",
+    "training": false,
+    "norm_obs": true,
+    "norm_reward": false,
+    "clip_obs": 10.0,
+    "epsilon": 1e-8
+  },
+  "worker": {
+    "backend": "real",
+    "noProgressIsFailure": false,
+    "seed": 42,
+    "timeLimitS": 400,
+    "start": {"mode": "fixed"}
+  },
+  "evaluation": {
+    "workers": 4,
+    "per_worker": 2
+  },
+  "sets": {
+    "A": {
+      "kind": "standing",
+      "count": 200,
+      "lateral_m": 0.5,
+      "heading_deg": 1.0,
+      "speed_mps": 0.0,
+      "seed": 20270511,
+      "gate": {"min_completed": 197, "early_stop_after_failures": 3}
+    },
+    "B": {
+      "kind": "standing",
+      "count": 50,
+      "lateral_m": 1.0,
+      "heading_deg": 2.0,
+      "speed_mps": 0.0,
+      "seed": 20270512,
+      "perturbation_note": "2x LAP.standing_lateral_m (0.5 m) and 2x LAP.standing_heading_deg (1.0 deg)"
+    },
+    "C": {
+      "kind": "mid_lap",
+      "positions_m": [0, 1000, 2000, 3000, 4000, 5000, 6000],
+      "count_per_position": 5,
+      "seed_base": 20270520,
+      "seed_stride_per_position": 10,
+      "lateral_m": 0.5,
+      "heading_deg": 1.0,
+      "speed": "requiredCornerSpeed",
+      "speed_method": "min(OBSERVATION_CONFIG.requiredSpeedMaxMps=80, sqrt(OBSERVATION_CONFIG.maxLateralAccelMps2=9 / maxAbsCurvatureAtSPlusLookahead)); lookahead distances 10,20,40,80,160,300 m; computed with src/rl/obsBuilder.js OBSERVATION_CONFIG and src/track/centreline.js curvatureAt"
+    },
+    "D": {
+      "kind": "two_laps",
+      "count": 20,
+      "laps": 2,
+      "lateral_m": 0.5,
+      "heading_deg": 1.0,
+      "speed_mps": 0.0,
+      "seed": 20270518
+    }
+  },
+  "output": "runs/verify-fulllap"
+}
