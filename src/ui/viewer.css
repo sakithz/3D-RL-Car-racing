@@ -333,11 +333,13 @@ body {
   position: fixed;
   right: 12px;
   bottom: 12px;
+  max-width: calc((100vw - 476px) / 2 - 36px);
   padding: 4px 8px;
   background: rgba(0, 0, 0, 0.45);
   color: #fff;
   font-size: 12px;
   border-radius: 4px;
+  overflow-wrap: anywhere;
 }
 
 #track-credit a { color: #8ae9ff; }
@@ -685,16 +687,16 @@ body.cockpit.cockpit-away #hud-cluster {
   #controls-hint { bottom: 104px; }
 }
 
-/* Layout: view switcher down the left edge, meter panel along the bottom, driving hint at the top. */
+/* Layout: view switcher down the left edge below the HUD, meter panel along the bottom, driving hint at the top. */
 #views[hidden] {
   display: none;
 }
 
 #views {
   left: 12px;
-  top: 50%;
-  bottom: auto;
-  transform: translateY(-50%);
+  top: auto;
+  bottom: 12px;
+  transform: none;
   width: auto;
   max-width: none;
   display: flex;
@@ -775,6 +777,7 @@ body.cockpit.cockpit-away #hud-cluster {
   bottom: auto;
   left: 50%;
   transform: translateX(-50%);
+  max-width: calc(100vw - 788px);
 }
 
 #conditions:not([hidden]) {
@@ -841,12 +844,14 @@ body.cockpit.cockpit-away #hud-cluster {
 #lap-chart svg { display: block; margin: 6px 0; border-bottom: 1px solid #ffffff38; }
 #lap-chart output { color: #becdd6; }
 @media (max-height: 690px) {
-  #views { top: 250px; transform: none; }
+  #views { top: auto; bottom: 12px; padding: 6px 4px; transform: none; }
+  #views a { padding: 6px 10px; font-size: 12px; }
+  #views button { padding: 4px 8px; font-size: 12px; }
 }
 
 /* Leave both upper corners clear for lap timing and audio. */
 @media (max-width: 1260px) {
-  #controls-hint { max-width: calc(100vw - 610px); }
+  #controls-hint { max-width: calc(100vw - 788px); }
 }
 @media (max-width: 820px) {
   #controls-hint { display: none; }
