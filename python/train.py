@@ -1,6 +1,8 @@
 import argparse
 import csv
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import torch
@@ -115,7 +117,21 @@ class RecordRun(BaseCallback):
             self.write_progress()
         return True
 
+    def record_memory(self):
+        workers = self.training_env.venv.pool
+        path = self.output / "memory.csv"
+        with path.open("a", newline="") as stream:
+            writer = csv.writer(stream)
+            if not stream.tell():
+                writer.writerow(["steps", "worker", "pid", "rss_kib", "stderr"])
+            for index, worker in enumerate(workers):
+                pid = worker.process.pid
+                rss = subprocess.check_output(["ps", "-o", "rss=", "-p", str(pid)], text=True)
+                writer.writerow([self.num_timesteps, index, pid, int(rss), Path(worker.stderr.name).name])
+
     def write_progress(self):
+        if self.config.get("workerLogs"):
+            self.record_memory()
         summary = self.episodes.take_window()
         diagnostics = self.diagnostics.take_window()
         if summary is None:
@@ -199,8 +215,12 @@ def main():
     config = json.loads(args.config.read_text())
     if args.warm_start:
         config["warm_start"] = str(args.warm_start)
-    torch.set_num_threads(config["threads"])
+    if "torchThreads" in config:
+        os.environ["OMP_NUM_THREADS"] = str(config["torchThreads"])
+    torch.set_num_threads(config.get("torchThreads", config["threads"]))
     args.out.mkdir(parents=True, exist_ok=True)
+    if config.get("workerLogs"):
+        os.environ["RACING_WORKER_LOG_DIR"] = str(args.out.resolve())
     base = RacingVecEnv(**config["vector"])
     try:
         logs = str(args.out / "tensorboard")
