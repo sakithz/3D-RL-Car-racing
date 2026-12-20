@@ -87,3 +87,11 @@ test('every segment start carries the end of the segment it was drawn from', () 
   const random = sampler(); random.seed(3);
   for (const p of draws(random, 20)) assert.equal(p.segmentEndS, undefined);
 });
+
+test('standing segment starts vary pose while preserving the start and finish lines', () => {
+  const segment = { fromS: 0, toS: LAP_LENGTH_M, speedMinMps: 0, speedMaxMps: 0, entranceOnly: true };
+  const starts = draws(sampler({ mode: 'segment', segment }));
+  assert.ok(starts.every(s => s.startS === 0 && s.speed === 0 && s.segmentEndS === LAP_LENGTH_M));
+  assert.notEqual(starts[0].headingOffset, starts[1].headingOffset);
+  assert.notEqual(starts[0].lateralOffset, starts[1].lateralOffset);
+});
