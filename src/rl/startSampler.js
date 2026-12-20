@@ -115,7 +115,8 @@ export function createStartSampler({ config = START_SAMPLER_CONFIG, lapLength, h
     if (mode === 'fixed') return { ...LINE_START };
     if (mode === 'segment') {
       const range = config.mixture ? pickByWeight(random, config.mixture) : segment;
-      const startS = between(random, range.fromS, range.toS);
+      // Entrance-only training keeps pose perturbations and the same segment finish.
+      const startS = range.entranceOnly ? range.fromS : between(random, range.fromS, range.toS);
       return { startS, ...pose(startS), speed: between(random, range.speedMinMps, range.speedMaxMps), segmentEndS: range.toS };
     }
     if (random() < config.lineProbability) return { ...LINE_START };
