@@ -45,8 +45,8 @@ const loadCatalogPolicy = async () => loadPolicy(
   await readFile(new URL(`../public/${POLICY_CATALOG[POLICY_ID].file}`, import.meta.url)),
 );
 
-test('fulllap-rl-v1 is selectable behind the catalog while the default stays demo', () => {
-  assert.equal(DEFAULT_POLICY_ID, 'demo');
+test('fulllap-rl-v1 is the default catalog policy while the demo stays available', () => {
+  assert.equal(DEFAULT_POLICY_ID, POLICY_ID);
   assert.equal(POLICY_CATALOG.demo.file, 'policy.onnx');
   assert.equal(policyIdFrom('?policy=fulllap-rl-v1'), POLICY_ID);
   assert.equal(policyUrl('/', POLICY_ID), '/policies/fulllap-rl-v1.onnx');

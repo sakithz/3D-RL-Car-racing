@@ -5,8 +5,9 @@ import { DEFAULT_POLICY_ID, POLICY_CATALOG, policyIdFrom, policyUrl } from '../s
 import { SEGMENT_START_CONFIG, segmentHudText, segmentStart } from '../src/ai/segmentStart.js';
 import { TRAINING_SEGMENTS } from '../src/rl/trainingSegment.js';
 
-test('the query string picks a catalog policy and falls back to the demo for anything else', () => {
+test('the query string picks a catalog policy and falls back to the default for anything else', () => {
   assert.equal(policyIdFrom('?policy=e3b-combes'), 'e3b-combes');
+  assert.equal(policyIdFrom('?policy=demo'), 'demo');
   assert.equal(policyIdFrom('?car=g63&policy=e3b-combes'), 'e3b-combes');
   assert.equal(policyIdFrom(''), DEFAULT_POLICY_ID);
   assert.equal(policyIdFrom('?policy=nope'), DEFAULT_POLICY_ID);

@@ -54,7 +54,7 @@ Lineage (run, parent warm start, config path, steps):
 
 ## Integration and packaging decisions
 
-- ONNX copied unchanged from the fixed checkpoint to `public/policies/fulllap-rl-v1.onnx` (287,751 bytes, SHA-256 `03a2cf5f31858a9b6334be8e5da9528d1961ffe9fc019c88db93d08f24afaaab`), matching the existing `public/policies/*.onnx` pattern. Catalog entry added as `fulllap-rl-v1` behind the existing policy query/setting; `DEFAULT_POLICY_ID` stays `demo` and `public/policy.onnx` is untouched.
+- ONNX copied unchanged from the fixed checkpoint to `public/policies/fulllap-rl-v1.onnx` (287,751 bytes, SHA-256 `03a2cf5f31858a9b6334be8e5da9528d1961ffe9fc019c88db93d08f24afaaab`), matching the existing `public/policies/*.onnx` pattern. Catalog entry added as `fulllap-rl-v1` behind the existing policy query/setting; initial integration kept `DEFAULT_POLICY_ID` as `demo`, later changed to `fulllap-rl-v1` at the user's request, while `public/policy.onnx` remains untouched and selectable as `demo`.
 - Normalization is embedded in the ONNX graph (`python/export_onnx.py:16-29`: mean/scale/clip subtraction/division/clamp before the actor, output clipped to action bounds), so no separate JSON is exported or loaded by `src/ai/policyRunner.js`.
 - Game fixed step verified: `PHYSICS.timeStepSeconds = 1/60` s and `TICKS_PER_DECISION = 4` (15 Hz decisions), enforced by `createDriveClock`/`createPolicyControls`; no engine or timing changes.
 - Parity tests: ONNX vs SB3 on 1,000 raw observations at ≤1e-5 (measured 1.07e-6 in Python export, 1.01e-6 in the browser WASM test), and live game observation builder vs headless contract environment on 200 identical consecutive car states at ≤1e-5 (measured 0).

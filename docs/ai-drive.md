@@ -2,7 +2,7 @@
 
 Select **AI drive** in the timing panel. The first click loads the WebAssembly runtime and the exported actor. **Take over** returns control to the human. The timing readout includes module loading, WASM initialization, model download and session creation. The mean measures only prediction, including tensor conversion. The number in parentheses counts decisions.
 
-The included policy is an untrained SB3 PPO actor with a positive throttle bias so it moves. It will hit barriers. By default AI drive disables the live-game driving assists that training does not have, so it uses the same handling as the headless training profile. The parity rollouts both use the headless training profile.
+The default policy is the bundled trained full-lap RL v1 actor (`fulllap-rl-v1`). The untrained SB3 PPO demo actor with a positive throttle bias stays available with `?policy=demo` and in the policy menu. By default AI drive disables the live-game driving assists that training does not have, so it uses the same handling as the headless training profile. The parity rollouts both use the headless training profile.
 
 ## Run profile
 
@@ -27,7 +27,7 @@ The chart shows the last ten clean player laps; laps marked assisted (any counte
 
 Set `vector.config.backend` to `"policy"` in the training configuration to train on the browser's decision-level environment (`src/rl/policyEnv.js`). Both `"policy"` and the default `"real"` use the 19 observations and 2 actions from [the contract](rl-contract.md). The default training configuration, `python/dry-run.json`, sets `"real"`. This does not affect the browser, which loads the exported ONNX file.
 
-Run `python python/export_onnx.py <checkpoint>` in the training environment. Serve the resulting `policy.onnx` at a URL accessible to the browser. Set `VITE_POLICY_URL` to that URL before starting Vite or building. Leave it unset to use the demo in `public/policy.onnx`. Normalization, deterministic mean and clipping are embedded in the export.
+Run `python python/export_onnx.py <checkpoint>` in the training environment. Serve the resulting `policy.onnx` at a URL accessible to the browser. Set `VITE_POLICY_URL` to that URL before starting Vite or building. Leave it unset to use the default catalog policy (`fulllap-rl-v1`); use `?policy=<id>` to pick another catalog entry such as `demo`. Normalization, deterministic mean and clipping are embedded in the export.
 
 ## Reproducing the parity checks
 

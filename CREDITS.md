@@ -46,8 +46,8 @@ The engine, tyre, skid, kerb, wind, impact and turbo sounds in `assets/audio/` w
 generated with **ElevenLabs** text-to-sound on the free plan.
 
 - Attribution: [elevenlabs.io](https://elevenlabs.io)
-- Terms: free-plan output is not licensed for commercial use. The game footer includes
-  the required `elevenlabs.io` attribution.
+- Terms: free-plan output is not licensed for commercial use. Attribution is recorded
+  here and in the README for the `elevenlabs.io` requirement.
 
 ## Music
 

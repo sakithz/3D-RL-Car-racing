@@ -540,8 +540,8 @@ None gives an early warning in these runs.
 
 Pieces, all in `src/` (tests in `tests/aiPolicyCatalog.test.js`, `aiGhostRunner.test.js`, `policyParity.trained.test.js`, `startLights.test.js`):
 
-- **Policy choice**: `src/ai/policyCatalog.js` lists the policies and their files; `?policy=<id>` or the "Policy" menu under "AI options" picks one. The demo `policy.onnx` is unchanged and stays the default (the parity tests use it).
-  Trained policies are in `public/policies/`: `e3b-combes` (E3b, Kemmel and Les Combes), `imitation-dagger2` (DAgger, a whole lap).
+- **Policy choice**: `src/ai/policyCatalog.js` lists the policies and their files; `?policy=<id>` or the "Policy" menu under "AI options" picks one. The trained `fulllap-rl-v1` policy is the default; the demo `policy.onnx` remains selectable via `?policy=demo` (the parity tests use it).
+  Trained policies are in `public/policies/`: `fulllap-rl-v1` (full-lap RL), `e3b-combes` (E3b, Kemmel and Les Combes), `imitation-dagger2` (DAgger, a whole lap).
 - **Start at segment** (AI options): puts the car on the road at the policy's training segment (`combes`: s 2,000 m; `imitation-dagger2`: the start line, standing), on the centre line facing along the track, at 20 m/s (0 for the lap),
   as a fresh episode (`physics.restart` with the same start placer as training). A HUD line shows `s 2,293 m · segment ends 2,600 m`, and AI drive ends with "Segment complete" at the end (for the lap, when the distance gained reaches the lap length).
   Without the option AI drive starts from the normal spawn as before.

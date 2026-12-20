@@ -4,9 +4,9 @@ A browser racing game on the Circuit de Spa-Francorchamps 1992 layout, with a he
 reinforcement-learning environment that runs the same car physics in Node.
 
 The game uses Three.js for rendering and Rapier for physics. The training stack uses
-PPO from Stable-Baselines3 and can export a trained policy to ONNX. The browser can load
-that policy on demand with ONNX Runtime Web; an untrained demo actor is included so the
-AI drive path works out of the box. No trained policy is checked in yet.
+PPO from Stable-Baselines3 and can export a trained policy to ONNX. The browser loads
+policies on demand with ONNX Runtime Web; the bundled default is the trained full-lap
+RL v1 policy, with an untrained demo actor still selectable for parity checks.
 
 ## What the project is
 
@@ -17,8 +17,9 @@ AI drive path works out of the box. No trained policy is checked in yet.
 - **Observation and rewards:** a 19-value numeric observation with curvature look-ahead,
   no ray sensors, and a reward built from progress, time, steering change, crashes and laps.
 - **Deployment:** Vite builds a static site. The browser can be driven by keyboard or
-  gamepad, or by the bundled untrained ONNX actor through ONNX Runtime Web. Set
-  `VITE_POLICY_URL` to serve a trained policy instead of `public/policy.onnx`.
+  gamepad, or by a bundled ONNX policy through ONNX Runtime Web (default:
+  `fulllap-rl-v1`; `?policy=demo` selects the untrained demo actor). Set
+  `VITE_POLICY_URL` to override the model URL.
 
 Out of scope: opponent cars, pit stops, camera-image input.
 
@@ -37,6 +38,7 @@ Open the URL printed by Vite. Useful query parameters:
 | --- | --- |
 | `/` | Porsche 911 GT3 RS on Spa |
 | `/?car=g63` | Brabus G63 on Spa |
+| `/?policy=demo` | Select a catalog policy (default `fulllap-rl-v1`) |
 | `/?overview` | Full-track viewer |
 | `/?plane` | Flat test plane |
 | `/?debug` | Debug session with overlays |
@@ -111,7 +113,7 @@ The complete contract, including the bridge protocol and ownership notes, is in
 | `tools/` | Track, audio, car-measurement and benchmark commands |
 | `tests/` | Node test suite (`npm test`) |
 | `docs/` | RL contract, setup, track assets, calibration and licence audit |
-| `public/` | Static files copied into the build, including music and the demo `policy.onnx` |
+| `public/` | Static files copied into the build, including music and bundled policy ONNX files |
 
 ## Current status
 
@@ -124,8 +126,10 @@ As of 19 December 2026:
   against the lap bot. Lap history persists in local storage when available.
 - The headless RL environment, worker bridge, observation/reward/termination code,
   PPO training scripts, evaluation and ONNX export are implemented.
-- An untrained demo actor is checked in at `public/policy.onnx`. No trained policy or
-  training run is committed; `runs/` is ignored.
+- A trained full-lap RL policy is bundled as the default at
+  `public/policies/fulllap-rl-v1.onnx`; other trained exports live in `public/policies/`,
+  and the untrained demo remains at `public/policy.onnx` for parity checks. Training
+  runs are not committed; `runs/` is ignored.
 - CI runs the Node tests (including ONNX/WASM parity checks) and the production build.
 - The game is not yet clear for unrestricted public publication:
   - the G63 model is CC BY-NC-ND 4.0 (non-commercial, no derivatives);
