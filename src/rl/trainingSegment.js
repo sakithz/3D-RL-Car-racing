@@ -25,4 +25,5 @@ export const TRAINING_SEGMENTS = Object.freeze({
   combes: Object.freeze({ fromS: 2000, toS: 2600, speedMinMps: 15, speedMaxMps: 25 }),
   chain2600M: Object.freeze({ fromS: 1108, toS: 2600, speedMinMps: 15, speedMaxMps: 25 }),
   chain4500M: Object.freeze({ fromS: 1108, toS: 4500, speedMinMps: 15, speedMaxMps: 25 }),
+  bruxelles3200M: Object.freeze({ fromS: 2500, toS: 3200, speedMinMps: 15, speedMaxMps: 25 }),
 });
