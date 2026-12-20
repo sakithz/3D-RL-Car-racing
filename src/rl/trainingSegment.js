@@ -26,4 +26,7 @@ export const TRAINING_SEGMENTS = Object.freeze({
   chain2600M: Object.freeze({ fromS: 1108, toS: 2600, speedMinMps: 15, speedMaxMps: 25 }),
   chain4500M: Object.freeze({ fromS: 1108, toS: 4500, speedMinMps: 15, speedMaxMps: 25 }),
   bruxelles3200M: Object.freeze({ fromS: 2500, toS: 3200, speedMinMps: 15, speedMaxMps: 25 }),
+  busStop6697M: Object.freeze({ fromS: 6100, toS: 6697.959, speedMinMps: 15, speedMaxMps: 25 }),
+  finish6697M: Object.freeze({ fromS: 4000, toS: 6697.959, speedMinMps: 15, speedMaxMps: 25 }),
+  standing6697M: Object.freeze({ fromS: 0, toS: 6697.959, speedMinMps: 0, speedMaxMps: 0, entranceOnly: true }),
 });
