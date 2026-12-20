@@ -23,4 +23,6 @@ export const TRAINING_SEGMENTS = Object.freeze({
    * 2,600 m, which is 165 m past that corner on the next straight (the bot's speed is 55 m/s there).
    */
   combes: Object.freeze({ fromS: 2000, toS: 2600, speedMinMps: 15, speedMaxMps: 25 }),
+  chain2600M: Object.freeze({ fromS: 1108, toS: 2600, speedMinMps: 15, speedMaxMps: 25 }),
+  chain4500M: Object.freeze({ fromS: 1108, toS: 4500, speedMinMps: 15, speedMaxMps: 25 }),
 });
