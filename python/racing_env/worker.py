@@ -4,6 +4,7 @@ The messages are the bridge protocol of docs/rl-contract.md: hello, reset, step,
 A reply reader thread and a read timeout keep a crashed or stuck worker from hanging Python.
 """
 import json
+import os
 import queue
 import subprocess
 import tempfile
@@ -22,7 +23,9 @@ class NodeWorker:
     def __init__(self, config=None, *, command=None, timeout=None):
         settings = dict(config or {})
         self.timeout = REQUEST_TIMEOUT if timeout is None else float(timeout)
-        self.stderr = tempfile.TemporaryFile()
+        directory = os.getenv("RACING_WORKER_LOG_DIR")
+        self.stderr = (tempfile.NamedTemporaryFile(dir=directory, prefix="worker-", suffix=".stderr", delete=False)
+                       if directory else tempfile.TemporaryFile())
         try:
             self.process = subprocess.Popen(
                 command or ["node", "src/rl/worker.js", json.dumps(settings)], cwd=ROOT,
@@ -154,6 +157,9 @@ class NodeWorker:
             proc.stdout.close()
         except OSError:
             pass
+        if proc.returncode and isinstance(self.stderr.name, str):
+            Path(self.stderr.name + ".failure").write_text(
+                f"pid {proc.pid} exit code {proc.returncode}\n{self._stderr_tail()}\n")
         self.stderr.close()
 
     def __enter__(self):
