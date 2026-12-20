@@ -1,0 +1,76 @@
+{
+  "vector": {
+    "workers": 4,
+    "per_worker": 2,
+    "config": {
+      "backend": "real",
+      "noProgressIsFailure": false,
+      "seed": 42,
+      "timeLimitS": 195,
+      "start": {
+        "mode": "segment",
+        "segmentName": "standing6697M",
+        "mixture": [
+          {
+            "segmentName": "standing6697M",
+            "weight": 60,
+            "entranceOnly": true
+          },
+          {
+            "segmentName": "chain2600M",
+            "weight": 10,
+            "entranceOnly": true
+          },
+          {
+            "fromS": 150,
+            "toS": 380,
+            "speedMinMps": 8,
+            "speedMaxMps": 28,
+            "weight": 200,
+            "entranceOnly": true
+          },
+          {
+            "fromS": 2680,
+            "toS": 2920,
+            "speedMinMps": 25,
+            "speedMaxMps": 45,
+            "weight": 200,
+            "entranceOnly": true
+          },
+          {
+            "fromS": 4260,
+            "toS": 4450,
+            "speedMinMps": 26,
+            "speedMaxMps": 40,
+            "weight": 250,
+            "entranceOnly": true
+          },
+          {
+            "fromS": 6370,
+            "toS": 6697.959,
+            "speedMinMps": 22,
+            "speedMaxMps": 45,
+            "weight": 450,
+            "entranceOnly": true
+          }
+        ]
+      }
+    }
+  },
+  "steps": 384000,
+  "workerLogs": true,
+  "checkpoint_every": 48000,
+  "log_every": 20000,
+  "threads": 1,
+  "ppo": {
+    "seed": 42,
+    "n_steps": 500,
+    "batch_size": 250,
+    "n_epochs": 4,
+    "learning_rate": 0.000005,
+    "ent_coef": 0.001
+  },
+  "policy": {
+    "log_std_init": -1.95
+  }
+}
