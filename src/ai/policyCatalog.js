@@ -7,6 +7,7 @@ export const POLICY_CATALOG = Object.freeze({
   demo: Object.freeze({ label: 'Demo (untrained)', file: 'policy.onnx', segment: null }),
   'e3b-combes': Object.freeze({ label: 'E3b · Kemmel and Les Combes', file: 'policies/e3b-combes.onnx', segment: 'combes' }),
   'imitation-dagger2': Object.freeze({ label: 'Imitation + DAgger · full lap', file: 'policies/imitation-dagger2.onnx', segment: 'lap' }),
+  'fulllap-rl-v1': Object.freeze({ label: 'Full-lap RL v1 · full lap', file: 'policies/fulllap-rl-v1.onnx', segment: 'lap' }),
 });
 
 export const DEFAULT_POLICY_ID = 'demo';
