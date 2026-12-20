@@ -1,0 +1,49 @@
+{
+  "vector": {
+    "workers": 4,
+    "per_worker": 2,
+    "config": {
+      "backend": "real",
+      "noProgressIsFailure": false,
+      "seed": 42,
+      "timeLimitS": 120,
+      "start": {
+        "mode": "segment",
+        "segmentName": "chain4500M",
+        "mixture": [
+          {
+            "segmentName": "chain4500M",
+            "weight": 70,
+            "entranceOnly": true
+          },
+          {
+            "segmentName": "chain2600M",
+            "weight": 20,
+            "entranceOnly": true
+          },
+          {
+            "segmentName": "chain4500M",
+            "weight": 10,
+            "entranceOnly": false
+          }
+        ]
+      }
+    }
+  },
+  "steps": 480000,
+  "workerLogs": true,
+  "checkpoint_every": 48000,
+  "log_every": 20000,
+  "threads": 1,
+  "ppo": {
+    "seed": 42,
+    "n_steps": 500,
+    "batch_size": 250,
+    "n_epochs": 4,
+    "learning_rate": 0.00004,
+    "ent_coef": 0.001
+  },
+  "policy": {
+    "log_std_init": -1.85
+  }
+}
