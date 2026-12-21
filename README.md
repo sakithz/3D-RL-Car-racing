@@ -8,6 +8,16 @@ PPO from Stable-Baselines3 and can export a trained policy to ONNX. The browser 
 policies on demand with ONNX Runtime Web; the bundled default is the trained full-lap
 RL v1 policy, with an untrained demo actor still selectable for parity checks.
 
+## Contents
+
+- [What the project is](#what-the-project-is)
+- [Run the game](#run-the-game)
+- [Run training](#run-training)
+- [RL contract summary](#rl-contract-summary)
+- [Repository layout](#repository-layout)
+- [Current status](#current-status)
+- [Credits](#credits)
+
 ## What the project is
 
 - **Game:** drive a 2023 Porsche 911 GT3 RS or a Brabus G63 on a scaled Spa-Francorchamps
@@ -31,6 +41,8 @@ Requires Node 22 or 24.
 npm install
 npm run dev
 ```
+
+On macOS or Linux, run `npm install` and `npm run dev` in a terminal instead.
 
 Open the URL printed by Vite. Useful query parameters:
 
@@ -70,6 +82,8 @@ $py = ".\.venv\Scripts\python.exe"
 & $py python\evaluate.py runs\dry\final --episodes 5
 & $py python\export_onnx.py runs\dry\final
 ```
+
+On macOS or Linux, create and activate the virtualenv with `python3 -m venv .venv` and `source .venv/bin/activate`, then run the same `python` commands without the `$py` variable.
 
 The dry run uses PPO with 2 workers and 2 environments each, 250 steps per rollout and
 20,000 transitions on CPU. Training writes TensorBoard logs, checkpoints and an
@@ -117,7 +131,7 @@ The complete contract, including the bridge protocol and ownership notes, is in
 
 ## Current status
 
-As of 19 December 2026:
+As of 21 December 2026:
 
 - The browser game is playable on the Spa model with both cars, weather, time of day,
   damage, tyre wear, audio, a HUD and a local music player.
